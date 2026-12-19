@@ -11,6 +11,7 @@ import { ALL_TOOLS, getToolBySlug, getToolsByCategory, searchTools } from "@/lib
 import { GET as healthGet } from "@/app/api/health/route";
 import sitemap from "@/app/sitemap";
 import { GET as robotsGet } from "@/app/robots.txt/route";
+import manifest from "@/app/manifest";
 
 describe("Tool Registry & Renderer Integrity", () => {
   it("contains all 9 categories and no duplicate tool slugs or names", () => {
@@ -91,10 +92,34 @@ describe("Tool Registry & Renderer Integrity", () => {
     expect(body.status).toBe("ok");
     expect(body.service).toBe("free-utility-tools");
     expect(Number.isNaN(Date.parse(body.timestamp))).toBe(false);
+
+    const webManifest = manifest();
+    expect(webManifest.name).toBe("Free Utility Tools");
+    expect(webManifest.display).toBe("standalone");
+    expect(webManifest.shortcuts?.length).toBeGreaterThanOrEqual(3);
   });
 });
 
 describe("Global Search (exact, synonym, natural language, partial, empty)", () => {
+  it("matches typos via fuzzy search and boosts favourites/recents lightly", () => {
+    const fuzzyCalc = searchTools("calcultor", 10);
+    expect(fuzzyCalc.length).toBeGreaterThan(0);
+    expect(fuzzyCalc.some((t) => t.slug.includes("calculator"))).toBe(true);
+
+    const fuzzyFmt = searchTools("json formater", 10);
+    expect(fuzzyFmt[0]?.slug).toBe("json-formatter");
+
+    const base = searchTools("calculator", 20);
+    const targetSlug = base[5]?.slug;
+    expect(targetSlug).toBeDefined();
+    if (targetSlug) {
+      const boosted = searchTools("calculator", 20, { favoriteSlugs: [targetSlug] });
+      expect(boosted.findIndex((t) => t.slug === targetSlug)).toBeLessThan(
+        base.findIndex((t) => t.slug === targetSlug)
+      );
+    }
+  });
+
   it("finds expected tools for natural-language and task queries", () => {
     expect(searchTools("Calculate my age")[0]?.slug).toBe("age-calculator");
     expect(searchTools("Convert PDF to images")[0]?.slug).toBe("pdf-to-image");
