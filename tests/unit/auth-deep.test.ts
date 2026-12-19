@@ -54,6 +54,7 @@ import {
   getSessionToken,
   isSecureRequest,
   jsonNoStore,
+  safeErrorMeta,
 } from "@/lib/auth/session";
 import { getAuthStore, resetAuthStoreForTests } from "@/lib/auth/store";
 import { MAX_SYNC_KEYS, MAX_SYNC_VALUE_BYTES } from "@/lib/auth/types";
@@ -223,6 +224,21 @@ describe("session helpers", () => {
     expect(await getSessionToken()).toBe("nonexistent-tok");
     expect(await getCurrentUser()).toBeNull();
 
+    // safeErrorMeta strips sensitive messages/PII while keeping diagnostic codes
+    expect(
+      safeErrorMeta({
+        code: "ER_ACCESS_DENIED_ERROR",
+        errno: 1045,
+        sqlState: "28000",
+        sqlMessage: "Access denied for secret@dhiraj.app",
+      })
+    ).toEqual({
+      code: "ER_ACCESS_DENIED_ERROR",
+      errno: 1045,
+      sqlState: "28000",
+    });
+    expect(safeErrorMeta("plain-error")).toEqual({ type: "string" });
+
     const res = jsonNoStore({ ok: true }, 201, { "X-Test": "1" });
     expect(res.status).toBe(201);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
@@ -240,6 +256,21 @@ describe("session helpers", () => {
     cookieGetMock.mockReturnValue(undefined);
     expect(await getSessionToken()).toBeNull();
     expect(await getCurrentUser()).toBeNull();
+
+    // safeErrorMeta strips sensitive messages/PII while keeping diagnostic codes
+    expect(
+      safeErrorMeta({
+        code: "ER_ACCESS_DENIED_ERROR",
+        errno: 1045,
+        sqlState: "28000",
+        sqlMessage: "Access denied for secret@dhiraj.app",
+      })
+    ).toEqual({
+      code: "ER_ACCESS_DENIED_ERROR",
+      errno: 1045,
+      sqlState: "28000",
+    });
+    expect(safeErrorMeta("plain-error")).toEqual({ type: "string" });
 
     // Verify createUserSession uses an isolated temp file store
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fut-sess-test-"));

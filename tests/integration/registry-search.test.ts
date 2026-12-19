@@ -10,7 +10,7 @@ import {
 import { ALL_TOOLS, getToolBySlug, getToolsByCategory, searchTools } from "@/lib/tools/registry";
 import { GET as healthGet } from "@/app/api/health/route";
 import sitemap from "@/app/sitemap";
-import robots from "@/app/robots";
+import { GET as robotsGet } from "@/app/robots.txt/route";
 
 describe("Tool Registry & Renderer Integrity", () => {
   it("contains all 9 categories and no duplicate tool slugs or names", () => {
@@ -77,8 +77,12 @@ describe("Tool Registry & Renderer Integrity", () => {
     expect(urls.some((u) => u.endsWith("/tools/age-calculator"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/privacy"))).toBe(true);
 
-    const r = robots();
-    expect(r.sitemap).toContain("/sitemap.xml");
+    const r = robotsGet();
+    expect(r.status).toBe(200);
+    const robotsText = await r.text();
+    expect(robotsText).toContain("/sitemap.xml");
+    expect(robotsText).toContain("Content-Signal: search=yes, ai-input=yes, ai-train=no");
+    expect(robotsText).toContain("Allow: /api/mcp");
 
     const res = await healthGet();
     expect(res.status).toBe(200);

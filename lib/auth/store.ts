@@ -316,12 +316,15 @@ class MysqlAuthStore implements AuthStore {
   constructor() {
     const port = Number(process.env.MYSQL_PORT || "3306");
     const useSsl = process.env.MYSQL_SSL?.trim().toLowerCase() === "true";
+    const host = process.env.MYSQL_HOST?.trim();
+    const user = process.env.MYSQL_USER?.trim();
+    const database = process.env.MYSQL_DATABASE?.trim();
     this.pool = mysql.createPool({
-      host: process.env.MYSQL_HOST,
+      host,
       port: Number.isInteger(port) && port > 0 ? port : 3306,
-      user: process.env.MYSQL_USER,
+      user,
       password: process.env.MYSQL_PASSWORD,
-      database: process.env.MYSQL_DATABASE,
+      database,
       waitForConnections: true,
       connectionLimit: 5,
       queueLimit: 20,

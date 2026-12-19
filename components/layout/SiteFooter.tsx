@@ -91,6 +91,21 @@ export function SiteFooter() {
                   Open-Source &amp; Copyright
                 </Link>
               </li>
+              <li>
+                <a href="/llms.txt" className="hover:text-[var(--accent)] hover:underline">
+                  llms.txt (AI Directory)
+                </a>
+              </li>
+              {SITE_CONFIG.contactEmail && (
+                <li>
+                  <a
+                    href={`mailto:${SITE_CONFIG.contactEmail}`}
+                    className="hover:text-[var(--accent)] hover:underline"
+                  >
+                    {SITE_CONFIG.contactEmail}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>

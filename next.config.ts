@@ -28,7 +28,17 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
+  {
+    key: "Content-Signal",
+    value: "search=yes, ai-input=yes, ai-train=no",
+  },
 ];
+
+const agentLinkHeader = [
+  '</llms.txt>; rel="alternate"; type="text/plain"',
+  '</.well-known/mcp/server-card.json>; rel="describedby"; type="application/json"',
+  '</api/markdown>; rel="alternate"; type="text/markdown"',
+].join(", ");
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -43,7 +53,25 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      {
+        source: "/",
+        headers: [
+          { key: "Link", value: agentLinkHeader },
+          { key: "Vary", value: "Accept" },
+        ],
+      },
     ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/",
+          has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
+          destination: "/api/markdown",
+        },
+      ],
+    };
   },
 };
 

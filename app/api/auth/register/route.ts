@@ -5,6 +5,7 @@ import {
   attachSessionCookie,
   createUserSession,
   jsonNoStore,
+  safeErrorMeta,
   verifySameOrigin,
 } from "@/lib/auth/session";
 import { getAuthStore } from "@/lib/auth/store";
@@ -59,7 +60,10 @@ export async function POST(req: Request) {
         409
       );
     }
-    console.error("[auth/register] Failed to create account.");
+    console.error("[auth/register] Failed to create account.", {
+      storeMode: store.mode,
+      ...safeErrorMeta(err),
+    });
     return jsonNoStore({ error: "Could not create account right now. Please try again." }, 500);
   }
 }
