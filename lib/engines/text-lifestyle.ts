@@ -131,6 +131,15 @@ export function removeDuplicateLines(text: string, caseSensitive = false, trimLi
   return { output: kept.join("\n"), removedCount: removed };
 }
 
+export function stripHtmlTags(text: string): string {
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, "");
+  } while (text !== previous);
+  return text;
+}
+
 export function calculateBmi(weightKg: number, heightCm: number) {
   if (weightKg <= 0 || heightCm <= 0) return null;
   const hM = heightCm / 100;

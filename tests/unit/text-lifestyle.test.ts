@@ -7,6 +7,7 @@ import {
   calculateWaterIntake,
   convertTextCase,
   removeDuplicateLines,
+  stripHtmlTags,
 } from "@/lib/engines/text-lifestyle";
 
 describe("Text, Readability & Lifestyle engines", () => {
@@ -45,6 +46,12 @@ describe("Text, Readability & Lifestyle engines", () => {
 
     expect(removeDuplicateLines("a\nB\na\nb\nc", false)).toEqual({ output: "a\nB\nc", removedCount: 2 });
     expect(removeDuplicateLines("a\nB\na\nb", true)).toEqual({ output: "a\nB\nb", removedCount: 1 });
+  });
+
+  it("removes HTML tags completely, including nested script-like text", () => {
+    expect(stripHtmlTags("<p>Hello <strong>world</strong></p>")).toBe("Hello world");
+    expect(stripHtmlTags("&lt;!&lt;!--- comment ---&gt;&gt;")).toBe("&lt;!&lt;!--- comment ---&gt;&gt;");
+    expect(stripHtmlTags("<s<cript>alert(1)</scr<ipt>")).toBe("alert(1)");
   });
 
   it("verifies BMI, Calorie (Mifflin-St Jeor), and Water intake formulas and boundaries", () => {

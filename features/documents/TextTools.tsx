@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { analyzeText, convertTextCase, removeDuplicateLines } from "@/lib/engines/text-lifestyle";
+import { analyzeText, convertTextCase, removeDuplicateLines, stripHtmlTags } from "@/lib/engines/text-lifestyle";
 import { CopyButton, ResetButton, ResultStat } from "@/components/tools/ActionButtons";
 
 export function TextCounterTool() {
@@ -59,7 +59,7 @@ export function TextTransformTool({ mode = "case" }: { mode?: string }) {
     else if (kind === "blanks") out = out.split(/\r?\n/).filter((l) => l.trim().length > 0).join("\n");
     else if (kind === "breaks") out = out.replace(/\s*\r?\n\s*/g, " ").replace(/[ \t]{2,}/g, " ").trim();
     else if (kind === "trim") out = out.split(/\r?\n/).map((l) => l.trim()).join("\n");
-    else if (kind === "html") out = out.replace(/<[^>]+>/g, "");
+    else if (kind === "html") out = stripHtmlTags(out);
     setOutput(out);
     setNote("Applied cleanup.");
   };
