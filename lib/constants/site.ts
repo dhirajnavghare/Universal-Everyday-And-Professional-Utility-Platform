@@ -1,3 +1,15 @@
+const DEFAULT_SAME_AS = [
+  "https://github.com/dhirajnavghare/Universal-Everyday-And-Professional-Utility-Platform",
+];
+
+function parseSameAs(): string[] {
+  const extra = (process.env.NEXT_PUBLIC_SAME_AS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => /^https:\/\/\S+$/i.test(s));
+  return Array.from(new Set([...DEFAULT_SAME_AS, ...extra]));
+}
+
 export const SITE_CONFIG = {
   name: "Free Utility Tools",
   tagline: "Everything you need. Nothing to sign up for.",
@@ -5,6 +17,7 @@ export const SITE_CONFIG = {
     "Free everyday and professional tools for work, education, technology, finance, documents, writing, and daily life. Private, browser-first, and no login required.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://dhiraj.app").replace(/\/+$/, ""),
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
+  sameAs: parseSameAs(),
   monetization: {
     adsenseEnabled: process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true",
     adsenseClientId: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "",

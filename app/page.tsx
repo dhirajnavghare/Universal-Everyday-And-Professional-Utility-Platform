@@ -7,6 +7,7 @@ import {
   SITE_CONFIG,
   TOOL_COLLECTIONS,
 } from "@/lib/constants/site";
+import { HOME_FAQS } from "@/lib/agent/content";
 import { ALL_TOOLS, getToolBySlug, getToolsByCategory } from "@/lib/tools/registry";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { SearchBar } from "@/components/search/SearchBar";
@@ -25,24 +26,84 @@ export default function HomePage() {
     (t): t is NonNullable<typeof t> => Boolean(t)
   );
 
-  const websiteJsonLd = {
+  const orgId = `${SITE_CONFIG.url}/#organization`;
+  const websiteId = `${SITE_CONFIG.url}/#website`;
+  const structuredData = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE_CONFIG.name,
-    url: SITE_CONFIG.url,
-    description: SITE_CONFIG.description,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${SITE_CONFIG.url}/tools?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": orgId,
+        name: SITE_CONFIG.name,
+        url: SITE_CONFIG.url,
+        description: SITE_CONFIG.description,
+        logo: `${SITE_CONFIG.url}/icon.svg`,
+        sameAs: SITE_CONFIG.sameAs,
+        ...(SITE_CONFIG.contactEmail
+          ? {
+              email: SITE_CONFIG.contactEmail,
+              contactPoint: {
+                "@type": "ContactPoint",
+                contactType: "customer support",
+                email: SITE_CONFIG.contactEmail,
+                url: `${SITE_CONFIG.url}/contact`,
+              },
+            }
+          : {}),
+      },
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        name: SITE_CONFIG.name,
+        url: SITE_CONFIG.url,
+        description: SITE_CONFIG.description,
+        publisher: { "@id": orgId },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${SITE_CONFIG.url}/tools?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_CONFIG.url}/#collection`,
+        name: `${SITE_CONFIG.name} Directory`,
+        url: SITE_CONFIG.url,
+        description: SITE_CONFIG.description,
+        isPartOf: { "@id": websiteId },
+        about: { "@id": orgId },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: CATEGORIES.map((cat, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: cat.name,
+            description: cat.description,
+            url: `${SITE_CONFIG.url}/categories/${cat.slug}`,
+          })),
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: HOME_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
   };
 
   return (
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
       />
 
       {/* Search-first hero */}
@@ -273,6 +334,26 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Frequently asked questions (matches FAQPage JSON-LD) */}
+      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6" aria-labelledby="home-faq-heading">
+        <h2
+          id="home-faq-heading"
+          className="text-2xl font-extrabold tracking-tight text-[var(--fg)]"
+        >
+          Frequently asked questions
+        </h2>
+        <div className="mt-5 space-y-3">
+          {HOME_FAQS.map((faq) => (
+            <details key={faq.question} className="gk-card p-4">
+              <summary className="cursor-pointer font-semibold text-[var(--fg)]">
+                {faq.question}
+              </summary>
+              <p className="mt-2 text-sm text-[var(--fg-muted)]">{faq.answer}</p>
+            </details>
+          ))}
         </div>
       </section>
     </div>
