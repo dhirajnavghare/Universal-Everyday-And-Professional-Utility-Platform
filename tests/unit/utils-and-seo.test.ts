@@ -8,7 +8,13 @@ import {
   roundTo,
   safeFileName,
 } from "@/lib/utils/format";
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildFaqJsonLd,
+  buildMetadata,
+  buildWebApplicationJsonLd,
+} from "@/lib/seo/metadata";
 import { getCategoryBySlug, getProfessionBySlug } from "@/lib/constants/site";
 import {
   ALL_TOOLS,
@@ -53,7 +59,28 @@ describe("SEO metadata and structured data helpers", () => {
       keywords: ["age"],
     });
     expect(idx.alternates?.canonical).toMatch(/\/tools\/age-calculator$/);
-    expect(idx.robots).toEqual({ index: true, follow: true });
+    expect(idx.alternates?.languages).toHaveProperty("x-default");
+    expect(idx.openGraph?.images).toBeDefined();
+    expect(idx.robots).toEqual({
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    });
+
+    const abs = buildMetadata({
+      title: "Exact Home Title",
+      description: "Home page.",
+      path: "/",
+      absoluteTitle: true,
+    });
+    expect(abs.title).toEqual({ absolute: "Exact Home Title" });
+    expect(abs.alternates?.types).toHaveProperty("text/markdown");
 
     const rootMeta = buildMetadata({
       title: "Home",
@@ -63,7 +90,7 @@ describe("SEO metadata and structured data helpers", () => {
     expect(rootMeta.robots).toEqual({ index: false, follow: true });
   });
 
-  it("builds valid BreadcrumbList and FAQPage JSON-LD", () => {
+  it("builds valid BreadcrumbList, FAQPage, WebApplication, and CollectionPage JSON-LD", () => {
     const bc = buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: "Tools", path: "/tools" },
@@ -75,6 +102,36 @@ describe("SEO metadata and structured data helpers", () => {
     const faq = buildFaqJsonLd([{ question: "Free?", answer: "Yes." }]);
     expect(faq["@type"]).toBe("FAQPage");
     expect(faq.mainEntity[0]?.acceptedAnswer.text).toBe("Yes.");
+
+    const app = buildWebApplicationJsonLd({
+      name: "Age Calculator",
+      slug: "age-calculator",
+      shortDescription: "Compute exact age.",
+      category: "everyday",
+      keywords: ["age", "birthday"],
+      instructions: ["Enter DOB", "Read result"],
+    });
+    expect(app["@type"]).toBe("WebApplication");
+    expect(app.applicationCategory).toBe("UtilitiesApplication");
+    expect(app.isAccessibleForFree).toBe(true);
+    expect(app.offers.price).toBe("0");
+    expect(app.featureList).toHaveLength(2);
+
+    const col = buildCollectionPageJsonLd({
+      name: "All Tools",
+      description: "Directory",
+      path: "/tools",
+      items: [
+        {
+          name: "Age Calculator",
+          description: "Compute exact age.",
+          path: "/tools/age-calculator",
+        },
+      ],
+    });
+    expect(col["@type"]).toBe("CollectionPage");
+    expect(col.mainEntity.numberOfItems).toBe(1);
+    expect(col.mainEntity.itemListElement[0]?.url).toMatch(/\/tools\/age-calculator$/);
   });
 });
 

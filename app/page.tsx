@@ -19,6 +19,7 @@ export const metadata = buildMetadata({
   title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
   description: SITE_CONFIG.description,
   path: "/",
+  absoluteTitle: true,
 });
 
 export default function HomePage() {
