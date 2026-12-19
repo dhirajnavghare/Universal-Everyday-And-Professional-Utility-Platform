@@ -19,6 +19,7 @@ export const metadata = buildMetadata({
   title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
   description: SITE_CONFIG.description,
   path: "/",
+  absoluteTitle: true,
 });
 
 export default function HomePage() {
@@ -38,6 +39,11 @@ export default function HomePage() {
         url: SITE_CONFIG.url,
         description: SITE_CONFIG.description,
         logo: `${SITE_CONFIG.url}/icon.svg`,
+        founder: {
+          "@type": "Person",
+          name: SITE_CONFIG.creatorName,
+          url: SITE_CONFIG.creatorUrl,
+        },
         sameAs: SITE_CONFIG.sameAs,
         ...(SITE_CONFIG.contactEmail
           ? {

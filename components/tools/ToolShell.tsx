@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { AlertTriangle, ChevronRight, ShieldCheck } from "lucide-react";
 import { getCategoryBySlug } from "@/lib/constants/site";
-import { buildBreadcrumbJsonLd, buildFaqJsonLd } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildWebApplicationJsonLd,
+} from "@/lib/seo/metadata";
 import { getRelatedTools, type ToolDefinition } from "@/lib/tools/registry";
 import { ToolCard } from "./ToolCard";
 import { ToolLocalBar } from "./ToolLocalBar";
@@ -40,16 +44,23 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
 
   const breadcrumbLd = buildBreadcrumbJsonLd(breadcrumbs);
   const faqLd = buildFaqJsonLd(defaultFaqs);
+  const appLd = buildWebApplicationJsonLd(tool);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      appLd,
+      { "@type": "BreadcrumbList", itemListElement: breadcrumbLd.itemListElement },
+      { "@type": "FAQPage", mainEntity: faqLd.mainEntity },
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
       />
 
       <nav

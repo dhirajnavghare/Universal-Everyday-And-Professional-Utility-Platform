@@ -4,7 +4,11 @@ import type { Metadata } from "next";
 import { ChevronRight } from "lucide-react";
 import { CATEGORIES, getCategoryBySlug, type CategorySlug } from "@/lib/constants/site";
 import { getToolsByCategory } from "@/lib/tools/registry";
-import { buildBreadcrumbJsonLd, buildMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildMetadata,
+} from "@/lib/seo/metadata";
 import { CategoryIcon } from "@/components/shared/CategoryIcon";
 import { ToolCard } from "@/components/tools/ToolCard";
 
@@ -24,6 +28,7 @@ export async function generateMetadata({
     title: `${cat.name} — Free Online Tools`,
     description: cat.description,
     path: `/categories/${cat.slug}`,
+    keywords: [cat.name, cat.shortName, "free online tools", "no login"],
   });
 }
 
@@ -42,12 +47,31 @@ export default async function CategoryDetailPage({
     { name: "Categories", path: "/categories" },
     { name: cat.name, path: `/categories/${cat.slug}` },
   ]);
+  const collectionLd = buildCollectionPageJsonLd({
+    name: cat.name,
+    description: cat.description,
+    path: `/categories/${cat.slug}`,
+    items: tools.map((t) => ({
+      name: t.name,
+      description: t.shortDescription,
+      path: `/tools/${t.slug}`,
+    })),
+  });
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "BreadcrumbList", itemListElement: breadcrumbLd.itemListElement },
+      collectionLd,
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
       />
       <nav
         aria-label="Breadcrumb"

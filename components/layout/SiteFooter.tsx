@@ -112,7 +112,16 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--fg-subtle)] sm:flex-row sm:items-center">
           <p>
-            © {year} {SITE_CONFIG.name}. Practical tools for everyone.
+            © {year} {SITE_CONFIG.name} · Built by{" "}
+            <a
+              href={SITE_CONFIG.creatorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[var(--accent)] hover:underline"
+            >
+              {SITE_CONFIG.creatorName}
+            </a>
+            . Practical tools for everyone.
           </p>
           <p>
             Calculators and templates are provided for general informational use — verify critical

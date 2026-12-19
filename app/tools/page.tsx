@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/constants/site";
 import { ALL_TOOLS, searchTools } from "@/lib/tools/registry";
-import { buildMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildMetadata,
+} from "@/lib/seo/metadata";
 import { ToolCard } from "@/components/tools/ToolCard";
 import { SearchBar } from "@/components/search/SearchBar";
 
@@ -19,9 +23,36 @@ export default async function ToolsIndexPage({
   const { q = "" } = await searchParams;
   const trimmed = q.trim();
   const displayTools = trimmed ? searchTools(trimmed, 100) : ALL_TOOLS;
+  const breadcrumbLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "All Tools", path: "/tools" },
+  ]);
+  const collectionLd = buildCollectionPageJsonLd({
+    name: "All Free Utility Tools",
+    description: `${ALL_TOOLS.length} free, browser-first utility tools. No signup required.`,
+    path: "/tools",
+    items: ALL_TOOLS.map((t) => ({
+      name: t.name,
+      description: t.shortDescription,
+      path: `/tools/${t.slug}`,
+    })),
+  });
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "BreadcrumbList", itemListElement: breadcrumbLd.itemListElement },
+      collectionLd,
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="max-w-3xl">
         <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">
           All Free Utility Tools

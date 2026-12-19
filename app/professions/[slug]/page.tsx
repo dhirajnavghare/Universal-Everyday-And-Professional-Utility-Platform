@@ -4,7 +4,11 @@ import type { Metadata } from "next";
 import { ChevronRight } from "lucide-react";
 import { PROFESSIONS, getProfessionBySlug } from "@/lib/constants/site";
 import { getToolBySlug, getToolsByCategory, type ToolDefinition } from "@/lib/tools/registry";
-import { buildMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildMetadata,
+} from "@/lib/seo/metadata";
 import { ToolCard } from "@/components/tools/ToolCard";
 
 export function generateStaticParams() {
@@ -23,6 +27,7 @@ export async function generateMetadata({
     title: `Tools for ${prof.name}`,
     description: prof.description,
     path: `/professions/${prof.slug}`,
+    keywords: [prof.name, "free utility tools", "online tools", "no login"],
   });
 }
 
@@ -49,8 +54,37 @@ export default async function ProfessionDetailPage({
     }
   }
 
+  const breadcrumbLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "By Role", path: "/professions" },
+    { name: prof.name, path: `/professions/${prof.slug}` },
+  ]);
+  const collectionLd = buildCollectionPageJsonLd({
+    name: `Tools for ${prof.name}`,
+    description: prof.description,
+    path: `/professions/${prof.slug}`,
+    items: [...featured, ...additional.slice(0, 16)].map((t) => ({
+      name: t.name,
+      description: t.shortDescription,
+      path: `/tools/${t.slug}`,
+    })),
+  });
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "BreadcrumbList", itemListElement: breadcrumbLd.itemListElement },
+      collectionLd,
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <nav
         aria-label="Breadcrumb"
         className="mb-5 flex items-center gap-1.5 text-sm text-[var(--fg-muted)]"
