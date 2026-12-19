@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19  
 **Domain:** `https://dhiraj.app` (Hostinger Premium Web Hosting · Next.js App Router · `Node.js 24.x` · `npm`)  
-**Stack:** Next.js `16.5.3` (Turbopack), `eslint-config-next@16.5.3`, React `19.1.1`, TypeScript `5.9.3`, Vitest `5.1.2` (`vite@8.4.4`), Playwright `1.55+`, Prettier, Husky + `lint-staged`  
+**Stack:** Next.js `16.5.3` (Turbopack), `eslint-config-next@16.5.3`, React `19.3.1`, TypeScript `5.9.3`, Vitest `5.1.2` (`vite@8.4.4`), Playwright `1.55+`, Prettier, Husky + `lint-staged`  
 **License:** `AGPL-3.0-only` (third-party dependencies remain under their permissive licenses listed on `/licenses`)
 
 ---

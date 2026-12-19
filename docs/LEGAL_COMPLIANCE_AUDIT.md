@@ -153,20 +153,20 @@ Under Indian law, **no statute requires incorporating a company or LLP merely to
 | Package | Version | License | Commercial Use | Attribution / Notes |
 | --- | --- | --- | --- | --- |
 | `next` | `16.5.3` | MIT | Permitted | Keep copyright notice in `/licenses` |
-| `react`, `react-dom` | `19.1.1` | MIT | Permitted | Permissive |
+| `react`, `react-dom` | `19.3.1` | MIT | Permitted | Permissive |
 | `pdf-lib` | `1.17.1` | MIT | Permitted | Permissive |
 | `pdfjs-dist` | `6.5.438` | Apache-2.0 | Permitted | Include Apache-2.0 notice; self-hosted worker |
 | `dompurify` | `3.5.1` | MPL-2.0 OR Apache-2.0 | Permitted | Elect Apache-2.0 |
 | `diff` | `8.0.4` | BSD-3-Clause | Permitted | Keep copyright notice |
-| `lucide-react` | `0.544.0` | ISC | Permitted | Permissive |
+| `lucide-react` | `1.93.0` | ISC | Permitted | Permissive |
 | `js-beautify` | `2.0.3` | MIT | Permitted | Permissive |
-| `js-yaml` | `4.3.3` | MIT | Permitted | Permissive |
-| `marked` | `16.4.2` | MIT | Permitted | Permissive |
+| `js-yaml` | `5.6.0` | MIT | Permitted | Permissive |
+| `marked` | `18.4.2` | MIT | Permitted | Permissive |
 | `qrcode` | `1.5.4` | MIT | Permitted | Permissive |
 | `sql-formatter` | `15.10.1` | MIT | Permitted | Permissive |
 | `zod` | `4.6.7` | MIT | Permitted | Permissive |
 | `react-hook-form` | `7.94.0` | MIT | Permitted | Permissive |
-| `@hookform/resolvers` | `5.9.2` | MIT | Permitted | Permissive |
+| `@hookform/resolvers` | `7.0.21` | MIT | Permitted | Permissive |
 | `clsx` | `2.1.1` | MIT | Permitted | Permissive |
 | `tailwind-merge` | `3.7.3` | MIT | Permitted | Permissive |
 | `mysql2` | `3.27.0` | MIT | Permitted | Server-side MySQL client for optional accounts |
