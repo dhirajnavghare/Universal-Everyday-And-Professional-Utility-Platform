@@ -59,6 +59,7 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
 
   e2e-and-a11y:
     name: Playwright E2E, Responsive & axe-core WCAG 2.2 AA

@@ -1,0 +1,11 @@
+title = "Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allowlist non-secret app localStorage/sync key names in test fixtures"
+paths = ['''^tests/''']
+regexes = [
+  '''gk_(?:favorites|recents|inventory|biz_expenses|habits|eisenhower|(?:planner|checklist|timetable)_[a-z0-9_-]+)_v1''',
+]
