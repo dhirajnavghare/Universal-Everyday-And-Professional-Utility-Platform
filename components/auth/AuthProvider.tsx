@@ -15,8 +15,13 @@ interface AuthContextValue {
   loading: boolean;
   refreshUser: () => Promise<ClientUser | null>;
   applySignedInUser: (user: ClientUser) => Promise<void>;
+  updateUserName: (name: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
+  signOutAll: () => Promise<{ error: string | null }>;
   importLocalBrowserData: () => Promise<{ count: number; error: string | null }>;
+  importBackupItems: (
+    items: Record<string, unknown>
+  ) => Promise<{ count: number; error: string | null }>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -112,35 +117,84 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAccountStorageState(false);
   }, []);
 
+  const signOutAll = useCallback(async (): Promise<{ error: string | null }> => {
+    try {
+      const res = await fetch("/api/auth/logout-all", { method: "POST" });
+      if (!res.ok) {
+        const data = (await res.json()) as { error?: string };
+        return { error: data.error || "Could not sign out of all devices." };
+      }
+      setUser(null);
+      setAccountStorageState(false);
+      return { error: null };
+    } catch {
+      return { error: "Network error while signing out of all devices." };
+    }
+  }, []);
+
+  const updateUserName = useCallback(async (name: string): Promise<{ error: string | null }> => {
+    try {
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const data = (await res.json()) as { user?: ClientUser; error?: string };
+      if (!res.ok || !data.user) {
+        return { error: data.error || "Could not update display name." };
+      }
+      setUser(data.user);
+      return { error: null };
+    } catch {
+      return { error: "Network error while updating profile." };
+    }
+  }, []);
+
+  const importBackupItems = useCallback(
+    async (items: Record<string, unknown>): Promise<{ count: number; error: string | null }> => {
+      const keys = Object.keys(items);
+      if (keys.length === 0) return { count: 0, error: null };
+      try {
+        const res = await fetch("/api/user/data/import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items }),
+        });
+        const data = (await res.json()) as { items?: Record<string, unknown>; error?: string };
+        if (!res.ok) {
+          return { count: 0, error: data.error || "Could not import data." };
+        }
+        if (data.items && typeof data.items === "object") {
+          setAccountStorageState(true, data.items);
+        }
+        return { count: keys.length, error: null };
+      } catch {
+        return { count: 0, error: "Network error while importing data." };
+      }
+    },
+    []
+  );
+
   const importLocalBrowserData = useCallback(async (): Promise<{
     count: number;
     error: string | null;
   }> => {
-    const localItems = collectLocalSyncItems();
-    const keys = Object.keys(localItems);
-    if (keys.length === 0) return { count: 0, error: null };
-    try {
-      const res = await fetch("/api/user/data/import", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: localItems }),
-      });
-      const data = (await res.json()) as { items?: Record<string, unknown>; error?: string };
-      if (!res.ok) {
-        return { count: 0, error: data.error || "Could not import browser data." };
-      }
-      if (data.items && typeof data.items === "object") {
-        setAccountStorageState(true, data.items);
-      }
-      return { count: keys.length, error: null };
-    } catch {
-      return { count: 0, error: "Network error while importing browser data." };
-    }
-  }, []);
+    return importBackupItems(collectLocalSyncItems());
+  }, [importBackupItems]);
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, refreshUser, applySignedInUser, signOut, importLocalBrowserData }}
+      value={{
+        user,
+        loading,
+        refreshUser,
+        applySignedInUser,
+        updateUserName,
+        signOut,
+        signOutAll,
+        importLocalBrowserData,
+        importBackupItems,
+      }}
     >
       {children}
     </AuthContext.Provider>

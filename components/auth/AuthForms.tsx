@@ -3,13 +3,34 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, LogOut, Trash2, Upload } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  Cloud,
+  LogOut,
+  Pencil,
+  Smartphone,
+  Star,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { DEFAULT_USER_PREFERENCES } from "@/lib/auth/benefits";
+import { MemberBenefitsCard } from "./MemberBenefitsCard";
+import {
+  BackupAndDataSection,
+  PreferencesSection,
+  SavedNotesSection,
+} from "./AccountBenefitsSections";
 import {
   STORAGE_SYNC_EVENT,
   collectLocalSyncItems,
   getAccountCachedKeys,
   getFavorites,
+  getRecents,
+  getSavedNotes,
+  getUserPreferences,
+  toggleFavorite,
 } from "@/lib/utils/storage";
 import { getToolBySlug } from "@/lib/tools/registry";
 
@@ -412,7 +433,16 @@ function subscribeStorage(callback: () => void) {
 
 export function AccountDashboard() {
   const router = useRouter();
-  const { user, loading, signOut, importLocalBrowserData, refreshUser } = useAuth();
+  const {
+    user,
+    loading,
+    signOut,
+    signOutAll,
+    updateUserName,
+    importLocalBrowserData,
+    importBackupItems,
+    refreshUser,
+  } = useAuth();
   const hydrated = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -421,19 +451,33 @@ export function AccountDashboard() {
   const syncSnapshot = useSyncExternalStore(
     subscribeStorage,
     () =>
-      `${Object.keys(collectLocalSyncItems()).length}:${getAccountCachedKeys().length}:${getFavorites().join(",")}`,
-    () => "0:0:"
+      [
+        Object.keys(collectLocalSyncItems()).length,
+        getAccountCachedKeys().length,
+        getFavorites().join(","),
+        getRecents().join(","),
+        getSavedNotes()
+          .map((n) => `${n.id}:${n.updatedAt}`)
+          .join(","),
+        JSON.stringify(getUserPreferences()),
+      ].join("|"),
+    () => "0|0||||"
   );
-  const localCount = Number(syncSnapshot.split(":")[0] || "0");
+  const localCount = Number(syncSnapshot.split("|")[0] || "0");
   const [, setSyncTick] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [busy, setBusy] = useState(false);
 
   const syncedKeys = hydrated && user ? getAccountCachedKeys() : [];
   const favoriteSlugs = hydrated && user ? getFavorites() : [];
+  const recentSlugs = hydrated && user ? getRecents() : [];
+  const savedNotes = hydrated && user ? getSavedNotes() : [];
+  const preferences = hydrated && user ? getUserPreferences() : DEFAULT_USER_PREFERENCES;
 
   if (loading) {
     return <div className="gk-card p-6 text-sm text-[var(--fg-muted)]">Loading account…</div>;
@@ -441,24 +485,42 @@ export function AccountDashboard() {
 
   if (!user) {
     return (
-      <div className="gk-card p-6 space-y-4">
-        <h2 className="text-xl font-bold text-[var(--fg)]">You are browsing as a guest</h2>
-        <p className="text-sm text-[var(--fg-muted)]">
-          All tools work without signing in. Your favourites, checklists, planners, and trackers are
-          saved locally in this browser ({localCount} local {localCount === 1 ? "item" : "items"}{" "}
-          found).
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/login" className="gk-btn-primary">
-            Sign in
-          </Link>
-          <Link href="/register" className="gk-btn-secondary">
-            Create optional account
-          </Link>
+      <div className="space-y-6">
+        <div className="gk-card p-6 space-y-4">
+          <h2 className="text-xl font-bold text-[var(--fg)]">You are browsing as a guest</h2>
+          <p className="text-sm text-[var(--fg-muted)]">
+            All 144 tools work without signing in. Your favourites, checklists, planners, and
+            trackers are saved locally in this browser ({localCount} local{" "}
+            {localCount === 1 ? "item" : "items"} found).
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/login" className="gk-btn-primary">
+              Sign in
+            </Link>
+            <Link href="/register" className="gk-btn-secondary">
+              Create optional account
+            </Link>
+          </div>
         </div>
+        <MemberBenefitsCard />
       </div>
     );
   }
+
+  const onSaveName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNotice(null);
+    setError(null);
+    setBusy(true);
+    const res = await updateUserName(draftName);
+    setBusy(false);
+    if (res.error) {
+      setError(res.error);
+      return;
+    }
+    setEditingName(false);
+    setNotice("Display name updated.");
+  };
 
   const onImport = async () => {
     setNotice(null);
@@ -480,6 +542,19 @@ export function AccountDashboard() {
 
   const onSignOut = async () => {
     await signOut();
+    router.push("/");
+  };
+
+  const onSignOutAll = async () => {
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    const res = await signOutAll();
+    setBusy(false);
+    if (res.error) {
+      setError(res.error);
+      return;
+    }
     router.push("/");
   };
 
@@ -507,48 +582,110 @@ export function AccountDashboard() {
     }
   };
 
+  const memberSince = (() => {
+    const parsed = Date.parse(user.createdAt);
+    return Number.isNaN(parsed)
+      ? null
+      : new Date(parsed).toLocaleDateString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+  })();
+
   return (
     <div className="space-y-6">
       {error && <ErrorBanner message={error} />}
       {notice && <SuccessBanner message={notice} />}
 
-      <section className="gk-card p-6 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-bold text-[var(--fg)]">{user.name || "Your Account"}</h2>
-            <p className="text-sm text-[var(--fg-muted)]">{user.email}</p>
-          </div>
-          <button type="button" onClick={onSignOut} className="gk-btn-secondary">
-            <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
-          </button>
-        </div>
-        <p className="text-xs text-[var(--fg-subtle)]">
-          Synced items saved to your account: <strong>{syncedKeys.length}</strong> (favourites,
-          recents, planners, checklists, habits, timetables, priority matrix, inventory, and expense
-          tracker).
-        </p>
-      </section>
-
-      {favoriteSlugs.length > 0 && (
-        <section className="gk-card p-6 space-y-3">
-          <h2 className="text-lg font-bold text-[var(--fg)]">Synced favourite tools</h2>
-          <div className="flex flex-wrap gap-2">
-            {favoriteSlugs.map((slug) => {
-              const t = getToolBySlug(slug);
-              if (!t) return null;
-              return (
-                <Link
-                  key={slug}
-                  href={`/tools/${slug}`}
-                  className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface-muted)] px-3 py-1.5 text-sm font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      <section className="gk-card p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+              <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
+              Cloud sync active
+            </span>
+            {!editingName ? (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <h2 className="text-2xl font-bold text-[var(--fg)]">
+                  {user.name || "Your Account"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftName(user.name);
+                    setEditingName(true);
+                  }}
+                  aria-label="Edit display name"
+                  className="rounded-lg border border-[var(--border-strong)] p-1.5 text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
                 >
-                  {t.name}
-                </Link>
-              );
-            })}
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={onSaveName} className="flex flex-wrap items-center gap-2 pt-1">
+                <label htmlFor="edit-display-name" className="sr-only">
+                  Display name
+                </label>
+                <input
+                  id="edit-display-name"
+                  type="text"
+                  maxLength={80}
+                  value={draftName}
+                  onChange={(e) => setDraftName(e.target.value)}
+                  placeholder="Your display name"
+                  className="max-w-xs"
+                />
+                <button type="submit" disabled={busy} className="gk-btn-primary">
+                  Save
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingName(false)}
+                  className="gk-btn-secondary"
+                >
+                  Cancel
+                </button>
+              </form>
+            )}
+            <p className="text-sm text-[var(--fg-muted)]">
+              {user.email}
+              {memberSince ? ` · Member since ${memberSince}` : ""}
+            </p>
           </div>
-        </section>
-      )}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onSignOut} className="gk-btn-secondary">
+              <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
+            </button>
+            <button
+              type="button"
+              onClick={() => void onSignOutAll()}
+              disabled={busy}
+              className="gk-btn-secondary"
+              title="Revoke active sessions on every browser and device"
+            >
+              <Smartphone className="h-4 w-4" aria-hidden="true" /> Sign out all devices
+            </button>
+          </div>
+        </div>
+
+        <div className="grid gap-3 grid-cols-2 sm:grid-cols-4 pt-2">
+          {[
+            { label: "Synced items", value: syncedKeys.length },
+            { label: "Favourite tools", value: favoriteSlugs.length },
+            { label: "Recent tools", value: recentSlugs.length },
+            { label: "Saved notes", value: savedNotes.length },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3"
+            >
+              <p className="text-2xl font-extrabold text-[var(--fg)]">{stat.value}</p>
+              <p className="text-xs font-medium text-[var(--fg-muted)]">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {localCount > 0 && (
         <section className="gk-card p-6 space-y-3 bg-sky-50/40">
@@ -557,8 +694,8 @@ export function AccountDashboard() {
           </h2>
           <p className="text-sm text-[var(--fg-muted)]">
             Found <strong>{localCount}</strong> {localCount === 1 ? "item" : "items"} stored locally
-            in this browser before you signed in. Import them to merge favourites/recents and keep
-            your existing account worksheets.
+            in this browser before you signed in. Import them to merge favourites/recents/notes and
+            keep your existing account worksheets.
           </p>
           <button type="button" onClick={onImport} disabled={busy} className="gk-btn-primary">
             <Upload className="h-4 w-4" aria-hidden="true" />
@@ -566,6 +703,108 @@ export function AccountDashboard() {
           </button>
         </section>
       )}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="gk-card p-6 space-y-3">
+          <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[var(--fg)]">
+            <Star className="h-5 w-5 fill-amber-400 text-amber-500" aria-hidden="true" />
+            Synced favourite tools
+          </h2>
+          {favoriteSlugs.length === 0 ? (
+            <p className="text-sm text-[var(--fg-muted)]">
+              Click <strong>Save favourite</strong> on any tool page to pin it here across devices.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {favoriteSlugs.map((slug) => {
+                const t = getToolBySlug(slug);
+                if (!t) return null;
+                return (
+                  <div
+                    key={slug}
+                    className="inline-flex items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-muted)] overflow-hidden"
+                  >
+                    <Link
+                      href={`/tools/${slug}`}
+                      className="px-3 py-1.5 text-sm font-medium text-[var(--fg)] hover:text-[var(--accent)]"
+                    >
+                      {t.name}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(slug)}
+                      aria-label={`Remove ${t.name} from favourites`}
+                      className="border-l border-[var(--border-strong)] px-2 py-1.5 text-xs text-[var(--fg-subtle)] hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="gk-card p-6 space-y-3">
+          <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[var(--fg)]">
+            <Clock className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
+            Recently used tools
+          </h2>
+          {recentSlugs.length === 0 ? (
+            <p className="text-sm text-[var(--fg-muted)]">
+              Tools you open while signed in appear here so you can resume quickly on any device.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {recentSlugs.map((slug) => {
+                const t = getToolBySlug(slug);
+                if (!t) return null;
+                return (
+                  <Link
+                    key={slug}
+                    href={`/tools/${slug}`}
+                    className="rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-sm font-medium text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    {t.name}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <SavedNotesSection
+        notes={savedNotes}
+        onNotice={(msg) => {
+          setError(null);
+          setNotice(msg);
+          setSyncTick((n) => n + 1);
+        }}
+      />
+
+      <PreferencesSection
+        preferences={preferences}
+        onNotice={(msg) => {
+          setError(null);
+          setNotice(msg);
+          setSyncTick((n) => n + 1);
+        }}
+      />
+
+      <BackupAndDataSection
+        syncedKeys={syncedKeys}
+        onImportItems={importBackupItems}
+        onNotice={(msg) => {
+          setError(null);
+          setNotice(msg);
+          setSyncTick((n) => n + 1);
+        }}
+        onError={(msg) => {
+          setNotice(null);
+          setError(msg);
+        }}
+      />
 
       <section className="gk-card p-6 space-y-3 border-red-200">
         <h2 className="text-lg font-bold text-[var(--fg)]">Delete account</h2>

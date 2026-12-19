@@ -3,14 +3,21 @@ import { copyToClipboard, downloadBlob, downloadTextFile } from "@/lib/utils/for
 import {
   STORAGE_SYNC_EVENT,
   collectLocalSyncItems,
+  deleteAccountCachedKey,
+  deleteSavedNote,
   getAccountCachedKeys,
+  getAccountDataSnapshot,
   getFavorites,
   getRecents,
+  getSavedNotes,
+  getUserPreferences,
   isSyncAllowedKey,
   isUsingAccountStorage,
   readLocalJSON,
   recordRecent,
   removeLocalKey,
+  saveSavedNote,
+  saveUserPreferences,
   setAccountStorageState,
   toggleFavorite,
   writeLocalJSON,
@@ -93,6 +100,45 @@ describe("storage utility (guest localStorage & signed-in account sync)", () => 
     setAccountStorageState(false);
     expect(isUsingAccountStorage()).toBe(false);
     expect(getAccountCachedKeys()).toEqual([]);
+  });
+
+  it("supports saved notes, preferences, snapshot export, and single-key cache deletion", () => {
+    setAccountStorageState(true, {});
+    const afterEmpty = saveSavedNote({ title: "   ", content: "   " });
+    expect(afterEmpty).toEqual([]);
+
+    const created = saveSavedNote({
+      title: "SIP target",
+      content: "15000/month",
+      toolSlug: "sip-calculator",
+    });
+    expect(created).toHaveLength(1);
+    const first = created[0];
+    expect(first).toBeDefined();
+    expect(getSavedNotes()[0]?.toolSlug).toBe("sip-calculator");
+
+    const updated = saveSavedNote({
+      id: first?.id,
+      title: "SIP target updated",
+      content: "20000/month",
+      toolSlug: "sip-calculator",
+    });
+    expect(updated).toHaveLength(1);
+    expect(updated[0]?.title).toBe("SIP target updated");
+
+    const prefs = saveUserPreferences({ currency: "USD", gstRate: 12 });
+    expect(prefs.currency).toBe("USD");
+    expect(getUserPreferences().gstRate).toBe(12);
+
+    const snapshot = getAccountDataSnapshot();
+    expect("gk_saved_notes_v1" in snapshot).toBe(true);
+    expect("gk_preferences_v1" in snapshot).toBe(true);
+
+    if (first) deleteSavedNote(first.id);
+    expect(getSavedNotes()).toEqual([]);
+
+    deleteAccountCachedKey("gk_preferences_v1");
+    expect(getAccountCachedKeys()).not.toContain("gk_preferences_v1");
   });
 
   it("handles copyToClipboard (modern + fallback) and file download helpers", async () => {

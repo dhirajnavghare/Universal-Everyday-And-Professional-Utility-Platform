@@ -42,6 +42,14 @@ export const deleteAccountSchema = z.object({
   password: z.string().min(1, "Please enter your current password to confirm.").max(128),
 });
 
+export const updateProfileSchema = z.object({
+  name: z.string().trim().max(80, "Name must be 80 characters or fewer."),
+});
+
+export const syncDataDeleteKeySchema = z
+  .string()
+  .refine(isAllowedSyncKey, "Unsupported storage key.");
+
 export const syncDataPutSchema = z
   .object({
     key: z.string().refine(isAllowedSyncKey, "Unsupported storage key."),

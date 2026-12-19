@@ -1,11 +1,25 @@
+import {
+  MAX_NOTE_CONTENT_LENGTH,
+  MAX_NOTE_TITLE_LENGTH,
+  MAX_SAVED_NOTES,
+  normalizeSavedNotes,
+  normalizeUserPreferences,
+  type SavedNote,
+  type UserPreferences,
+} from "@/lib/auth/benefits";
+
 const FAVORITES_KEY = "gk_favorites_v1";
 const RECENTS_KEY = "gk_recents_v1";
+export const SAVED_NOTES_KEY = "gk_saved_notes_v1";
+export const PREFERENCES_KEY = "gk_preferences_v1";
 
 export const STORAGE_SYNC_EVENT = "fut-storage-change";
 
 const EXACT_SYNC_KEYS = new Set([
   FAVORITES_KEY,
   RECENTS_KEY,
+  SAVED_NOTES_KEY,
+  PREFERENCES_KEY,
   "gk_inventory_v1",
   "gk_biz_expenses_v1",
   "gk_habits_v1",
@@ -50,6 +64,21 @@ export function setAccountStorageState(
 
 export function getAccountCachedKeys(): string[] {
   return accountMode ? Object.keys(accountCache) : [];
+}
+
+export function getAccountDataSnapshot(): Record<string, unknown> {
+  return accountMode ? { ...accountCache } : {};
+}
+
+export function deleteAccountCachedKey(key: string): void {
+  if (!accountMode || !isSyncAllowedKey(key)) return;
+  const existing = pendingTimers.get(key);
+  if (existing) {
+    clearTimeout(existing);
+    pendingTimers.delete(key);
+  }
+  delete accountCache[key];
+  notifySyncChange();
 }
 
 export function isUsingAccountStorage(): boolean {
@@ -162,4 +191,58 @@ export function recordRecent(slug: string): string[] {
   const next = [slug, ...current].slice(0, 12);
   writeLocalJSON(RECENTS_KEY, next);
   return next;
+}
+
+export function getSavedNotes(): SavedNote[] {
+  return normalizeSavedNotes(readLocalJSON<unknown>(SAVED_NOTES_KEY, []));
+}
+
+export function saveSavedNote(input: {
+  id?: string;
+  title: string;
+  content: string;
+  toolSlug?: string;
+}): SavedNote[] {
+  const current = getSavedNotes();
+  const cleanTitle = input.title.trim().slice(0, MAX_NOTE_TITLE_LENGTH) || "Untitled note";
+  const cleanContent = input.content.trim().slice(0, MAX_NOTE_CONTENT_LENGTH);
+  const cleanSlug =
+    input.toolSlug && /^[a-z0-9-]{1,80}$/.test(input.toolSlug.trim())
+      ? input.toolSlug.trim()
+      : undefined;
+  if (!cleanContent && !input.title.trim()) return current;
+
+  const id =
+    input.id?.trim() ||
+    (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `note-${Date.now()}-${Math.floor(Math.random() * 100000)}`);
+
+  const entry: SavedNote = {
+    id,
+    title: cleanTitle,
+    content: cleanContent,
+    ...(cleanSlug ? { toolSlug: cleanSlug } : {}),
+    updatedAt: new Date().toISOString(),
+  };
+
+  const next = [entry, ...current.filter((n) => n.id !== id)].slice(0, MAX_SAVED_NOTES);
+  writeLocalJSON(SAVED_NOTES_KEY, next);
+  return next;
+}
+
+export function deleteSavedNote(id: string): SavedNote[] {
+  const next = getSavedNotes().filter((n) => n.id !== id);
+  writeLocalJSON(SAVED_NOTES_KEY, next);
+  return next;
+}
+
+export function getUserPreferences(): UserPreferences {
+  return normalizeUserPreferences(readLocalJSON<unknown>(PREFERENCES_KEY, null));
+}
+
+export function saveUserPreferences(prefs: Partial<UserPreferences>): UserPreferences {
+  const merged = normalizeUserPreferences({ ...getUserPreferences(), ...prefs });
+  writeLocalJSON(PREFERENCES_KEY, merged);
+  return merged;
 }
