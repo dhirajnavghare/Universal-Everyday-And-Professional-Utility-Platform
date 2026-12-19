@@ -13,9 +13,6 @@ export default function ContactPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6">
       <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">Contact & Feedback</h1>
-      <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-        <strong>Pre-publication notice:</strong> Set <code>NEXT_PUBLIC_CONTACT_EMAIL</code> and verified operator/grievance details in your production environment before public launch.
-      </div>
       <section className="gk-card p-6 space-y-3 text-sm text-[var(--fg-muted)]">
         <h2 className="text-lg font-bold text-[var(--fg)]">Operator & Grievance Contact</h2>
         {email ? (

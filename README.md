@@ -81,3 +81,7 @@ npm run test:e2e     # Playwright end-to-end tests (requires built app)
 - [ ] Confirm `NEXT_PUBLIC_CONTACT_EMAIL` is set before launch.
 - [ ] Run Playwright E2E suite against the staging/production URL.
 - [ ] Confirm SSL/HTTPS and domain canonical redirect (`www` ↔ apex) in Hostinger.
+
+## License
+
+This project's source code is licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** — see [LICENSE](LICENSE). Third-party dependencies retain their own permissive licenses; see `/licenses` (`app/licenses/page.tsx`) for notices and attributions.

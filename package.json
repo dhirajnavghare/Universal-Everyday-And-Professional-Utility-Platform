@@ -2,6 +2,7 @@
   "name": "free-utility-tools",
   "version": "1.0.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "Free Utility Tools — Universal Everyday & Professional Utility Platform. Everything you need. Nothing to sign up for.",
   "engines": {
     "node": ">=20.0.0"

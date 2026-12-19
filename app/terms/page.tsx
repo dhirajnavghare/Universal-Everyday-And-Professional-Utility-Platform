@@ -3,7 +3,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata = buildMetadata({
   title: "Terms of Use",
-  description: "Draft Terms of Use governing access to these free online utilities and templates.",
+  description: "Terms of Use governing access to these free online utilities and templates.",
   path: "/terms",
 });
 
@@ -11,9 +11,6 @@ export default function TermsPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6 text-sm leading-relaxed text-[var(--fg-muted)]">
       <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">Terms of Use</h1>
-      <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
-        <strong>Initial Draft — Legal Review Required:</strong> Add governing law, jurisdiction, and verified operator legal entity before public launch.
-      </div>
       <section className="space-y-2">
         <h2 className="text-lg font-bold text-[var(--fg)]">1. Independent Operation &amp; Permitted Use</h2>
         <p>
