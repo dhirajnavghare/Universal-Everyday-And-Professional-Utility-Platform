@@ -91,45 +91,47 @@ body {
   top: 16px;
 }
 
-/* Consistent interactive touch targets & controls */
-input[type="text"],
-input[type="number"],
-input[type="date"],
-input[type="time"],
-input[type="datetime-local"],
-input[type="email"],
-input[type="url"],
-input[type="search"],
-input[type="password"],
-select,
-textarea {
-  background-color: var(--surface);
-  color: var(--fg);
-  border: 1px solid var(--border-strong);
-  border-radius: 0.625rem;
-  min-height: 44px;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.95rem;
-  line-height: 1.4;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
+/* Consistent interactive touch targets & controls (layered so Tailwind utilities can override) */
+@layer base {
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="email"],
+  input[type="url"],
+  input[type="search"],
+  input[type="password"],
+  select,
+  textarea {
+    background-color: var(--surface);
+    color: var(--fg);
+    border: 1px solid var(--border-strong);
+    border-radius: 0.625rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
 
-input:hover,
-select:hover,
-textarea:hover {
-  border-color: var(--accent);
-}
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--accent);
+  }
 
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
-}
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  }
 
-textarea {
-  min-height: 120px;
+  textarea {
+    min-height: 120px;
+  }
 }
 
 /* Print layout for invoices, quotations, planners, worksheets */
