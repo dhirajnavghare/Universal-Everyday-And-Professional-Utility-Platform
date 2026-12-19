@@ -4,6 +4,7 @@ import {
   attachSessionCookie,
   createUserSession,
   jsonNoStore,
+  safeErrorMeta,
   verifySameOrigin,
 } from "@/lib/auth/session";
 import { getAuthStore } from "@/lib/auth/store";
@@ -64,8 +65,8 @@ export async function POST(req: Request) {
     });
     attachSessionCookie(res, req, session.token);
     return res;
-  } catch {
-    console.error("[auth/login] Sign-in error.");
+  } catch (err: unknown) {
+    console.error("[auth/login] Sign-in error.", safeErrorMeta(err));
     return jsonNoStore({ error: "Could not sign in right now. Please try again." }, 500);
   }
 }

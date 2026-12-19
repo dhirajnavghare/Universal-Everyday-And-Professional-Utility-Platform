@@ -97,3 +97,18 @@ export function jsonNoStore(
     },
   });
 }
+
+/**
+ * Extracts non-sensitive error metadata (no SQL messages, emails, tokens, or passwords)
+ * so production logs remain actionable without leaking personal data.
+ */
+export function safeErrorMeta(err: unknown): Record<string, string | number> {
+  if (!err || typeof err !== "object") return { type: typeof err };
+  const e = err as Record<string, unknown>;
+  const out: Record<string, string | number> = {};
+  for (const key of ["name", "code", "errno", "sqlState", "syscall", "command", "responseCode"]) {
+    const val = e[key];
+    if (typeof val === "string" || typeof val === "number") out[key] = val;
+  }
+  return out;
+}

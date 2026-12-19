@@ -1,6 +1,11 @@
 import { hashPassword, sha256Hex } from "@/lib/auth/crypto";
 import { checkRateLimit, getClientIp } from "@/lib/auth/rate-limit";
-import { clearSessionCookie, jsonNoStore, verifySameOrigin } from "@/lib/auth/session";
+import {
+  clearSessionCookie,
+  jsonNoStore,
+  safeErrorMeta,
+  verifySameOrigin,
+} from "@/lib/auth/session";
 import { getAuthStore } from "@/lib/auth/store";
 import { resetPasswordSchema } from "@/lib/auth/validation";
 
@@ -55,8 +60,8 @@ export async function POST(req: Request) {
     });
     clearSessionCookie(res, req);
     return res;
-  } catch {
-    console.error("[auth/reset-password] Failed to reset password.");
+  } catch (err: unknown) {
+    console.error("[auth/reset-password] Failed to reset password.", safeErrorMeta(err));
     return jsonNoStore({ error: "Could not reset password right now. Please try again." }, 500);
   }
 }

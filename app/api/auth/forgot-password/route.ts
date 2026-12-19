@@ -1,7 +1,12 @@
 import { generateOpaqueToken, sha256Hex } from "@/lib/auth/crypto";
 import { isSmtpConfigured, sendPasswordResetEmail } from "@/lib/auth/mailer";
 import { checkRateLimit, getClientIp } from "@/lib/auth/rate-limit";
-import { getPublicAppOrigin, jsonNoStore, verifySameOrigin } from "@/lib/auth/session";
+import {
+  getPublicAppOrigin,
+  jsonNoStore,
+  safeErrorMeta,
+  verifySameOrigin,
+} from "@/lib/auth/session";
 import { getAuthStore } from "@/lib/auth/store";
 import { RESET_TOKEN_TTL_MS } from "@/lib/auth/types";
 import { forgotPasswordSchema } from "@/lib/auth/validation";
@@ -74,8 +79,8 @@ export async function POST(req: Request) {
     }
 
     return jsonNoStore({ ok: true, message: GENERIC_OK });
-  } catch {
-    console.error("[auth/forgot-password] Failed to dispatch reset email.");
+  } catch (err: unknown) {
+    console.error("[auth/forgot-password] Failed to dispatch reset email.", safeErrorMeta(err));
     return jsonNoStore(
       { error: "Unable to send password reset email right now. Please try again later." },
       502
