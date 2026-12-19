@@ -10,6 +10,7 @@ import {
   type StoredUser,
   type SyncDataMap,
 } from "./types";
+import { MAX_SAVED_NOTES, normalizeSavedNotes } from "./benefits";
 
 interface FileDbShape {
   users: StoredUser[];
@@ -42,6 +43,19 @@ function mergeKeyValue(key: string, existing: unknown, incoming: unknown): unkno
   }
   if (key === "gk_recents_v1") {
     return mergeArraysUnique(existing, incoming, 12);
+  }
+  if (key === "gk_saved_notes_v1") {
+    const existingNotes = normalizeSavedNotes(existing);
+    const incomingNotes = normalizeSavedNotes(incoming);
+    const seen = new Set(existingNotes.map((n) => n.id));
+    const merged = [...existingNotes];
+    for (const note of incomingNotes) {
+      if (seen.has(note.id)) continue;
+      seen.add(note.id);
+      merged.push(note);
+      if (merged.length >= MAX_SAVED_NOTES) break;
+    }
+    return merged;
   }
   if (existing !== undefined && existing !== null) {
     return existing;
@@ -138,6 +152,17 @@ class FileAuthStore implements AuthStore {
         user.passwordHash = passwordHash;
         await this.writeDb(db);
       }
+    });
+  }
+
+  async updateUserProfile(userId: string, name: string): Promise<AuthUser | null> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      const user = db.users.find((u) => u.id === userId);
+      if (!user) return null;
+      user.name = name;
+      await this.writeDb(db);
+      return toPublicUser(user);
     });
   }
 
@@ -252,6 +277,17 @@ class FileAuthStore implements AuthStore {
       const db = await this.readDb();
       const current = db.userData[userId] ?? {};
       current[key] = value;
+      db.userData[userId] = current;
+      await this.writeDb(db);
+    });
+  }
+
+  async deleteUserData(userId: string, key: string): Promise<void> {
+    await this.runExclusive(async () => {
+      const db = await this.readDb();
+      const current = db.userData[userId];
+      if (!current || !Object.prototype.hasOwnProperty.call(current, key)) return;
+      delete current[key];
       db.userData[userId] = current;
       await this.writeDb(db);
     });
@@ -441,6 +477,13 @@ class MysqlAuthStore implements AuthStore {
     };
   }
 
+  async updateUserProfile(userId: string, name: string): Promise<AuthUser | null> {
+    await this.ensureSchema();
+    await this.pool.execute(`UPDATE users SET name = ? WHERE id = ?`, [name, userId]);
+    const updated = await this.findUserById(userId);
+    return updated ? toPublicUser(updated) : null;
+  }
+
   async updateUserPassword(userId: string, passwordHash: string): Promise<void> {
     await this.ensureSchema();
     await this.pool.execute(`UPDATE users SET password_hash = ? WHERE id = ?`, [
@@ -589,6 +632,14 @@ class MysqlAuthStore implements AuthStore {
        ON DUPLICATE KEY UPDATE data_value = VALUES(data_value), updated_at = VALUES(updated_at)`,
       [userId, key, JSON.stringify(value), nowDt]
     );
+  }
+
+  async deleteUserData(userId: string, key: string): Promise<void> {
+    await this.ensureSchema();
+    await this.pool.execute(`DELETE FROM user_data WHERE user_id = ? AND data_key = ?`, [
+      userId,
+      key,
+    ]);
   }
 
   async mergeUserData(userId: string, items: SyncDataMap): Promise<SyncDataMap> {

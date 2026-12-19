@@ -36,6 +36,8 @@ export const MAX_SYNC_KEYS = 30;
 const EXACT_ALLOWED_KEYS = new Set([
   "gk_favorites_v1",
   "gk_recents_v1",
+  "gk_saved_notes_v1",
+  "gk_preferences_v1",
   "gk_inventory_v1",
   "gk_biz_expenses_v1",
   "gk_habits_v1",
@@ -64,6 +66,7 @@ export interface AuthStore {
   }): Promise<AuthUser>;
   findUserByEmail(email: string): Promise<StoredUser | null>;
   findUserById(id: string): Promise<StoredUser | null>;
+  updateUserProfile(userId: string, name: string): Promise<AuthUser | null>;
   updateUserPassword(userId: string, passwordHash: string): Promise<void>;
   deleteUser(userId: string): Promise<void>;
 
@@ -78,5 +81,6 @@ export interface AuthStore {
 
   getUserData(userId: string): Promise<SyncDataMap>;
   setUserData(userId: string, key: string, value: unknown): Promise<void>;
+  deleteUserData(userId: string, key: string): Promise<void>;
   mergeUserData(userId: string, items: SyncDataMap): Promise<SyncDataMap>;
 }
