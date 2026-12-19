@@ -58,9 +58,58 @@ export function getRelatedTools(tool: ToolDefinition, limit = 6): ToolDefinition
   return out.slice(0, limit);
 }
 
-export function searchTools(query: string, limit = 24): ToolDefinition[] {
+export interface SearchOptions {
+  favoriteSlugs?: string[];
+  recentSlugs?: string[];
+}
+
+function editDistanceWithin(a: string, b: string, maxDist: number): number {
+  const lenA = a.length;
+  const lenB = b.length;
+  if (Math.abs(lenA - lenB) > maxDist) return maxDist + 1;
+  if (lenA === 0) return lenB;
+  if (lenB === 0) return lenA;
+
+  let prev = new Array<number>(lenB + 1);
+  let curr = new Array<number>(lenB + 1);
+  for (let j = 0; j <= lenB; j++) prev[j] = j;
+
+  for (let i = 1; i <= lenA; i++) {
+    curr[0] = i;
+    let rowMin = i;
+    const chA = a.charCodeAt(i - 1);
+    for (let j = 1; j <= lenB; j++) {
+      const cost = chA === b.charCodeAt(j - 1) ? 0 : 1;
+      const ins = (curr[j - 1] ?? maxDist + 1) + 1;
+      const del = (prev[j] ?? maxDist + 1) + 1;
+      const sub = (prev[j - 1] ?? maxDist + 1) + cost;
+      const best = Math.min(ins, del, sub);
+      curr[j] = best;
+      if (best < rowMin) rowMin = best;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+    const tmp = prev;
+    prev = curr;
+    curr = tmp;
+  }
+  return prev[lenB] ?? maxDist + 1;
+}
+
+function hasFuzzyTokenMatch(token: string, candidates: string[]): boolean {
+  if (token.length < 4) return false;
+  const maxDist = token.length >= 7 ? 2 : 1;
+  for (const word of candidates) {
+    if (word.length < 3) continue;
+    if (editDistanceWithin(token, word, maxDist) <= maxDist) return true;
+  }
+  return false;
+}
+
+export function searchTools(query: string, limit = 24, options?: SearchOptions): ToolDefinition[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
+  const favSet = new Set(options?.favoriteSlugs ?? []);
+  const recentSet = new Set(options?.recentSlugs ?? []);
   const stopWords = new Set([
     "a",
     "an",
@@ -90,6 +139,7 @@ export function searchTools(query: string, limit = 24): ToolDefinition[] {
     const slug = tool.slug.toLowerCase();
     const kwText = tool.keywords.join(" ").toLowerCase();
     const cat = `${tool.category} ${(tool.secondaryCategories ?? []).join(" ")}`.toLowerCase();
+    const fuzzyWords = `${name} ${kwText}`.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
 
     let score = 0;
     if (name === q || slug === q) score += 200;
@@ -116,6 +166,9 @@ export function searchTools(query: string, limit = 24): ToolDefinition[] {
       } else if (cat.includes(tok)) {
         score += 8;
         matched = true;
+      } else if (hasFuzzyTokenMatch(tok, fuzzyWords)) {
+        score += 12;
+        matched = true;
       }
       if (matched) matchedCount++;
     }
@@ -125,6 +178,8 @@ export function searchTools(query: string, limit = 24): ToolDefinition[] {
     }
 
     if (score > 0) {
+      if (favSet.has(tool.slug)) score += 14;
+      else if (recentSet.has(tool.slug)) score += 8;
       scored.push({ tool, score });
     }
   }

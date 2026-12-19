@@ -8,7 +8,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !e.defaultPrevented) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -39,9 +39,9 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
             <X className="h-4 w-4" />
           </button>
         </div>
-        <SearchBar autoFocus onNavigate={onClose} />
+        <SearchBar autoFocus onNavigate={onClose} onEscapeEmpty={onClose} />
         <p className="mt-3 text-xs text-[var(--fg-subtle)]">
-          Use ↑/↓ to select, Enter to open, Esc to close.
+          Use ↑/↓ to select, Enter to open, Esc to clear or close. Typos are matched automatically.
         </p>
       </div>
     </div>

@@ -95,6 +95,8 @@ export function ResultStat({
 }) {
   return (
     <div
+      aria-live={highlight ? "polite" : undefined}
+      aria-atomic={highlight ? "true" : undefined}
       className={`rounded-xl border p-4 ${
         highlight
           ? "border-[var(--accent)] bg-[var(--accent-soft)]"

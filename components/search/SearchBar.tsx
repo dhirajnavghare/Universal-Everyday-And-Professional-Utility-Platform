@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Search, X } from "lucide-react";
+import { ArrowRight, Clock, CornerDownLeft, Search, Star, X } from "lucide-react";
 import { POPULAR_TOOL_SLUGS, getCategoryBySlug } from "@/lib/constants/site";
 import { getToolBySlug, searchTools } from "@/lib/tools/registry";
+import { STORAGE_SYNC_EVENT, getFavorites, getRecents } from "@/lib/utils/storage";
 
 const EXAMPLE_QUERIES = [
   "Calculate my age",
@@ -18,28 +19,61 @@ const EXAMPLE_QUERIES = [
 export function SearchBar({
   autoFocus = false,
   onNavigate,
+  onEscapeEmpty,
   placeholder = 'Search 140+ tools — e.g. "Calculate my age", "merge PDF", "format JSON"…',
   large = false,
 }: {
   autoFocus?: boolean;
   onNavigate?: () => void;
+  onEscapeEmpty?: () => void;
   placeholder?: string;
   large?: boolean;
 }) {
   const router = useRouter();
+  const baseId = useId();
+  const listboxId = `${baseId}-listbox`;
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [recents, setRecents] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<Array<HTMLLIElement | null>>([]);
+
+  useEffect(() => {
+    const sync = () => {
+      setFavorites(getFavorites());
+      setRecents(getRecents());
+    };
+    sync();
+    window.addEventListener(STORAGE_SYNC_EVENT, sync);
+    return () => window.removeEventListener(STORAGE_SYNC_EVENT, sync);
+  }, []);
+
+  const favSet = useMemo(() => new Set(favorites), [favorites]);
+  const recentSet = useMemo(() => new Set(recents), [recents]);
 
   const results = useMemo(() => {
     if (!query.trim()) {
-      return POPULAR_TOOL_SLUGS.slice(0, 8)
+      const orderedSlugs: string[] = [];
+      for (const s of [...favorites, ...recents, ...POPULAR_TOOL_SLUGS]) {
+        if (!orderedSlugs.includes(s)) orderedSlugs.push(s);
+        if (orderedSlugs.length >= 8) break;
+      }
+      return orderedSlugs
         .map((s) => getToolBySlug(s))
         .filter((t): t is NonNullable<typeof t> => Boolean(t));
     }
-    return searchTools(query, 10);
-  }, [query]);
+    return searchTools(query, 10, { favoriteSlugs: favorites, recentSlugs: recents });
+  }, [query, favorites, recents]);
+
+  const clampedIndex = results.length === 0 ? -1 : Math.min(activeIndex, results.length - 1);
+  const activeOptionId = open && clampedIndex >= 0 ? `${baseId}-opt-${clampedIndex}` : undefined;
+
+  useEffect(() => {
+    if (!open || clampedIndex < 0) return;
+    optionRefs.current[clampedIndex]?.scrollIntoView?.({ block: "nearest" });
+  }, [open, clampedIndex]);
 
   const navigate = (slug: string) => {
     setOpen(false);
@@ -51,18 +85,33 @@ export function SearchBar({
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
-      setActiveIndex((i) => Math.min(results.length - 1, i + 1));
+      setActiveIndex((i) => (results.length === 0 ? 0 : (i + 1) % results.length));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActiveIndex((i) => Math.max(0, i - 1));
-    } else if (e.key === "Enter" && results[activeIndex]) {
+      setOpen(true);
+      setActiveIndex((i) => (results.length === 0 ? 0 : (i - 1 + results.length) % results.length));
+    } else if (e.key === "Enter" && clampedIndex >= 0 && results[clampedIndex]) {
       e.preventDefault();
-      navigate(results[activeIndex]!.slug);
+      navigate(results[clampedIndex].slug);
     } else if (e.key === "Escape") {
-      setOpen(false);
-      setQuery("");
+      if (query.trim()) {
+        e.preventDefault();
+        e.stopPropagation();
+        setQuery("");
+        setActiveIndex(0);
+      } else {
+        setOpen(false);
+        onEscapeEmpty?.();
+      }
     }
   };
+
+  const hasPersonalDefaults = !query.trim() && (favorites.length > 0 || recents.length > 0);
+  const headingLabel = query.trim()
+    ? `Results (${results.length})`
+    : hasPersonalDefaults
+      ? "Quick Jump — Favourites, Recents & Popular"
+      : "Popular Tools";
 
   return (
     <div className="relative w-full">
@@ -90,8 +139,9 @@ export function SearchBar({
           aria-label="Search free utility tools"
           role="combobox"
           aria-expanded={open}
-          aria-controls="gk-search-listbox"
+          aria-controls={listboxId}
           aria-autocomplete="list"
+          aria-activedescendant={activeOptionId}
           className={`w-full rounded-2xl border border-[var(--border-strong)] bg-white pl-12 pr-12 shadow-sm transition focus:border-[var(--ring)] focus:ring-4 focus:ring-blue-500/15 ${
             large ? "min-h-[56px] text-base sm:text-lg" : "min-h-[48px] text-sm sm:text-base"
           }`}
@@ -112,15 +162,23 @@ export function SearchBar({
         )}
       </div>
 
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {open
+          ? results.length === 0
+            ? `No tools found for ${query}`
+            : `${results.length} ${results.length === 1 ? "tool" : "tools"} available`
+          : ""}
+      </div>
+
       {open && (
         <div
-          id="gk-search-listbox"
+          id={listboxId}
           role="listbox"
           aria-label="Tool search results"
           className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[65vh] overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-white p-2 shadow-xl"
         >
           <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
-            {query.trim() ? `Results (${results.length})` : "Popular Tools"}
+            {headingLabel}
           </p>
 
           {results.length === 0 ? (
@@ -137,6 +195,7 @@ export function SearchBar({
                     onMouseDown={(e) => {
                       e.preventDefault();
                       setQuery(ex);
+                      setActiveIndex(0);
                     }}
                     className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-muted)] px-3 py-1 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer"
                   >
@@ -149,11 +208,22 @@ export function SearchBar({
             <ul className="space-y-1">
               {results.map((tool, idx) => {
                 const cat = getCategoryBySlug(tool.category);
-                const active = idx === activeIndex;
+                const active = idx === clampedIndex;
+                const isFav = favSet.has(tool.slug);
+                const isRecent = !isFav && recentSet.has(tool.slug);
                 return (
-                  <li key={tool.slug} role="option" aria-selected={active}>
+                  <li
+                    key={tool.slug}
+                    id={`${baseId}-opt-${idx}`}
+                    ref={(el) => {
+                      optionRefs.current[idx] = el;
+                    }}
+                    role="option"
+                    aria-selected={active}
+                  >
                     <button
                       type="button"
+                      tabIndex={-1}
                       onMouseDown={(e) => {
                         e.preventDefault();
                         navigate(tool.slug);
@@ -166,24 +236,46 @@ export function SearchBar({
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-semibold text-[var(--fg)]">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-sm text-[var(--fg)]">
                             {tool.name}
                           </span>
+                          {isFav && (
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                              <Star
+                                className="h-2.5 w-2.5 fill-amber-500 text-amber-500"
+                                aria-hidden="true"
+                              />
+                              Favourite
+                            </span>
+                          )}
+                          {isRecent && (
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-sky-50 border border-sky-200 px-1.5 py-0.5 text-[10px] font-semibold text-sky-800">
+                              <Clock className="h-2.5 w-2.5" aria-hidden="true" />
+                              Recent
+                            </span>
+                          )}
                           {cat && (
-                            <span className="hidden shrink-0 rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--fg-subtle)] sm:inline">
+                            <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--fg-subtle)]">
                               {cat.shortName}
                             </span>
                           )}
                         </div>
-                        <p className="truncate text-xs text-[var(--fg-muted)]">
+                        <p className="truncate text-xs text-[var(--fg-muted)] mt-0.5">
                           {tool.shortDescription}
                         </p>
                       </div>
-                      <ArrowRight
-                        className="h-4 w-4 shrink-0 text-[var(--fg-subtle)]"
-                        aria-hidden="true"
-                      />
+                      {active ? (
+                        <CornerDownLeft
+                          className="h-4 w-4 shrink-0 text-[var(--accent)]"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ArrowRight
+                          className="h-4 w-4 shrink-0 text-[var(--fg-subtle)]"
+                          aria-hidden="true"
+                        />
+                      )}
                     </button>
                   </li>
                 );
