@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ALL_TOOLS } from "@/lib/tools/registry";
+import { SITE_CONFIG } from "@/lib/constants/site";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata = buildMetadata({
@@ -48,6 +49,18 @@ export default function AboutPage() {
           </li>
         </ul>
       </section>
+      <p className="text-sm text-[var(--fg-muted)]">
+        Built and maintained by{" "}
+        <a
+          href={SITE_CONFIG.creatorUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-[var(--accent)] hover:underline"
+        >
+          {SITE_CONFIG.creatorName}
+        </a>
+        .
+      </p>
       <div className="flex flex-wrap gap-3">
         <Link href="/tools" className="gk-btn-primary">
           Explore all tools

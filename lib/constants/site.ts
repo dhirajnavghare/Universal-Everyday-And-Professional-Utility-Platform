@@ -1,4 +1,5 @@
 const DEFAULT_SAME_AS = [
+  "https://dhirajnavghare.com",
   "https://github.com/dhirajnavghare/Universal-Everyday-And-Professional-Utility-Platform",
 ];
 
@@ -16,6 +17,8 @@ export const SITE_CONFIG = {
   description:
     "Free everyday and professional tools for work, education, technology, finance, documents, writing, and daily life. Private, browser-first, and no login required.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://dhiraj.app").replace(/\/+$/, ""),
+  creatorName: "Dhiraj Navghare",
+  creatorUrl: "https://dhirajnavghare.com",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
   sameAs: parseSameAs(),
   monetization: {

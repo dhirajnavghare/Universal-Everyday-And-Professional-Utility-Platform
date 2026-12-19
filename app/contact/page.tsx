@@ -33,6 +33,17 @@ export default function ContactPage() {
         )}
         <p>Website: {SITE_CONFIG.url}</p>
         <p>
+          Creator:{" "}
+          <a
+            href={SITE_CONFIG.creatorUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--accent)] underline"
+          >
+            {SITE_CONFIG.creatorUrl}
+          </a>
+        </p>
+        <p>
           When reporting a bug or calculation issue, please include the tool URL, input values
           (without personal or confidential information), and the browser/device used.
         </p>
