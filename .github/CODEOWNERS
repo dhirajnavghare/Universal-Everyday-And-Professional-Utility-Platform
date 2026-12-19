@@ -1,0 +1,21 @@
+# Default owner for everything in the repository
+* @dhirajnavghare
+
+# Auth, database, SMTP, and security-sensitive code
+/lib/auth/ @dhirajnavghare
+/app/api/ @dhirajnavghare
+/next.config.ts @dhirajnavghare
+
+# Legal policies and compliance documentation
+/app/privacy/ @dhirajnavghare
+/app/terms/ @dhirajnavghare
+/app/disclaimer/ @dhirajnavghare
+/app/licenses/ @dhirajnavghare
+/docs/LEGAL_COMPLIANCE_AUDIT.md @dhirajnavghare
+
+# Dependencies, CI, and deployment configuration
+/package.json @dhirajnavghare
+/package-lock.json @dhirajnavghare
+/.github/ @dhirajnavghare
+/.nvmrc @dhirajnavghare
+/.env.example @dhirajnavghare

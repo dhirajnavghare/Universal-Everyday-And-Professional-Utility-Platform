@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { ALL_TOOLS } from "@/lib/tools/registry";
+import { buildMetadata } from "@/lib/seo/metadata";
+
+export const metadata = buildMetadata({
+  title: "About Free Utility Tools",
+  description: "Learn about this website's mission: practical, accessible, privacy-first everyday and professional tools with no signup required.",
+  path: "/about",
+});
+
+export default function AboutPage() {
+  return (
+    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6">
+      <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">About This Website</h1>
+      <p className="text-lg text-[var(--fg-muted)]">
+        <strong>Everything you need. Nothing to sign up for.</strong>
+      </p>
+      <p className="text-[var(--fg-muted)]">
+        Free Utility Tools brings together {ALL_TOOLS.length} practical online tools covering everyday calculations, workplace productivity, software development, education, household finance, document/file processing, writing templates, lifestyle planning, and small-business operations.
+      </p>
+      <section className="gk-card p-6 space-y-3">
+        <h2 className="text-xl font-bold text-[var(--fg)]">Design principles</h2>
+        <ul className="list-disc pl-5 space-y-2 text-sm text-[var(--fg-muted)]">
+          <li><strong>Optional accounts only:</strong> Open a tool, complete your task, and leave without sharing an email. Sign in only if you want favourites, checklists, and planners synced across devices instead of stored locally in one browser.</li>
+          <li><strong>Browser-first privacy:</strong> Calculations, code formatting, and supported PDF/image tools run directly inside your browser.</li>
+          <li><strong>Accessible to everyone:</strong> Built with readable text, strong contrast, keyboard navigation, and clear labels so students, professionals, families, and senior citizens can use it comfortably.</li>
+          <li><strong>Honest assumptions:</strong> Calculators, estimators, and templates state their assumptions and limitations clearly instead of presenting estimates as guaranteed advice.</li>
+        </ul>
+      </section>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/tools" className="gk-btn-primary">Explore all tools</Link>
+        <Link href="/privacy" className="gk-btn-secondary">Read Privacy Policy</Link>
+      </div>
+    </article>
+  );
+}
