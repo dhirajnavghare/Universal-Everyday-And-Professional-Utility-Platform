@@ -11,7 +11,10 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <Link href="/" className="inline-flex items-center gap-2 text-[var(--fg)]">
-              <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white">
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white"
+              >
                 <Wrench className="h-4 w-4" />
               </span>
               <span className="text-lg font-bold tracking-tight">{SITE_CONFIG.name}</span>
@@ -28,7 +31,10 @@ export function SiteFooter() {
             <ul className="space-y-2 text-sm text-[var(--fg-muted)]">
               {CATEGORIES.map((cat) => (
                 <li key={cat.slug}>
-                  <Link href={`/categories/${cat.slug}`} className="hover:text-[var(--accent)] hover:underline">
+                  <Link
+                    href={`/categories/${cat.slug}`}
+                    className="hover:text-[var(--accent)] hover:underline"
+                  >
                     {cat.shortName}
                   </Link>
                 </li>
@@ -41,7 +47,10 @@ export function SiteFooter() {
             <ul className="space-y-2 text-sm text-[var(--fg-muted)]">
               {PROFESSIONS.map((prof) => (
                 <li key={prof.slug}>
-                  <Link href={`/professions/${prof.slug}`} className="hover:text-[var(--accent)] hover:underline">
+                  <Link
+                    href={`/professions/${prof.slug}`}
+                    className="hover:text-[var(--accent)] hover:underline"
+                  >
                     {prof.name}
                   </Link>
                 </li>
@@ -87,9 +96,12 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--fg-subtle)] sm:flex-row sm:items-center">
-          <p>© {year} {SITE_CONFIG.name}. Practical tools for everyone.</p>
           <p>
-            Calculators and templates are provided for general informational use — verify critical financial, tax, legal, or medical decisions with a qualified professional.
+            © {year} {SITE_CONFIG.name}. Practical tools for everyone.
+          </p>
+          <p>
+            Calculators and templates are provided for general informational use — verify critical
+            financial, tax, legal, or medical decisions with a qualified professional.
           </p>
         </div>
       </div>

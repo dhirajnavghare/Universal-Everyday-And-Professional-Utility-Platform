@@ -19,11 +19,9 @@ export async function POST(req: Request) {
   const ip = getClientIp(req);
   const ipLimit = checkRateLimit(`forgot-ip:${ip}`, 10, 60 * 60 * 1000);
   if (!ipLimit.ok) {
-    return jsonNoStore(
-      { error: "Too many reset requests. Please try again later." },
-      429,
-      { "Retry-After": String(ipLimit.retryAfterSeconds) }
-    );
+    return jsonNoStore({ error: "Too many reset requests. Please try again later." }, 429, {
+      "Retry-After": String(ipLimit.retryAfterSeconds),
+    });
   }
 
   if (!isSmtpConfigured()) {

@@ -27,7 +27,9 @@ export function verifySameOrigin(req: Request): boolean {
   }
 }
 
-export async function createUserSession(userId: string): Promise<{ token: string; expiresAt: string }> {
+export async function createUserSession(
+  userId: string
+): Promise<{ token: string; expiresAt: string }> {
   const token = generateOpaqueToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS).toISOString();
   await getAuthStore().createSession({
@@ -75,11 +77,18 @@ export function getPublicAppOrigin(req: Request): string {
     return configured.replace(/\/+$/, "");
   }
   const proto = isSecureRequest(req) ? "https" : "http";
-  const host = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || req.headers.get("host") || "localhost:3000";
+  const host =
+    req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+    req.headers.get("host") ||
+    "localhost:3000";
   return `${proto}://${host}`;
 }
 
-export function jsonNoStore(body: unknown, status = 200, extraHeaders?: Record<string, string>): NextResponse {
+export function jsonNoStore(
+  body: unknown,
+  status = 200,
+  extraHeaders?: Record<string, string>
+): NextResponse {
   return NextResponse.json(body, {
     status,
     headers: {

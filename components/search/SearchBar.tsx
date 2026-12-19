@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
 import { POPULAR_TOOL_SLUGS, getCategoryBySlug } from "@/lib/constants/site";
@@ -18,7 +18,7 @@ const EXAMPLE_QUERIES = [
 export function SearchBar({
   autoFocus = false,
   onNavigate,
-  placeholder = "Search 140+ tools — e.g. \"Calculate my age\", \"merge PDF\", \"format JSON\"…",
+  placeholder = 'Search 140+ tools — e.g. "Calculate my age", "merge PDF", "format JSON"…',
   large = false,
 }: {
   autoFocus?: boolean;
@@ -39,10 +39,6 @@ export function SearchBar({
         .filter((t): t is NonNullable<typeof t> => Boolean(t));
     }
     return searchTools(query, 10);
-  }, [query]);
-
-  useEffect(() => {
-    setActiveIndex(0);
   }, [query]);
 
   const navigate = (slug: string) => {
@@ -86,6 +82,7 @@ export function SearchBar({
           onBlur={() => setTimeout(() => setOpen(false), 180)}
           onChange={(e) => {
             setQuery(e.target.value);
+            setActiveIndex(0);
             setOpen(true);
           }}
           onKeyDown={handleKeyDown}
@@ -104,6 +101,7 @@ export function SearchBar({
             type="button"
             onClick={() => {
               setQuery("");
+              setActiveIndex(0);
               inputRef.current?.focus();
             }}
             className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[var(--fg-subtle)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)] cursor-pointer"
@@ -162,7 +160,9 @@ export function SearchBar({
                       }}
                       onMouseEnter={() => setActiveIndex(idx)}
                       className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition cursor-pointer ${
-                        active ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "hover:bg-[var(--surface-muted)]"
+                        active
+                          ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                          : "hover:bg-[var(--surface-muted)]"
                       }`}
                     >
                       <div className="min-w-0">
@@ -180,7 +180,10 @@ export function SearchBar({
                           {tool.shortDescription}
                         </p>
                       </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-[var(--fg-subtle)]" aria-hidden="true" />
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-[var(--fg-subtle)]"
+                        aria-hidden="true"
+                      />
                     </button>
                   </li>
                 );

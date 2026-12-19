@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Optional Accounts, Guest Local Storage & Security", () => {
-  test("guest saves favourite locally, registers, imports to account, signs out/in, and deletes account", async ({ page, request }) => {
+  test("guest saves favourite locally, registers, imports to account, signs out/in, and deletes account", async ({
+    page,
+    request,
+  }) => {
     const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 10000)}@example.com`;
     const password = "TestPassword!2026";
 
@@ -52,7 +55,9 @@ test.describe("Optional Accounts, Guest Local Storage & Security", () => {
     expect(loginAfter.status()).toBe(401);
   });
 
-  test("rejects unauthenticated user data access, cross-origin CSRF, and unconfigured SMTP reset honestly", async ({ request }) => {
+  test("rejects unauthenticated user data access, cross-origin CSRF, and unconfigured SMTP reset honestly", async ({
+    request,
+  }) => {
     const unauth = await request.get("/api/user/data");
     expect(unauth.status()).toBe(401);
 

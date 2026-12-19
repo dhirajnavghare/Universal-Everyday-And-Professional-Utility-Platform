@@ -56,14 +56,21 @@ export default function HomePage() {
             {SITE_CONFIG.tagline}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-[var(--fg-muted)] sm:text-lg">
-            Free everyday and professional tools for work, education, technology, finance, documents, and daily life.
+            Free everyday and professional tools for work, education, technology, finance,
+            documents, and daily life.
           </p>
 
           <div className="mx-auto mt-8 max-w-2xl text-left">
             <SearchBar large />
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--fg-subtle)]">
               <span>Quick jump:</span>
-              {["age-calculator", "percentage-calculator", "working-days-calculator", "pdf-merge", "json-formatter"].map((slug) => {
+              {[
+                "age-calculator",
+                "percentage-calculator",
+                "working-days-calculator",
+                "pdf-merge",
+                "json-formatter",
+              ].map((slug) => {
                 const t = getToolBySlug(slug);
                 if (!t) return null;
                 return (
@@ -81,11 +88,26 @@ export default function HomePage() {
 
           <div className="mx-auto mt-10 grid max-w-3xl gap-3 sm:grid-cols-3 text-left text-sm">
             {[
-              { icon: Zap, title: "Open & use immediately", desc: "Optional sign-in only to sync saved items." },
-              { icon: Lock, title: "Privacy by design", desc: "Calculations and files stay on your device." },
-              { icon: CheckCircle2, title: "Accessible for all ages", desc: "Clean text, clear labels, mobile-ready." },
+              {
+                icon: Zap,
+                title: "Open & use immediately",
+                desc: "Optional sign-in only to sync saved items.",
+              },
+              {
+                icon: Lock,
+                title: "Privacy by design",
+                desc: "Calculations and files stay on your device.",
+              },
+              {
+                icon: CheckCircle2,
+                title: "Accessible for all ages",
+                desc: "Clean text, clear labels, mobile-ready.",
+              },
             ].map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-white p-3.5">
+              <div
+                key={title}
+                className="flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-white p-3.5"
+              >
                 <Icon className="h-5 w-5 shrink-0 text-[var(--accent)] mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-bold text-[var(--fg)]">{title}</p>
@@ -104,11 +126,19 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-extrabold tracking-tight text-[var(--fg)]">Essential tools</h2>
-            <p className="mt-1 text-sm text-[var(--fg-muted)]">Start right away with frequently needed calculators and utilities.</p>
+            <h2 className="text-2xl font-extrabold tracking-tight text-[var(--fg)]">
+              Essential tools
+            </h2>
+            <p className="mt-1 text-sm text-[var(--fg-muted)]">
+              Start right away with frequently needed calculators and utilities.
+            </p>
           </div>
-          <Link href="/tools" className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent)] hover:underline">
-            Browse all {ALL_TOOLS.length} tools <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <Link
+            href="/tools"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent)] hover:underline"
+          >
+            Browse all {ALL_TOOLS.length} tools{" "}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -123,10 +153,17 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-[var(--fg)]">Browse by category</h2>
-              <p className="mt-1 text-sm text-[var(--fg-muted)]">Nine practical areas covering everyday life through specialized work.</p>
+              <h2 className="text-2xl font-extrabold tracking-tight text-[var(--fg)]">
+                Browse by category
+              </h2>
+              <p className="mt-1 text-sm text-[var(--fg-muted)]">
+                Nine practical areas covering everyday life through specialized work.
+              </p>
             </div>
-            <Link href="/categories" className="text-sm font-semibold text-[var(--accent)] hover:underline">
+            <Link
+              href="/categories"
+              className="text-sm font-semibold text-[var(--accent)] hover:underline"
+            >
               View all categories →
             </Link>
           </div>
@@ -141,10 +178,14 @@ export default function HomePage() {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${cat.accentClass}`}>
+                      <span
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${cat.accentClass}`}
+                      >
                         <CategoryIcon name={cat.icon} className="h-5 w-5" />
                       </span>
-                      <span className="text-xs font-semibold text-[var(--fg-subtle)]">{count} tools</span>
+                      <span className="text-xs font-semibold text-[var(--fg-subtle)]">
+                        {count} tools
+                      </span>
                     </div>
                     <h3 className="mt-4 text-lg font-bold text-[var(--fg)] group-hover:text-[var(--accent)]">
                       {cat.name}
@@ -152,7 +193,11 @@ export default function HomePage() {
                     <p className="mt-1.5 text-sm text-[var(--fg-muted)]">{cat.description}</p>
                   </div>
                   <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent)]">
-                    Explore {cat.shortName} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    Explore {cat.shortName}{" "}
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </span>
                 </Link>
               );
@@ -165,10 +210,17 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-extrabold tracking-tight text-[var(--fg)]">Browse by role or activity</h2>
-            <p className="mt-1 text-sm text-[var(--fg-muted)]">Curated entry points built for everyone — from developers to senior citizens.</p>
+            <h2 className="text-2xl font-extrabold tracking-tight text-[var(--fg)]">
+              Browse by role or activity
+            </h2>
+            <p className="mt-1 text-sm text-[var(--fg-muted)]">
+              Curated entry points built for everyone — from developers to senior citizens.
+            </p>
           </div>
-          <Link href="/professions" className="text-sm font-semibold text-[var(--accent)] hover:underline">
+          <Link
+            href="/professions"
+            className="text-sm font-semibold text-[var(--accent)] hover:underline"
+          >
             All roles →
           </Link>
         </div>
@@ -179,7 +231,9 @@ export default function HomePage() {
               href={`/professions/${prof.slug}`}
               className="gk-card group p-5 transition hover:border-[var(--accent)] hover:shadow-md"
             >
-              <h3 className="text-lg font-bold text-[var(--fg)] group-hover:text-[var(--accent)]">{prof.name}</h3>
+              <h3 className="text-lg font-bold text-[var(--fg)] group-hover:text-[var(--accent)]">
+                {prof.name}
+              </h3>
               <p className="mt-1.5 text-sm text-[var(--fg-muted)]">{prof.description}</p>
               <p className="mt-3 text-xs font-semibold text-[var(--accent)]">Open toolkit →</p>
             </Link>
@@ -192,7 +246,9 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
           <div className="mb-6 flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
-            <h2 className="text-2xl font-extrabold tracking-tight text-[var(--fg)]">Useful tool kits</h2>
+            <h2 className="text-2xl font-extrabold tracking-tight text-[var(--fg)]">
+              Useful tool kits
+            </h2>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
             {TOOL_COLLECTIONS.map((col) => (

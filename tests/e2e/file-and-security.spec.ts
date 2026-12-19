@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 
 test.describe("Journey 4: Local File Processing & Security Checks", () => {
-  test("merges two real PDFs locally, verifies downloaded PDF page count, and rejects invalid file", async ({ page }) => {
+  test("merges two real PDFs locally, verifies downloaded PDF page count, and rejects invalid file", async ({
+    page,
+  }) => {
     const docA = await PDFDocument.create();
     docA.addPage([200, 200]);
     const bufA = Buffer.from(await docA.save());
@@ -19,7 +21,11 @@ test.describe("Journey 4: Local File Processing & Security Checks", () => {
 
     // First test invalid file content (even disguised with .pdf extension)
     await fileInput.setInputFiles([
-      { name: "fake.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a real pdf header") },
+      {
+        name: "fake.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("not a real pdf header"),
+      },
     ]);
     await expect(page.getByText(/missing PDF header|not appear to be a valid PDF/i)).toBeVisible();
 
@@ -50,16 +56,26 @@ test.describe("Journey 4: Local File Processing & Security Checks", () => {
     await expect(page.getByText(/Merged 2 files/i)).toBeVisible();
   });
 
-  test("sanitizes XSS payloads in Markdown preview and confirms excluded routes return 404", async ({ page }) => {
+  test("sanitizes XSS payloads in Markdown preview and confirms excluded routes return 404", async ({
+    page,
+  }) => {
     await page.goto("/tools/markdown-editor");
     const input = page.getByLabel("Markdown Source");
-    await input.fill("# Safe Title\n\n<script>window.__xss=1</script><img src=x onerror=window.__xss=2>");
+    await input.fill(
+      "# Safe Title\n\n<script>window.__xss=1</script><img src=x onerror=window.__xss=2>"
+    );
     await expect(page.getByRole("heading", { name: "Safe Title" })).toBeVisible();
     const xssFlag = await page.evaluate(() => (window as unknown as { __xss?: number }).__xss);
     expect(xssFlag).toBeUndefined();
 
     // Verify high-risk regulated tools are excluded (return 404)
-    for (const removed of ["/tools/jwt-decoder", "/tools/tax-estimator", "/tools/invoice-generator", "/tools/bmi-calculator", "/tools/sip-calculator"]) {
+    for (const removed of [
+      "/tools/jwt-decoder",
+      "/tools/tax-estimator",
+      "/tools/invoice-generator",
+      "/tools/bmi-calculator",
+      "/tools/sip-calculator",
+    ]) {
       const resp = await page.goto(removed);
       expect(resp?.status(), `${removed} should be excluded`).toBe(404);
     }

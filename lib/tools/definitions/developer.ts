@@ -6,7 +6,13 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
     name: "JSON Formatter & Validator",
     shortDescription: "Format, minify, and validate JSON locally with exact syntax error messages.",
     category: "developer",
-    keywords: ["format json", "json beautifier", "json validator", "minify json", "pretty print json"],
+    keywords: [
+      "format json",
+      "json beautifier",
+      "json validator",
+      "minify json",
+      "pretty print json",
+    ],
     componentKey: "code-formatter",
     config: { mode: "json" },
     relatedSlugs: ["yaml-formatter", "csv-to-json-converter", "json-to-csv-converter"],
@@ -16,7 +22,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "xml-formatter",
     name: "XML Formatter & Validator",
-    shortDescription: "Beautify and check well-formedness of XML documents locally in your browser.",
+    shortDescription:
+      "Beautify and check well-formedness of XML documents locally in your browser.",
     category: "developer",
     keywords: ["format xml", "xml validator", "xml beautifier", "pretty print xml"],
     componentKey: "code-formatter",
@@ -66,7 +73,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "sql-formatter",
     name: "SQL Formatter",
-    shortDescription: "Format complex SQL queries cleanly across Standard SQL, PostgreSQL, MySQL, and SQLite.",
+    shortDescription:
+      "Format complex SQL queries cleanly across Standard SQL, PostgreSQL, MySQL, and SQLite.",
     category: "developer",
     keywords: ["format sql", "sql beautifier", "pretty sql", "postgres", "mysql"],
     componentKey: "code-formatter",
@@ -76,7 +84,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "markdown-editor",
     name: "Markdown Editor & Preview",
-    shortDescription: "Write Markdown with live sanitized HTML preview, word count, and .md export.",
+    shortDescription:
+      "Write Markdown with live sanitized HTML preview, word count, and .md export.",
     category: "developer",
     keywords: ["markdown preview", "md editor", "readme editor", "gfm"],
     componentKey: "markdown-editor",
@@ -105,7 +114,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "uuid-generator",
     name: "UUID Generator",
-    shortDescription: "Generate cryptographically random UUID v4 values in bulk with uppercase/hyphen options.",
+    shortDescription:
+      "Generate cryptographically random UUID v4 values in bulk with uppercase/hyphen options.",
     category: "developer",
     keywords: ["guid generator", "uuid v4", "random uuid", "bulk uuid"],
     componentKey: "uuid-generator",
@@ -114,7 +124,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "hash-generator",
     name: "Hash Generator",
-    shortDescription: "Compute SHA-1, SHA-256, SHA-384, and SHA-512 checksums locally via Web Crypto API.",
+    shortDescription:
+      "Compute SHA-1, SHA-256, SHA-384, and SHA-512 checksums locally via Web Crypto API.",
     category: "developer",
     keywords: ["sha256", "sha512", "checksum", "digest", "crypto hash"],
     componentKey: "hash-generator",
@@ -124,7 +135,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "regex-tester",
     name: "Regex Tester",
-    shortDescription: "Test JavaScript regular expressions with live match highlights and capture groups.",
+    shortDescription:
+      "Test JavaScript regular expressions with live match highlights and capture groups.",
     category: "developer",
     keywords: ["regular expression", "regex match", "test regex", "capture groups"],
     componentKey: "regex-tester",
@@ -133,7 +145,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "cron-expression-builder",
     name: "Cron Expression Builder",
-    shortDescription: "Build and explain 5-field cron schedules in plain English with common presets.",
+    shortDescription:
+      "Build and explain 5-field cron schedules in plain English with common presets.",
     category: "developer",
     keywords: ["crontab", "cron generator", "schedule expression", "cron explain"],
     componentKey: "cron-builder",
@@ -142,7 +155,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "unix-timestamp-converter",
     name: "Unix Timestamp Converter",
-    shortDescription: "Convert Unix epoch seconds/milliseconds to human-readable UTC and local dates.",
+    shortDescription:
+      "Convert Unix epoch seconds/milliseconds to human-readable UTC and local dates.",
     category: "developer",
     keywords: ["epoch converter", "timestamp to date", "date to epoch", "unix time"],
     componentKey: "unix-timestamp",
@@ -151,7 +165,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "http-status-reference",
     name: "HTTP Status Reference",
-    shortDescription: "Searchable reference of HTTP status codes (1xx–5xx) with clear explanations.",
+    shortDescription:
+      "Searchable reference of HTTP status codes (1xx–5xx) with clear explanations.",
     category: "developer",
     keywords: ["404", "500", "401 vs 403", "status codes", "rest api"],
     componentKey: "reference-table",
@@ -161,7 +176,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "mime-type-reference",
     name: "MIME Type Reference",
-    shortDescription: "Quick lookup for common file extensions and their standard Content-Type MIME headers.",
+    shortDescription:
+      "Quick lookup for common file extensions and their standard Content-Type MIME headers.",
     category: "developer",
     keywords: ["content-type", "media types", "application/json", "file mime"],
     componentKey: "reference-table",
@@ -171,7 +187,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "color-picker",
     name: "Color Picker",
-    shortDescription: "Pick colors visually, inspect HEX/RGB/HSL values, and check WCAG text contrast ratio.",
+    shortDescription:
+      "Pick colors visually, inspect HEX/RGB/HSL values, and check WCAG text contrast ratio.",
     category: "developer",
     keywords: ["hex picker", "contrast checker", "color palette", "wcag contrast"],
     componentKey: "color-tool",
@@ -181,7 +198,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "color-converter",
     name: "HEX / RGB / HSL Converter",
-    shortDescription: "Convert colors cleanly between HEX, RGB, and HSL formats with instant preview.",
+    shortDescription:
+      "Convert colors cleanly between HEX, RGB, and HSL formats with instant preview.",
     category: "developer",
     keywords: ["hex to rgb", "rgb to hsl", "hsl to hex", "color format"],
     componentKey: "color-tool",
@@ -191,7 +209,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "lorem-ipsum-generator",
     name: "Lorem Ipsum Generator",
-    shortDescription: "Generate placeholder paragraphs, sentences, or words for UI mockups and layouts.",
+    shortDescription:
+      "Generate placeholder paragraphs, sentences, or words for UI mockups and layouts.",
     category: "developer",
     keywords: ["dummy text", "placeholder text", "lorem ipsum"],
     componentKey: "lorem-generator",
@@ -200,7 +219,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "qr-code-generator",
     name: "QR Code Generator",
-    shortDescription: "Create downloadable PNG or SVG QR codes for URLs, text, Wi-Fi, or contact info locally.",
+    shortDescription:
+      "Create downloadable PNG or SVG QR codes for URLs, text, Wi-Fi, or contact info locally.",
     category: "developer",
     secondaryCategories: ["documents", "business"],
     keywords: ["make qr code", "qr generator", "svg qr", "png qr"],
@@ -211,7 +231,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "csv-to-json-converter",
     name: "CSV to JSON Converter",
-    shortDescription: "Parse CSV text or files into clean formatted JSON arrays inside your browser.",
+    shortDescription:
+      "Parse CSV text or files into clean formatted JSON arrays inside your browser.",
     category: "developer",
     secondaryCategories: ["documents"],
     keywords: ["convert csv to json", "parse csv", "spreadsheet to json"],
@@ -233,7 +254,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "text-diff-tool",
     name: "Text Comparison / Diff Tool",
-    shortDescription: "Compare two blocks of text or code line-by-line to highlight additions and removals.",
+    shortDescription:
+      "Compare two blocks of text or code line-by-line to highlight additions and removals.",
     category: "developer",
     secondaryCategories: ["documents"],
     keywords: ["compare text", "diff checker", "code diff", "find differences"],
@@ -253,7 +275,8 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   {
     slug: "programming-reference",
     name: "Programming Reference Utilities",
-    shortDescription: "Quick reference for common regex patterns, ASCII ranges, Big-O, CIDR, and HTTP methods.",
+    shortDescription:
+      "Quick reference for common regex patterns, ASCII ranges, Big-O, CIDR, and HTTP methods.",
     category: "developer",
     keywords: ["ascii table", "regex cheat sheet", "big o", "cidr subnet", "developer reference"],
     componentKey: "reference-table",

@@ -23,7 +23,10 @@ export async function POST(req: Request) {
 
   const parsed = syncImportSchema.safeParse(body);
   if (!parsed.success) {
-    return jsonNoStore({ error: parsed.error.issues[0]?.message || "Invalid import payload." }, 400);
+    return jsonNoStore(
+      { error: parsed.error.issues[0]?.message || "Invalid import payload." },
+      400
+    );
   }
 
   try {

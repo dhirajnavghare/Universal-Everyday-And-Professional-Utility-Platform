@@ -11,7 +11,11 @@ export function generateStaticParams() {
   return PROFESSIONS.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const prof = getProfessionBySlug(slug);
   if (!prof) return buildMetadata({ title: "Not Found", description: "", noIndex: true });
@@ -22,7 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-export default async function ProfessionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProfessionDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const prof = getProfessionBySlug(slug);
   if (!prof) notFound();
@@ -43,21 +51,32 @@ export default async function ProfessionDetailPage({ params }: { params: Promise
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-1.5 text-sm text-[var(--fg-muted)]">
-        <Link href="/" className="hover:text-[var(--accent)] hover:underline">Home</Link>
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-5 flex items-center gap-1.5 text-sm text-[var(--fg-muted)]"
+      >
+        <Link href="/" className="hover:text-[var(--accent)] hover:underline">
+          Home
+        </Link>
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        <Link href="/professions" className="hover:text-[var(--accent)] hover:underline">By Role</Link>
+        <Link href="/professions" className="hover:text-[var(--accent)] hover:underline">
+          By Role
+        </Link>
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="font-medium text-[var(--fg)]">{prof.name}</span>
       </nav>
 
-      <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">Tools for {prof.name}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">
+        Tools for {prof.name}
+      </h1>
       <p className="mt-2 max-w-3xl text-base text-[var(--fg-muted)]">{prof.description}</p>
 
       <section className="mt-8">
         <h2 className="mb-4 text-xl font-bold text-[var(--fg)]">Recommended starter tools</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {featured.map((t) => <ToolCard key={t.slug} tool={t} showCategory />)}
+          {featured.map((t) => (
+            <ToolCard key={t.slug} tool={t} showCategory />
+          ))}
         </div>
       </section>
 
@@ -65,7 +84,9 @@ export default async function ProfessionDetailPage({ params }: { params: Promise
         <section className="mt-12">
           <h2 className="mb-4 text-xl font-bold text-[var(--fg)]">More relevant tools</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {additional.slice(0, 16).map((t) => <ToolCard key={t.slug} tool={t} showCategory />)}
+            {additional.slice(0, 16).map((t) => (
+              <ToolCard key={t.slug} tool={t} showCategory />
+            ))}
           </div>
         </section>
       )}

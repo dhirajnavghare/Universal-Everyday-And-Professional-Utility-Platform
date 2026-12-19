@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, Pause, Play, Plus, Trash2 } from "lucide-react";
 import {
   UNIT_DEFINITIONS,
@@ -28,7 +28,10 @@ export function UnitConverterTool({
   const [fromId, setFromId] = useState(defaultFrom || units[0]?.id || "");
   const [toId, setToId] = useState(defaultTo || units[1]?.id || "");
 
-  const result = useMemo(() => convertUnit(cat, parseNum(value), fromId, toId), [cat, value, fromId, toId]);
+  const result = useMemo(
+    () => convertUnit(cat, parseNum(value), fromId, toId),
+    [cat, value, fromId, toId]
+  );
 
   const tableRows = useMemo(() => {
     const v = parseNum(value);
@@ -45,18 +48,42 @@ export function UnitConverterTool({
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto_1fr] items-end">
         <div>
-          <label className="gk-label" htmlFor="uc-val">Value</label>
-          <input id="uc-val" type="number" step="any" value={value} onChange={(e) => setValue(e.target.value)} className="w-full" />
+          <label className="gk-label" htmlFor="uc-val">
+            Value
+          </label>
+          <input
+            id="uc-val"
+            type="number"
+            step="any"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className="w-full"
+          />
         </div>
         <div>
-          <label className="gk-label" htmlFor="uc-from">From</label>
-          <select id="uc-from" value={fromId} onChange={(e) => setFromId(e.target.value)} className="w-full">
-            {units.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+          <label className="gk-label" htmlFor="uc-from">
+            From
+          </label>
+          <select
+            id="uc-from"
+            value={fromId}
+            onChange={(e) => setFromId(e.target.value)}
+            className="w-full"
+          >
+            {units.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.label}
+              </option>
+            ))}
           </select>
         </div>
         <button
           type="button"
-          onClick={() => { const tmp = fromId; setFromId(toId); setToId(tmp); }}
+          onClick={() => {
+            const tmp = fromId;
+            setFromId(toId);
+            setToId(tmp);
+          }}
           className="gk-btn-secondary px-3"
           aria-label="Swap units"
           title="Swap units"
@@ -64,9 +91,20 @@ export function UnitConverterTool({
           <ArrowLeftRight className="h-4 w-4" />
         </button>
         <div>
-          <label className="gk-label" htmlFor="uc-to">To</label>
-          <select id="uc-to" value={toId} onChange={(e) => setToId(e.target.value)} className="w-full">
-            {units.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+          <label className="gk-label" htmlFor="uc-to">
+            To
+          </label>
+          <select
+            id="uc-to"
+            value={toId}
+            onChange={(e) => setToId(e.target.value)}
+            className="w-full"
+          >
+            {units.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.label}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -92,7 +130,10 @@ export function UnitConverterTool({
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
             {tableRows.map((row) => (
-              <tr key={row.id} className={row.id === toId ? "bg-[var(--accent-soft)]/50 font-semibold" : ""}>
+              <tr
+                key={row.id}
+                className={row.id === toId ? "bg-[var(--accent-soft)]/50 font-semibold" : ""}
+              >
                 <td className="px-4 py-2">{row.label}</td>
                 <td className="px-4 py-2 text-right font-mono">{row.val ?? "—"}</td>
               </tr>
@@ -123,21 +164,60 @@ export function UnitPriceComparisonTool() {
       {items.map((item, i) => {
         const isBest = evaluated[i]?.unitPrice === best && Number.isFinite(best);
         return (
-          <div key={i} className={`grid gap-3 rounded-xl border p-4 sm:grid-cols-[1.5fr_1fr_1fr_1fr_auto] items-end ${isBest ? "border-emerald-400 bg-emerald-50/50" : "border-[var(--border)]"}`}>
+          <div
+            key={i}
+            className={`grid gap-3 rounded-xl border p-4 sm:grid-cols-[1.5fr_1fr_1fr_1fr_auto] items-end ${isBest ? "border-emerald-400 bg-emerald-50/50" : "border-[var(--border)]"}`}
+          >
             <div>
-              <label className="gk-label" htmlFor={`up-name-${i}`}>Item Label</label>
-              <input id={`up-name-${i}`} type="text" value={item.name} onChange={(e) => setItems(items.map((x, idx) => idx === i ? { ...x, name: e.target.value } : x))} className="w-full" />
+              <label className="gk-label" htmlFor={`up-name-${i}`}>
+                Item Label
+              </label>
+              <input
+                id={`up-name-${i}`}
+                type="text"
+                value={item.name}
+                onChange={(e) =>
+                  setItems(items.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)))
+                }
+                className="w-full"
+              />
             </div>
             <div>
-              <label className="gk-label" htmlFor={`up-price-${i}`}>Price</label>
-              <input id={`up-price-${i}`} type="number" min="0" step="any" value={item.price} onChange={(e) => setItems(items.map((x, idx) => idx === i ? { ...x, price: e.target.value } : x))} className="w-full" />
+              <label className="gk-label" htmlFor={`up-price-${i}`}>
+                Price
+              </label>
+              <input
+                id={`up-price-${i}`}
+                type="number"
+                min="0"
+                step="any"
+                value={item.price}
+                onChange={(e) =>
+                  setItems(items.map((x, idx) => (idx === i ? { ...x, price: e.target.value } : x)))
+                }
+                className="w-full"
+              />
             </div>
             <div>
-              <label className="gk-label" htmlFor={`up-qty-${i}`}>Quantity (g/mL/pcs)</label>
-              <input id={`up-qty-${i}`} type="number" min="0" step="any" value={item.qty} onChange={(e) => setItems(items.map((x, idx) => idx === i ? { ...x, qty: e.target.value } : x))} className="w-full" />
+              <label className="gk-label" htmlFor={`up-qty-${i}`}>
+                Quantity (g/mL/pcs)
+              </label>
+              <input
+                id={`up-qty-${i}`}
+                type="number"
+                min="0"
+                step="any"
+                value={item.qty}
+                onChange={(e) =>
+                  setItems(items.map((x, idx) => (idx === i ? { ...x, qty: e.target.value } : x)))
+                }
+                className="w-full"
+              />
             </div>
             <div className="text-sm">
-              <p className="text-xs font-semibold uppercase text-[var(--fg-subtle)]">Per 1 unit / Per 100</p>
+              <p className="text-xs font-semibold uppercase text-[var(--fg-subtle)]">
+                Per 1 unit / Per 100
+              </p>
               <p className="font-bold text-[var(--fg)]">
                 {Number.isFinite(evaluated[i]?.unitPrice)
                   ? `${formatNumber(evaluated[i]!.unitPrice, 4)} / ${formatNumber(evaluated[i]!.unitPrice * 100, 2)}`
@@ -157,7 +237,13 @@ export function UnitPriceComparisonTool() {
           </div>
         );
       })}
-      <button type="button" onClick={() => setItems([...items, { name: `Option ${items.length + 1}`, price: "", qty: "" }])} className="gk-btn-secondary">
+      <button
+        type="button"
+        onClick={() =>
+          setItems([...items, { name: `Option ${items.length + 1}`, price: "", qty: "" }])
+        }
+        className="gk-btn-secondary"
+      >
         <Plus className="h-4 w-4" /> Add product
       </button>
     </div>
@@ -173,12 +259,28 @@ export function NumberToWordsTool() {
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="gk-label" htmlFor="ntw-num">Number</label>
-          <input id="ntw-num" type="number" step="any" value={input} onChange={(e) => setInput(e.target.value)} className="w-full" />
+          <label className="gk-label" htmlFor="ntw-num">
+            Number
+          </label>
+          <input
+            id="ntw-num"
+            type="number"
+            step="any"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            className="w-full"
+          />
         </div>
         <div>
-          <label className="gk-label" htmlFor="ntw-sys">Numbering System</label>
-          <select id="ntw-sys" value={system} onChange={(e) => setSystem(e.target.value as "indian" | "international")} className="w-full">
+          <label className="gk-label" htmlFor="ntw-sys">
+            Numbering System
+          </label>
+          <select
+            id="ntw-sys"
+            value={system}
+            onChange={(e) => setSystem(e.target.value as "indian" | "international")}
+            className="w-full"
+          >
             <option value="indian">Indian (Lakhs / Crores)</option>
             <option value="international">International (Millions / Billions)</option>
           </select>
@@ -202,15 +304,41 @@ export function RomanNumeralTool() {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <div className="space-y-3 rounded-xl border border-[var(--border)] p-4">
-        <label className="gk-label" htmlFor="rn-num">Number (1 – 3999) → Roman</label>
-        <input id="rn-num" type="number" min="1" max="3999" value={num} onChange={(e) => setNum(e.target.value)} className="w-full" />
-        <ResultStat label="Roman Numeral" value={numResult ?? "Enter an integer 1–3999"} highlight />
+        <label className="gk-label" htmlFor="rn-num">
+          Number (1 – 3999) → Roman
+        </label>
+        <input
+          id="rn-num"
+          type="number"
+          min="1"
+          max="3999"
+          value={num}
+          onChange={(e) => setNum(e.target.value)}
+          className="w-full"
+        />
+        <ResultStat
+          label="Roman Numeral"
+          value={numResult ?? "Enter an integer 1–3999"}
+          highlight
+        />
         <CopyButton text={numResult ?? ""} />
       </div>
       <div className="space-y-3 rounded-xl border border-[var(--border)] p-4">
-        <label className="gk-label" htmlFor="rn-str">Roman Numeral → Number</label>
-        <input id="rn-str" type="text" value={roman} onChange={(e) => setRoman(e.target.value)} className="w-full uppercase" />
-        <ResultStat label="Decimal Value" value={romanResult !== null ? String(romanResult) : "Invalid canonical Roman numeral"} highlight />
+        <label className="gk-label" htmlFor="rn-str">
+          Roman Numeral → Number
+        </label>
+        <input
+          id="rn-str"
+          type="text"
+          value={roman}
+          onChange={(e) => setRoman(e.target.value)}
+          className="w-full uppercase"
+        />
+        <ResultStat
+          label="Decimal Value"
+          value={romanResult !== null ? String(romanResult) : "Invalid canonical Roman numeral"}
+          highlight
+        />
         <CopyButton text={romanResult !== null ? String(romanResult) : ""} />
       </div>
     </div>
@@ -223,11 +351,16 @@ export function CountdownTimerTool({ preset = "event" }: { preset?: string }) {
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
-    const future = new Date(Date.now() + 30 * 86_400_000);
-    setTarget(future.toISOString().slice(0, 16));
-    setNow(Date.now());
+    const initId = setTimeout(() => {
+      const future = new Date(Date.now() + 30 * 86_400_000);
+      setTarget(future.toISOString().slice(0, 16));
+      setNow(Date.now());
+    }, 0);
     const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(initId);
+      clearInterval(id);
+    };
   }, []);
 
   const diffMs = now === null ? NaN : new Date(target).getTime() - now;
@@ -241,17 +374,35 @@ export function CountdownTimerTool({ preset = "event" }: { preset?: string }) {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="gk-label" htmlFor="cd-label">Event Label</label>
-          <input id="cd-label" type="text" value={label} onChange={(e) => setLabel(e.target.value)} className="w-full" />
+          <label className="gk-label" htmlFor="cd-label">
+            Event Label
+          </label>
+          <input
+            id="cd-label"
+            type="text"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            className="w-full"
+          />
         </div>
         <div>
-          <label className="gk-label" htmlFor="cd-target">Target Date & Time</label>
-          <input id="cd-target" type="datetime-local" value={target} onChange={(e) => setTarget(e.target.value)} className="w-full" />
+          <label className="gk-label" htmlFor="cd-target">
+            Target Date & Time
+          </label>
+          <input
+            id="cd-target"
+            type="datetime-local"
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+            className="w-full"
+          />
         </div>
       </div>
 
       <div className="rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-6 text-center">
-        <p className="text-sm font-semibold uppercase tracking-wide text-[var(--accent)]">{label}</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-[var(--accent)]">
+          {label}
+        </p>
         {now === null ? (
           <p className="mt-2 text-base text-[var(--fg-muted)]">Initializing live timer…</p>
         ) : Number.isNaN(diffMs) ? (
@@ -266,8 +417,13 @@ export function CountdownTimerTool({ preset = "event" }: { preset?: string }) {
               ["Minutes", minutes],
               ["Seconds", seconds],
             ].map(([k, v]) => (
-              <div key={String(k)} className="rounded-xl bg-white p-3 border border-[var(--border)]">
-                <p className="text-3xl font-extrabold tabular-nums text-[var(--fg)]">{String(v).padStart(2, "0")}</p>
+              <div
+                key={String(k)}
+                className="rounded-xl bg-white p-3 border border-[var(--border)]"
+              >
+                <p className="text-3xl font-extrabold tabular-nums text-[var(--fg)]">
+                  {String(v).padStart(2, "0")}
+                </p>
                 <p className="text-xs font-semibold uppercase text-[var(--fg-subtle)]">{k}</p>
               </div>
             ))}
@@ -282,14 +438,17 @@ export function StopwatchTool() {
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [laps, setLaps] = useState<number[]>([]);
+  const baseElapsedRef = useRef(0);
 
   useEffect(() => {
-    if (!running) return;
-    const start = Date.now() - elapsed;
+    if (!running) {
+      baseElapsedRef.current = elapsed;
+      return;
+    }
+    const start = Date.now() - baseElapsedRef.current;
     const id = setInterval(() => setElapsed(Date.now() - start), 50);
     return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running]);
+  }, [running, elapsed]);
 
   const fmt = (ms: number) => {
     const mins = Math.floor(ms / 60000);
@@ -301,16 +460,37 @@ export function StopwatchTool() {
   return (
     <div className="space-y-6 text-center">
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] py-10">
-        <p className="font-mono text-5xl font-extrabold tabular-nums text-[var(--fg)] sm:text-6xl">{fmt(elapsed)}</p>
+        <p className="font-mono text-5xl font-extrabold tabular-nums text-[var(--fg)] sm:text-6xl">
+          {fmt(elapsed)}
+        </p>
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         <button type="button" onClick={() => setRunning((r) => !r)} className="gk-btn-primary">
-          {running ? <><Pause className="h-4 w-4" /> Pause</> : <><Play className="h-4 w-4" /> Start</>}
+          {running ? (
+            <>
+              <Pause className="h-4 w-4" /> Pause
+            </>
+          ) : (
+            <>
+              <Play className="h-4 w-4" /> Start
+            </>
+          )}
         </button>
-        <button type="button" disabled={elapsed === 0} onClick={() => setLaps((l) => [elapsed, ...l])} className="gk-btn-secondary">
+        <button
+          type="button"
+          disabled={elapsed === 0}
+          onClick={() => setLaps((l) => [elapsed, ...l])}
+          className="gk-btn-secondary"
+        >
           Record Lap
         </button>
-        <ResetButton onClick={() => { setRunning(false); setElapsed(0); setLaps([]); }} />
+        <ResetButton
+          onClick={() => {
+            setRunning(false);
+            setElapsed(0);
+            setLaps([]);
+          }}
+        />
       </div>
       {laps.length > 0 && (
         <ul className="mx-auto max-w-md divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] text-sm">
@@ -341,23 +521,43 @@ const WORLD_ZONES = [
 export function WorldClockTool() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    setNow(new Date());
+    const initId = setTimeout(() => setNow(new Date()), 0);
     const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(initId);
+      clearInterval(id);
+    };
   }, []);
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {WORLD_ZONES.map((z) => {
         const timeStr = now
-          ? new Intl.DateTimeFormat("en-GB", { timeZone: z.tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now)
+          ? new Intl.DateTimeFormat("en-GB", {
+              timeZone: z.tz,
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+              hour12: true,
+            }).format(now)
           : "--:--:--";
         const dateStr = now
-          ? new Intl.DateTimeFormat("en-GB", { timeZone: z.tz, weekday: "short", day: "2-digit", month: "short", year: "numeric" }).format(now)
+          ? new Intl.DateTimeFormat("en-GB", {
+              timeZone: z.tz,
+              weekday: "short",
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            }).format(now)
           : "";
         return (
-          <div key={z.tz} className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">{z.city}</p>
+          <div
+            key={z.tz}
+            className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"
+          >
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
+              {z.city}
+            </p>
             <p className="mt-1 font-mono text-2xl font-extrabold text-[var(--fg)]">{timeStr}</p>
             <p className="mt-0.5 text-xs text-[var(--fg-muted)]">{dateStr}</p>
           </div>
@@ -397,19 +597,49 @@ export function TimezoneConverterTool() {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label className="gk-label" htmlFor="tz-dt">Date & Time</label>
-          <input id="tz-dt" type="datetime-local" value={dateTime} onChange={(e) => setDateTime(e.target.value)} className="w-full" />
+          <label className="gk-label" htmlFor="tz-dt">
+            Date & Time
+          </label>
+          <input
+            id="tz-dt"
+            type="datetime-local"
+            value={dateTime}
+            onChange={(e) => setDateTime(e.target.value)}
+            className="w-full"
+          />
         </div>
         <div>
-          <label className="gk-label" htmlFor="tz-from">From Time Zone</label>
-          <select id="tz-from" value={fromTz} onChange={(e) => setFromTz(e.target.value)} className="w-full">
-            {WORLD_ZONES.map((z) => <option key={z.tz} value={z.tz}>{z.city}</option>)}
+          <label className="gk-label" htmlFor="tz-from">
+            From Time Zone
+          </label>
+          <select
+            id="tz-from"
+            value={fromTz}
+            onChange={(e) => setFromTz(e.target.value)}
+            className="w-full"
+          >
+            {WORLD_ZONES.map((z) => (
+              <option key={z.tz} value={z.tz}>
+                {z.city}
+              </option>
+            ))}
           </select>
         </div>
         <div>
-          <label className="gk-label" htmlFor="tz-to">To Time Zone</label>
-          <select id="tz-to" value={toTz} onChange={(e) => setToTz(e.target.value)} className="w-full">
-            {WORLD_ZONES.map((z) => <option key={z.tz} value={z.tz}>{z.city}</option>)}
+          <label className="gk-label" htmlFor="tz-to">
+            To Time Zone
+          </label>
+          <select
+            id="tz-to"
+            value={toTz}
+            onChange={(e) => setToTz(e.target.value)}
+            className="w-full"
+          >
+            {WORLD_ZONES.map((z) => (
+              <option key={z.tz} value={z.tz}>
+                {z.city}
+              </option>
+            ))}
           </select>
         </div>
       </div>

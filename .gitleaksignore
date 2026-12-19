@@ -1,0 +1,4 @@
+# Exact historical false-positive fingerprints for non-secret localStorage/sync key names in tests
+b1612501d98e75b690af7ff9b931bb4f8caed044:tests/components/storage-sync.test.tsx:generic-api-key:89
+b1612501d98e75b690af7ff9b931bb4f8caed044:tests/unit/auth-deep.test.ts:generic-api-key:139
+b1612501d98e75b690af7ff9b931bb4f8caed044:tests/unit/auth-deep.test.ts:generic-api-key:347

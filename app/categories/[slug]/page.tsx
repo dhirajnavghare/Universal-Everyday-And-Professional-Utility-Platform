@@ -12,7 +12,11 @@ export function generateStaticParams() {
   return CATEGORIES.map((c) => ({ slug: c.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const cat = getCategoryBySlug(slug);
   if (!cat) return buildMetadata({ title: "Category Not Found", description: "", noIndex: true });
@@ -23,7 +27,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-export default async function CategoryDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CategoryDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const cat = getCategoryBySlug(slug);
   if (!cat) notFound();
@@ -37,23 +45,37 @@ export default async function CategoryDetailPage({ params }: { params: Promise<{
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }} />
-      <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-1.5 text-sm text-[var(--fg-muted)]">
-        <Link href="/" className="hover:text-[var(--accent)] hover:underline">Home</Link>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
+      />
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-5 flex items-center gap-1.5 text-sm text-[var(--fg-muted)]"
+      >
+        <Link href="/" className="hover:text-[var(--accent)] hover:underline">
+          Home
+        </Link>
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        <Link href="/categories" className="hover:text-[var(--accent)] hover:underline">Categories</Link>
+        <Link href="/categories" className="hover:text-[var(--accent)] hover:underline">
+          Categories
+        </Link>
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="font-medium text-[var(--fg)]">{cat.shortName}</span>
       </nav>
 
       <div className="flex items-start gap-4">
-        <span className={`hidden sm:inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${cat.accentClass}`}>
+        <span
+          className={`hidden sm:inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${cat.accentClass}`}
+        >
           <CategoryIcon name={cat.icon} className="h-6 w-6" />
         </span>
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">{cat.name}</h1>
           <p className="mt-2 max-w-3xl text-base text-[var(--fg-muted)]">{cat.description}</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--accent)]">{tools.length} free tools available — no signup required</p>
+          <p className="mt-1 text-sm font-semibold text-[var(--accent)]">
+            {tools.length} free tools available — no signup required
+          </p>
         </div>
       </div>
 

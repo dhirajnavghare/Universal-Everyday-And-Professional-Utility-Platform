@@ -112,7 +112,10 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
             canvas.getContext("2d")!.drawImage(bmp, 0, 0);
             bmp.close();
             const pngBlob = await new Promise<Blob>((res, rej) =>
-              canvas.toBlob((b) => (b ? res(b) : rej(new Error("Canvas conversion failed."))), "image/png")
+              canvas.toBlob(
+                (b) => (b ? res(b) : rej(new Error("Canvas conversion failed."))),
+                "image/png"
+              )
             );
             imgBytes = new Uint8Array(await pngBlob.arrayBuffer());
             img = await doc.embedPng(imgBytes);
@@ -122,7 +125,9 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
         }
         const bytes = await doc.save();
         downloadBlob("images.pdf", new Blob([bytes as BlobPart], { type: "application/pdf" }));
-        setStatus(`Done! Created PDF with ${files.length} page(s) (${formatBytes(bytes.byteLength)}).`);
+        setStatus(
+          `Done! Created PDF with ${files.length} page(s) (${formatBytes(bytes.byteLength)}).`
+        );
       } else {
         const f = files[0]!;
         const src = await PDFDocument.load(await f.arrayBuffer());
@@ -136,9 +141,14 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
             const [page] = await out.copyPages(src, [i]);
             out.addPage(page);
             const bytes = await out.save();
-            downloadBlob(`${safeFileName(f.name.replace(/\.pdf$/i, ""))}-page-${i + 1}.pdf`, new Blob([bytes as BlobPart], { type: "application/pdf" }));
+            downloadBlob(
+              `${safeFileName(f.name.replace(/\.pdf$/i, ""))}-page-${i + 1}.pdf`,
+              new Blob([bytes as BlobPart], { type: "application/pdf" })
+            );
           }
-          setStatus(`Exported ${limit} individual PDF page(s).${total > 50 ? " (Capped at 50 pages per batch.)" : ""}`);
+          setStatus(
+            `Exported ${limit} individual PDF page(s).${total > 50 ? " (Capped at 50 pages per batch.)" : ""}`
+          );
         } else if (action === "extract") {
           const indices = parsePageRanges(rangeSpec, total);
           if (indices.length === 0) {
@@ -150,7 +160,10 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
           const copied = await out.copyPages(src, indices);
           copied.forEach((p) => out.addPage(p));
           const bytes = await out.save();
-          downloadBlob(`extracted-${safeFileName(f.name)}`, new Blob([bytes as BlobPart], { type: "application/pdf" }));
+          downloadBlob(
+            `extracted-${safeFileName(f.name)}`,
+            new Blob([bytes as BlobPart], { type: "application/pdf" })
+          );
           setStatus(`Extracted ${indices.length} page(s) (${formatBytes(bytes.byteLength)}).`);
         } else if (action === "rotate") {
           const indices = parsePageRanges(rangeSpec, total);
@@ -161,12 +174,20 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
             page.setRotation(degrees((current + rotation) % 360));
           }
           const bytes = await src.save();
-          downloadBlob(`rotated-${safeFileName(f.name)}`, new Blob([bytes as BlobPart], { type: "application/pdf" }));
-          setStatus(`Rotated ${targets.length} page(s) by ${rotation}° (${formatBytes(bytes.byteLength)}).`);
+          downloadBlob(
+            `rotated-${safeFileName(f.name)}`,
+            new Blob([bytes as BlobPart], { type: "application/pdf" })
+          );
+          setStatus(
+            `Rotated ${targets.length} page(s) by ${rotation}° (${formatBytes(bytes.byteLength)}).`
+          );
         } else if (action === "compress") {
           setStatus("Optimizing PDF object streams locally…");
           const bytes = await src.save({ useObjectStreams: true, addDefaultPage: false });
-          downloadBlob(`optimized-${safeFileName(f.name)}`, new Blob([bytes as BlobPart], { type: "application/pdf" }));
+          downloadBlob(
+            `optimized-${safeFileName(f.name)}`,
+            new Blob([bytes as BlobPart], { type: "application/pdf" })
+          );
           const saved = f.size - bytes.byteLength;
           setStatus(
             saved > 0
@@ -176,7 +197,11 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not process the file. Ensure it is not password-protected or corrupted.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not process the file. Ensure it is not password-protected or corrupted."
+      );
       setStatus("");
     } finally {
       setBusy(false);
@@ -188,16 +213,30 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
       <div className="rounded-2xl border-2 border-dashed border-[var(--border-strong)] bg-[var(--surface-muted)] p-6 text-center">
         <Upload className="mx-auto h-8 w-8 text-[var(--accent)]" aria-hidden="true" />
         <p className="mt-2 text-sm font-semibold text-[var(--fg)]">
-          {action === "images-to-pdf" ? "Select PNG, JPEG, or WebP images" : multiple ? "Select PDF files to merge" : "Select a PDF file"}
+          {action === "images-to-pdf"
+            ? "Select PNG, JPEG, or WebP images"
+            : multiple
+              ? "Select PDF files to merge"
+              : "Select a PDF file"}
         </p>
-        <p className="mt-1 text-xs text-[var(--fg-subtle)]">Max 25 MB per file · Never leaves your device</p>
+        <p className="mt-1 text-xs text-[var(--fg-subtle)]">
+          Max 25 MB per file · Never leaves your device
+        </p>
         <input
           ref={inputRef}
           type="file"
-          aria-label={action === "images-to-pdf" ? "Select PNG, JPEG, or WebP images" : multiple ? "Select PDF files to merge" : "Select a PDF file"}
+          aria-label={
+            action === "images-to-pdf"
+              ? "Select PNG, JPEG, or WebP images"
+              : multiple
+                ? "Select PDF files to merge"
+                : "Select a PDF file"
+          }
           accept={accept}
           multiple={multiple}
-          onChange={(e) => { void onFiles(e.target.files); }}
+          onChange={(e) => {
+            void onFiles(e.target.files);
+          }}
           className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-white file:font-semibold file:cursor-pointer"
         />
       </div>
@@ -215,15 +254,30 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
 
       {(action === "extract" || action === "rotate") && (
         <div>
-          <label className="gk-label" htmlFor="pdf-range">Page Range (e.g. 1,3-5; leave blank for all pages on rotate)</label>
-          <input id="pdf-range" type="text" value={rangeSpec} onChange={(e) => setRangeSpec(e.target.value)} className="w-full max-w-xs font-mono" />
+          <label className="gk-label" htmlFor="pdf-range">
+            Page Range (e.g. 1,3-5; leave blank for all pages on rotate)
+          </label>
+          <input
+            id="pdf-range"
+            type="text"
+            value={rangeSpec}
+            onChange={(e) => setRangeSpec(e.target.value)}
+            className="w-full max-w-xs font-mono"
+          />
         </div>
       )}
 
       {action === "rotate" && (
         <div>
-          <label className="gk-label" htmlFor="pdf-rot">Rotation Angle</label>
-          <select id="pdf-rot" value={rotation} onChange={(e) => setRotation(Number(e.target.value))} className="w-40">
+          <label className="gk-label" htmlFor="pdf-rot">
+            Rotation Angle
+          </label>
+          <select
+            id="pdf-rot"
+            value={rotation}
+            onChange={(e) => setRotation(Number(e.target.value))}
+            className="w-40"
+          >
             <option value={90}>90° Clockwise</option>
             <option value={180}>180°</option>
             <option value={270}>270° (90° CCW)</option>
@@ -231,14 +285,40 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
         </div>
       )}
 
-      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {status && <p aria-live="polite" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-900">{status}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
+          {error}
+        </p>
+      )}
+      {status && (
+        <p
+          aria-live="polite"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-900"
+        >
+          {status}
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={busy || files.length === 0} onClick={run} className="gk-btn-primary">
+        <button
+          type="button"
+          disabled={busy || files.length === 0}
+          onClick={run}
+          className="gk-btn-primary"
+        >
           {busy ? "Processing…" : "Process & Download"}
         </button>
-        <ResetButton onClick={() => { setFiles([]); setStatus(""); setError(null); if (inputRef.current) inputRef.current.value = ""; }} />
+        <ResetButton
+          onClick={() => {
+            setFiles([]);
+            setStatus("");
+            setError(null);
+            if (inputRef.current) inputRef.current.value = "";
+          }}
+        />
       </div>
     </div>
   );
@@ -290,7 +370,9 @@ export function PdfToImageTool() {
         rendered.push({ page: p, url: URL.createObjectURL(blob), blob });
       }
       setImages(rendered);
-      setStatus(`Rendered ${rendered.length} page(s).${doc.numPages > 25 ? " (Capped at first 25 pages.)" : ""}`);
+      setStatus(
+        `Rendered ${rendered.length} page(s).${doc.numPages > 25 ? " (Capped at first 25 pages.)" : ""}`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not render PDF pages.");
     } finally {
@@ -309,22 +391,41 @@ export function PdfToImageTool() {
           type="file"
           aria-label="Select a PDF file to render as images"
           accept="application/pdf"
-          onChange={(e) => { cleanup(); setFile(e.target.files?.[0] ?? null); setError(null); setStatus(""); }}
+          onChange={(e) => {
+            cleanup();
+            setFile(e.target.files?.[0] ?? null);
+            setError(null);
+            setStatus("");
+          }}
           className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-white file:font-semibold"
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 max-w-md">
         <div>
-          <label className="gk-label" htmlFor="p2i-fmt">Output Format</label>
-          <select id="p2i-fmt" value={format} onChange={(e) => setFormat(e.target.value as "image/png" | "image/jpeg")} className="w-full">
+          <label className="gk-label" htmlFor="p2i-fmt">
+            Output Format
+          </label>
+          <select
+            id="p2i-fmt"
+            value={format}
+            onChange={(e) => setFormat(e.target.value as "image/png" | "image/jpeg")}
+            className="w-full"
+          >
             <option value="image/png">PNG (Lossless)</option>
             <option value="image/jpeg">JPEG (Smaller)</option>
           </select>
         </div>
         <div>
-          <label className="gk-label" htmlFor="p2i-scale">Resolution Scale</label>
-          <select id="p2i-scale" value={scale} onChange={(e) => setScale(Number(e.target.value))} className="w-full">
+          <label className="gk-label" htmlFor="p2i-scale">
+            Resolution Scale
+          </label>
+          <select
+            id="p2i-scale"
+            value={scale}
+            onChange={(e) => setScale(Number(e.target.value))}
+            className="w-full"
+          >
             <option value={1}>1x (Fast / Small)</option>
             <option value={1.5}>1.5x (Balanced)</option>
             <option value={2}>2x (Sharp)</option>
@@ -332,14 +433,32 @@ export function PdfToImageTool() {
         </div>
       </div>
 
-      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {status && <p aria-live="polite" className="text-sm font-medium text-emerald-800">{status}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
+          {error}
+        </p>
+      )}
+      {status && (
+        <p aria-live="polite" className="text-sm font-medium text-emerald-800">
+          {status}
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={!file || busy} onClick={convert} className="gk-btn-primary">
           {busy ? "Converting…" : "Convert PDF to Images"}
         </button>
-        <ResetButton onClick={() => { cleanup(); setFile(null); setStatus(""); setError(null); }} />
+        <ResetButton
+          onClick={() => {
+            cleanup();
+            setFile(null);
+            setStatus("");
+            setError(null);
+          }}
+        />
       </div>
 
       {images.length > 0 && (
@@ -347,10 +466,20 @@ export function PdfToImageTool() {
           {images.map((im) => (
             <div key={im.page} className="rounded-xl border border-[var(--border)] p-3 space-y-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={im.url} alt={`PDF page ${im.page}`} className="w-full h-auto rounded border border-[var(--border)]" />
+              <img
+                src={im.url}
+                alt={`PDF page ${im.page}`}
+                className="w-full h-auto rounded border border-[var(--border)]"
+              />
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold">Page {im.page} ({formatBytes(im.blob.size)})</span>
-                <button type="button" onClick={() => downloadBlob(`page-${im.page}.${ext}`, im.blob)} className="gk-btn-secondary min-h-[34px] text-xs px-2.5">
+                <span className="text-xs font-semibold">
+                  Page {im.page} ({formatBytes(im.blob.size)})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => downloadBlob(`page-${im.page}.${ext}`, im.blob)}
+                  className="gk-btn-secondary min-h-[34px] text-xs px-2.5"
+                >
                   Download
                 </button>
               </div>
@@ -365,7 +494,9 @@ export function PdfToImageTool() {
 export function ImageTool({ action = "compress" }: { action?: string }) {
   const [file, setFile] = useState<File | null>(null);
   const [quality, setQuality] = useState(0.75);
-  const [outMime, setOutMime] = useState<"image/jpeg" | "image/png" | "image/webp">(action === "convert" ? "image/webp" : "image/jpeg");
+  const [outMime, setOutMime] = useState<"image/jpeg" | "image/png" | "image/webp">(
+    action === "convert" ? "image/webp" : "image/jpeg"
+  );
   const [width, setWidth] = useState(1200);
   const [height, setHeight] = useState(800);
   const [lockAspect, setLockAspect] = useState(true);
@@ -392,7 +523,12 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
     setWidth(bmp.width);
     setHeight(bmp.height);
     const side = Math.min(bmp.width, bmp.height);
-    setCrop({ x: Math.round((bmp.width - side) / 2), y: Math.round((bmp.height - side) / 2), w: side, h: side });
+    setCrop({
+      x: Math.round((bmp.width - side) / 2),
+      y: Math.round((bmp.height - side) / 2),
+      w: side,
+      h: side,
+    });
     bmp.close();
   };
 
@@ -423,13 +559,20 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
       }
       bmp.close();
 
-      const mime = action === "compress" || action === "convert" ? outMime : file.type === "image/png" ? "image/png" : "image/jpeg";
+      const mime =
+        action === "compress" || action === "convert"
+          ? outMime
+          : file.type === "image/png"
+            ? "image/png"
+            : "image/jpeg";
       const blob = await new Promise<Blob>((res, rej) =>
         canvas.toBlob((b) => (b ? res(b) : rej(new Error("Export failed"))), mime, quality)
       );
       const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
       downloadBlob(`${action}-${safeFileName(file.name.replace(/\.[^.]+$/, ""))}.${ext}`, blob);
-      setStatus(`Done! Original: ${formatBytes(file.size)} → Output: ${formatBytes(blob.size)} (${canvas.width}×${canvas.height}px).`);
+      setStatus(
+        `Done! Original: ${formatBytes(file.size)} → Output: ${formatBytes(blob.size)} (${canvas.width}×${canvas.height}px).`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Image processing failed.");
     }
@@ -440,15 +583,34 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
       <div className="rounded-2xl border-2 border-dashed border-[var(--border-strong)] bg-[var(--surface-muted)] p-6 text-center">
         <Upload className="mx-auto h-8 w-8 text-[var(--accent)]" aria-hidden="true" />
         <p className="mt-2 text-sm font-semibold">Select a PNG, JPEG, or WebP image</p>
-        <input type="file" aria-label="Select a PNG, JPEG, or WebP image" accept="image/png,image/jpeg,image/webp" onChange={(e) => onSelect(e.target.files?.[0] ?? null)} className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-white file:font-semibold" />
-        {natural && file && <p className="mt-2 text-xs text-[var(--fg-muted)]">{file.name} · {natural.w}×{natural.h}px · {formatBytes(file.size)}</p>}
+        <input
+          type="file"
+          aria-label="Select a PNG, JPEG, or WebP image"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(e) => onSelect(e.target.files?.[0] ?? null)}
+          className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-white file:font-semibold"
+        />
+        {natural && file && (
+          <p className="mt-2 text-xs text-[var(--fg-muted)]">
+            {file.name} · {natural.w}×{natural.h}px · {formatBytes(file.size)}
+          </p>
+        )}
       </div>
 
       {(action === "compress" || action === "convert") && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="gk-label" htmlFor="img-fmt">Output Format</label>
-            <select id="img-fmt" value={outMime} onChange={(e) => setOutMime(e.target.value as "image/jpeg" | "image/png" | "image/webp")} className="w-full">
+            <label className="gk-label" htmlFor="img-fmt">
+              Output Format
+            </label>
+            <select
+              id="img-fmt"
+              value={outMime}
+              onChange={(e) =>
+                setOutMime(e.target.value as "image/jpeg" | "image/png" | "image/webp")
+              }
+              className="w-full"
+            >
               <option value="image/jpeg">JPEG</option>
               <option value="image/webp">WebP (Smallest)</option>
               <option value="image/png">PNG (Lossless)</option>
@@ -456,8 +618,19 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
           </div>
           {outMime !== "image/png" && (
             <div>
-              <label className="gk-label" htmlFor="img-qual">Quality: {Math.round(quality * 100)}%</label>
-              <input id="img-qual" type="range" min={0.1} max={1} step={0.05} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full" />
+              <label className="gk-label" htmlFor="img-qual">
+                Quality: {Math.round(quality * 100)}%
+              </label>
+              <input
+                id="img-qual"
+                type="range"
+                min={0.1}
+                max={1}
+                step={0.05}
+                value={quality}
+                onChange={(e) => setQuality(Number(e.target.value))}
+                className="w-full"
+              />
             </div>
           )}
         </div>
@@ -466,7 +639,9 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
       {action === "resize" && natural && (
         <div className="grid gap-4 sm:grid-cols-3 items-end">
           <div>
-            <label className="gk-label" htmlFor="img-w">Width (px)</label>
+            <label className="gk-label" htmlFor="img-w">
+              Width (px)
+            </label>
             <input
               id="img-w"
               type="number"
@@ -475,13 +650,16 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
               onChange={(e) => {
                 const w = Number(e.target.value);
                 setWidth(w);
-                if (lockAspect && natural.w > 0) setHeight(Math.max(1, Math.round((w * natural.h) / natural.w)));
+                if (lockAspect && natural.w > 0)
+                  setHeight(Math.max(1, Math.round((w * natural.h) / natural.w)));
               }}
               className="w-full"
             />
           </div>
           <div>
-            <label className="gk-label" htmlFor="img-h">Height (px)</label>
+            <label className="gk-label" htmlFor="img-h">
+              Height (px)
+            </label>
             <input
               id="img-h"
               type="number"
@@ -490,13 +668,18 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
               onChange={(e) => {
                 const h = Number(e.target.value);
                 setHeight(h);
-                if (lockAspect && natural.h > 0) setWidth(Math.max(1, Math.round((h * natural.w) / natural.h)));
+                if (lockAspect && natural.h > 0)
+                  setWidth(Math.max(1, Math.round((h * natural.w) / natural.h)));
               }}
               className="w-full"
             />
           </div>
           <label className="flex items-center gap-2 text-sm pb-3 cursor-pointer">
-            <input type="checkbox" checked={lockAspect} onChange={(e) => setLockAspect(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={lockAspect}
+              onChange={(e) => setLockAspect(e.target.checked)}
+            />
             Lock aspect ratio
           </label>
         </div>
@@ -504,15 +687,77 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
 
       {action === "crop" && natural && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div><label className="gk-label text-xs" htmlFor="crop-x">X offset (px)</label><input id="crop-x" type="number" min={0} value={crop.x} onChange={(e) => setCrop({ ...crop, x: Number(e.target.value) })} className="w-full" /></div>
-          <div><label className="gk-label text-xs" htmlFor="crop-y">Y offset (px)</label><input id="crop-y" type="number" min={0} value={crop.y} onChange={(e) => setCrop({ ...crop, y: Number(e.target.value) })} className="w-full" /></div>
-          <div><label className="gk-label text-xs" htmlFor="crop-w">Crop Width (px)</label><input id="crop-w" type="number" min={1} value={crop.w} onChange={(e) => setCrop({ ...crop, w: Number(e.target.value) })} className="w-full" /></div>
-          <div><label className="gk-label text-xs" htmlFor="crop-h">Crop Height (px)</label><input id="crop-h" type="number" min={1} value={crop.h} onChange={(e) => setCrop({ ...crop, h: Number(e.target.value) })} className="w-full" /></div>
+          <div>
+            <label className="gk-label text-xs" htmlFor="crop-x">
+              X offset (px)
+            </label>
+            <input
+              id="crop-x"
+              type="number"
+              min={0}
+              value={crop.x}
+              onChange={(e) => setCrop({ ...crop, x: Number(e.target.value) })}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="gk-label text-xs" htmlFor="crop-y">
+              Y offset (px)
+            </label>
+            <input
+              id="crop-y"
+              type="number"
+              min={0}
+              value={crop.y}
+              onChange={(e) => setCrop({ ...crop, y: Number(e.target.value) })}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="gk-label text-xs" htmlFor="crop-w">
+              Crop Width (px)
+            </label>
+            <input
+              id="crop-w"
+              type="number"
+              min={1}
+              value={crop.w}
+              onChange={(e) => setCrop({ ...crop, w: Number(e.target.value) })}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="gk-label text-xs" htmlFor="crop-h">
+              Crop Height (px)
+            </label>
+            <input
+              id="crop-h"
+              type="number"
+              min={1}
+              value={crop.h}
+              onChange={(e) => setCrop({ ...crop, h: Number(e.target.value) })}
+              className="w-full"
+            />
+          </div>
         </div>
       )}
 
-      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {status && <p aria-live="polite" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-900">{status}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
+          {error}
+        </p>
+      )}
+      {status && (
+        <p
+          aria-live="polite"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-900"
+        >
+          {status}
+        </p>
+      )}
 
       <button type="button" disabled={!file} onClick={process} className="gk-btn-primary">
         Process & Download Image

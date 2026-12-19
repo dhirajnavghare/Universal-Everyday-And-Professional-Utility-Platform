@@ -16,7 +16,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
-  if (!tool) return buildMetadata({ title: "Tool Not Found", description: "Tool not found.", path: `/tools/${slug}`, noIndex: true });
+  if (!tool)
+    return buildMetadata({
+      title: "Tool Not Found",
+      description: "Tool not found.",
+      path: `/tools/${slug}`,
+      noIndex: true,
+    });
   return buildMetadata({
     title: `${tool.name} — Free Online Tool`,
     description: `${tool.shortDescription} Free, accessible, privacy-first, and no login required.`,

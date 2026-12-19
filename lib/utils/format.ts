@@ -49,7 +49,11 @@ export async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
-export function downloadTextFile(filename: string, content: string, mimeType = "text/plain;charset=utf-8"): void {
+export function downloadTextFile(
+  filename: string,
+  content: string,
+  mimeType = "text/plain;charset=utf-8"
+): void {
   if (typeof window === "undefined") return;
   const blob = new Blob([content], { type: mimeType });
   downloadBlob(filename, blob);

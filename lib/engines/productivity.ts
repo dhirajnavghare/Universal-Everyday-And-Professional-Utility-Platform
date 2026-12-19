@@ -78,16 +78,29 @@ export function addWorkingDays(
   return cursor.toISOString().slice(0, 10);
 }
 
-export function calculateAttendance(totalClasses: number, attendedClasses: number, targetPercent = 75) {
-  if (totalClasses < 0 || attendedClasses < 0 || attendedClasses > totalClasses || targetPercent <= 0 || targetPercent >= 100) {
+export function calculateAttendance(
+  totalClasses: number,
+  attendedClasses: number,
+  targetPercent = 75
+) {
+  if (
+    totalClasses < 0 ||
+    attendedClasses < 0 ||
+    attendedClasses > totalClasses ||
+    targetPercent <= 0 ||
+    targetPercent >= 100
+  ) {
     return null;
   }
-  const currentPercent = totalClasses === 0 ? 0 : roundTo((attendedClasses / totalClasses) * 100, 2);
+  const currentPercent =
+    totalClasses === 0 ? 0 : roundTo((attendedClasses / totalClasses) * 100, 2);
   let classesNeeded = 0;
   let classesCanMiss = 0;
 
   if (totalClasses > 0 && currentPercent < targetPercent) {
-    classesNeeded = Math.ceil(((targetPercent / 100) * totalClasses - attendedClasses) / (1 - targetPercent / 100));
+    classesNeeded = Math.ceil(
+      ((targetPercent / 100) * totalClasses - attendedClasses) / (1 - targetPercent / 100)
+    );
   } else if (totalClasses > 0) {
     classesCanMiss = Math.floor(attendedClasses / (targetPercent / 100) - totalClasses);
   }
@@ -100,7 +113,11 @@ export function calculateAttendance(totalClasses: number, attendedClasses: numbe
   };
 }
 
-export function calculateSalaryIncrement(currentSalary: number, incrementPercent?: number, newSalary?: number) {
+export function calculateSalaryIncrement(
+  currentSalary: number,
+  incrementPercent?: number,
+  newSalary?: number
+) {
   if (currentSalary <= 0) return null;
   if (typeof newSalary === "number" && newSalary >= 0) {
     const hikeAmount = newSalary - currentSalary;
@@ -135,7 +152,10 @@ export function calculateLeaveBalance(
   const earned = roundTo(accruedPerMonth * monthsElapsed, 2);
   const totalAvailable = roundTo(openingBalance + earned, 2);
   const closingBalance = roundTo(totalAvailable - leavesTaken, 2);
-  const carriedForward = carryForwardCap > 0 ? roundTo(Math.min(Math.max(closingBalance, 0), carryForwardCap), 2) : Math.max(closingBalance, 0);
+  const carriedForward =
+    carryForwardCap > 0
+      ? roundTo(Math.min(Math.max(closingBalance, 0), carryForwardCap), 2)
+      : Math.max(closingBalance, 0);
   const lapsed = roundTo(Math.max(0, closingBalance - carriedForward), 2);
   return { earned, totalAvailable, closingBalance, carriedForward, lapsed };
 }

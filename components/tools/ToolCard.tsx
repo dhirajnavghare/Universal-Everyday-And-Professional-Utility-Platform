@@ -3,7 +3,13 @@ import { ArrowRight } from "lucide-react";
 import { getCategoryBySlug } from "@/lib/constants/site";
 import type { ToolDefinition } from "@/lib/tools/types";
 
-export function ToolCard({ tool, showCategory = false }: { tool: ToolDefinition; showCategory?: boolean }) {
+export function ToolCard({
+  tool,
+  showCategory = false,
+}: {
+  tool: ToolDefinition;
+  showCategory?: boolean;
+}) {
   const cat = showCategory ? getCategoryBySlug(tool.category) : undefined;
 
   return (
@@ -31,7 +37,11 @@ export function ToolCard({ tool, showCategory = false }: { tool: ToolDefinition;
           {cat ? cat.shortName : "Free · Browser-first"}
         </span>
         <span className="inline-flex items-center gap-1">
-          Open <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          Open{" "}
+          <ArrowRight
+            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
         </span>
       </div>
     </Link>

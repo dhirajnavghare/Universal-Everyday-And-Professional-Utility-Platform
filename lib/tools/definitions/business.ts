@@ -24,7 +24,8 @@ export const BUSINESS_TOOLS: ToolDefinition[] = [
   {
     slug: "inventory-worksheet",
     name: "Inventory Worksheet",
-    shortDescription: "Track SKU stock quantities, reorder levels, and inventory value with CSV export and print view.",
+    shortDescription:
+      "Track SKU stock quantities, reorder levels, and inventory value with CSV export and print view.",
     category: "business",
     keywords: ["stock sheet", "sku tracker", "reorder tracker"],
     componentKey: "inventory-worksheet",
@@ -35,7 +36,8 @@ export const BUSINESS_TOOLS: ToolDefinition[] = [
   {
     slug: "expense-tracker",
     name: "Expense Tracker",
-    shortDescription: "Log business or freelance expenses by category, total them, and export CSV locally.",
+    shortDescription:
+      "Log business or freelance expenses by category, total them, and export CSV locally.",
     category: "business",
     keywords: ["business expenses", "cost log", "receipt tracker"],
     componentKey: "expense-tracker",
@@ -46,7 +48,8 @@ export const BUSINESS_TOOLS: ToolDefinition[] = [
   {
     slug: "cash-flow-planner",
     name: "Cash-Flow Planner",
-    shortDescription: "Project monthly inflows, outflows, net cash flow, and ending cash balance over multiple months.",
+    shortDescription:
+      "Project monthly inflows, outflows, net cash flow, and ending cash balance over multiple months.",
     category: "business",
     keywords: ["cashflow forecast", "runway planner", "inflow outflow"],
     componentKey: "cash-flow-planner",
@@ -56,41 +59,61 @@ export const BUSINESS_TOOLS: ToolDefinition[] = [
   {
     slug: "hourly-rate-calculator",
     name: "Hourly Rate Calculator",
-    shortDescription: "Estimate freelance hourly, daily, and monthly billing targets from desired income and hours.",
+    shortDescription:
+      "Estimate freelance hourly, daily, and monthly billing targets from desired income and hours.",
     category: "business",
     keywords: ["freelance rate", "consulting rate", "what should i charge"],
     componentKey: "hourly-rate",
-    relatedSlugs: ["freelance-project-estimator", "salary-comparison-calculator", "timesheet-calculator"],
+    relatedSlugs: [
+      "freelance-project-estimator",
+      "salary-comparison-calculator",
+      "timesheet-calculator",
+    ],
   },
   {
     slug: "freelance-project-estimator",
     name: "Freelance Project Estimator",
-    shortDescription: "Estimate project scope totals from task hours, hourly rate, and optional buffer %.",
+    shortDescription:
+      "Estimate project scope totals from task hours, hourly rate, and optional buffer %.",
     category: "business",
     keywords: ["project quote", "scope estimate", "freelance bid"],
     componentKey: "line-item-estimator",
     config: { preset: "freelance" },
-    relatedSlugs: ["hourly-rate-calculator", "client-project-timeline", "project-duration-calculator"],
+    relatedSlugs: [
+      "hourly-rate-calculator",
+      "client-project-timeline",
+      "project-duration-calculator",
+    ],
     printable: true,
   },
   {
     slug: "client-project-timeline",
     name: "Client Project Timeline",
-    shortDescription: "Map out client project phases, milestones, review dates, and deliverables ready to share/print.",
+    shortDescription:
+      "Map out client project phases, milestones, review dates, and deliverables ready to share/print.",
     category: "business",
     keywords: ["client schedule", "project roadmap", "delivery timeline"],
     componentKey: "timeline-generator",
     config: { preset: "client" },
-    relatedSlugs: ["work-timeline-generator", "freelance-project-estimator", "payment-due-date-calculator"],
+    relatedSlugs: [
+      "work-timeline-generator",
+      "freelance-project-estimator",
+      "payment-due-date-calculator",
+    ],
     printable: true,
   },
   {
     slug: "payment-due-date-calculator",
     name: "Payment Due Date Calculator",
-    shortDescription: "Compute Net 7, Net 15, Net 30, Net 45, Net 60, or custom due dates from any start date.",
+    shortDescription:
+      "Compute Net 7, Net 15, Net 30, Net 45, Net 60, or custom due dates from any start date.",
     category: "business",
     keywords: ["net 30", "due date calculator", "payment terms"],
     componentKey: "payment-due-date",
-    relatedSlugs: ["business-days-calculator", "date-add-subtract-calculator", "deadline-calculator"],
+    relatedSlugs: [
+      "business-days-calculator",
+      "date-add-subtract-calculator",
+      "deadline-calculator",
+    ],
   },
 ];

@@ -42,7 +42,10 @@ export function ToolLocalBar({ slug }: { slug: string }) {
           : "Saved locally in your browser — sign in optionally to sync across devices"
       }
     >
-      <Star className={`h-3.5 w-3.5 ${fav ? "fill-amber-500 text-amber-500" : ""}`} aria-hidden="true" />
+      <Star
+        className={`h-3.5 w-3.5 ${fav ? "fill-amber-500 text-amber-500" : ""}`}
+        aria-hidden="true"
+      />
       {fav ? "Saved to favourites" : "Save favourite"}
     </button>
   );

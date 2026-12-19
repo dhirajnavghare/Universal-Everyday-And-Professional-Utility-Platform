@@ -37,6 +37,8 @@ describe("auth crypto & validation", () => {
     expect(await verifyPassword("Str0ng!Password", h1)).toBe(true);
     expect(await verifyPassword("Wrong!Password", h1)).toBe(false);
     expect(await verifyPassword("Str0ng!Password", "invalid-format")).toBe(false);
+    expect(await verifyPassword("Str0ng!Password", "scrypt:aa:bb")).toBe(false);
+    expect(await verifyPassword("Str0ng!Password", "scrypt::")).toBe(false);
   });
 
   it("generates unique opaque tokens and deterministic sha256 hashes", () => {
@@ -44,7 +46,9 @@ describe("auth crypto & validation", () => {
     const t2 = generateOpaqueToken();
     expect(t1).not.toBe(t2);
     expect(t1.length).toBeGreaterThanOrEqual(40);
-    expect(sha256Hex("abc")).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    expect(sha256Hex("abc")).toBe(
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
   });
 
   it("allowlists only expected sync keys", () => {
@@ -58,10 +62,14 @@ describe("auth crypto & validation", () => {
   });
 
   it("validates register, reset password, and sync value size limits", () => {
-    expect(registerSchema.safeParse({ email: "USER@Example.com", password: "password123" }).success).toBe(true);
+    expect(
+      registerSchema.safeParse({ email: "USER@Example.com", password: "password123" }).success
+    ).toBe(true);
     expect(registerSchema.safeParse({ email: "bad", password: "password123" }).success).toBe(false);
     expect(registerSchema.safeParse({ email: "a@b.co", password: "short" }).success).toBe(false);
-    expect(resetPasswordSchema.safeParse({ token: "x".repeat(10), password: "password123" }).success).toBe(false);
+    expect(
+      resetPasswordSchema.safeParse({ token: "x".repeat(10), password: "password123" }).success
+    ).toBe(false);
     expect(
       syncDataPutSchema.safeParse({
         key: "gk_favorites_v1",
@@ -147,8 +155,12 @@ describe("FileAuthStore lifecycle", () => {
       userId: "u1",
       expiresAt: new Date(Date.now() + 60_000).toISOString(),
     });
-    expect((await store.findValidSessionUser(sessionHash, new Date().toISOString()))?.id).toBe("u1");
-    expect(await store.findValidSessionUser(sessionHash, new Date(Date.now() + 120_000).toISOString())).toBeNull();
+    expect((await store.findValidSessionUser(sessionHash, new Date().toISOString()))?.id).toBe(
+      "u1"
+    );
+    expect(
+      await store.findValidSessionUser(sessionHash, new Date(Date.now() + 120_000).toISOString())
+    ).toBeNull();
 
     // Reset tokens are single-use
     const resetHash = sha256Hex("reset-token-1");
@@ -161,19 +173,41 @@ describe("FileAuthStore lifecycle", () => {
     expect(consumed?.userId).toBe("u1");
     expect(await store.consumeResetToken(resetHash, new Date().toISOString())).toBeNull();
 
-    // Sync data merge deduplicates favorites & preserves existing planner
+    // Sync data merge deduplicates favorites/recents & preserves existing planner
     await store.setUserData("u1", "gk_favorites_v1", ["age-calculator"]);
+    await store.setUserData("u1", "gk_recents_v1", ["word-counter"]);
     await store.setUserData("u1", "gk_planner_daily_v1", { Notes: "Server note" });
     const merged = await store.mergeUserData("u1", {
       gk_favorites_v1: ["age-calculator", "json-formatter"],
+      gk_recents_v1: ["word-counter", "pdf-merge"],
       gk_planner_daily_v1: { Notes: "Local note" },
       gk_checklist_shopping_v1: [{ id: 1, text: "Milk", done: false }],
       bad_key: "ignored",
     });
     expect(merged.gk_favorites_v1).toEqual(["age-calculator", "json-formatter"]);
+    expect(merged.gk_recents_v1).toEqual(["word-counter", "pdf-merge"]);
     expect(merged.gk_planner_daily_v1).toEqual({ Notes: "Server note" });
     expect(merged.gk_checklist_shopping_v1).toEqual([{ id: 1, text: "Milk", done: false }]);
     expect("bad_key" in merged).toBe(false);
+
+    // Update password, invalidate tokens, and delete sessions explicitly
+    const newHash = await hashPassword("NewPass!2026");
+    await store.updateUserPassword("u1", newHash);
+    expect(
+      await verifyPassword("NewPass!2026", (await store.findUserById("u1"))!.passwordHash)
+    ).toBe(true);
+
+    const rh2 = sha256Hex("reset-token-2");
+    await store.createResetToken({
+      tokenHash: rh2,
+      userId: "u1",
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    await store.invalidateUserResetTokens("u1", new Date().toISOString());
+    expect(await store.consumeResetToken(rh2, new Date().toISOString())).toBeNull();
+
+    await store.deleteSession(sessionHash);
+    await store.deleteAllUserSessions("u1");
 
     // Delete cascades sessions, tokens, and data
     await store.deleteUser("u1");

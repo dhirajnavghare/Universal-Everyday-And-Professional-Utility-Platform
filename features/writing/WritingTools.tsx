@@ -3,7 +3,12 @@
 import { useMemo, useState } from "react";
 import { analyzeReadability } from "@/lib/engines/text-lifestyle";
 import { downloadTextFile } from "@/lib/utils/format";
-import { CopyButton, DownloadButton, PrintButton, ResultStat } from "@/components/tools/ActionButtons";
+import {
+  CopyButton,
+  DownloadButton,
+  PrintButton,
+  ResultStat,
+} from "@/components/tools/ActionButtons";
 
 interface TemplateDef {
   title: string;
@@ -130,7 +135,10 @@ export function TemplateGeneratorTool({ pack = "professional-email" }: { pack?: 
             <button
               key={t.title}
               type="button"
-              onClick={() => { setIdx(i); setContent(t.body); }}
+              onClick={() => {
+                setIdx(i);
+                setContent(t.body);
+              }}
               className={idx === i ? "gk-btn-primary text-sm" : "gk-btn-secondary text-sm"}
             >
               {t.title}
@@ -138,7 +146,9 @@ export function TemplateGeneratorTool({ pack = "professional-email" }: { pack?: 
           ))}
         </div>
       )}
-      <label className="gk-label" htmlFor="tpl-content">Customize template (edit brackets directly)</label>
+      <label className="gk-label" htmlFor="tpl-content">
+        Customize template (edit brackets directly)
+      </label>
       <textarea
         id="tpl-content"
         value={content}
@@ -148,7 +158,10 @@ export function TemplateGeneratorTool({ pack = "professional-email" }: { pack?: 
       />
       <div className="no-print flex flex-wrap gap-2">
         <CopyButton text={content} label="Copy template" />
-        <DownloadButton label="Download .txt" onClick={() => downloadTextFile(`${pack}-template.txt`, content)} />
+        <DownloadButton
+          label="Download .txt"
+          onClick={() => downloadTextFile(`${pack}-template.txt`, content)}
+        />
         <PrintButton />
       </div>
     </div>
@@ -163,9 +176,20 @@ export function ReadabilityCheckerTool() {
 
   return (
     <div className="space-y-5">
-      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} className="w-full text-base" placeholder="Paste text to check readability…" />
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={8}
+        className="w-full text-base"
+        placeholder="Paste text to check readability…"
+      />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <ResultStat label="Flesch Reading Ease" value={String(res.fleschEase)} sub={res.label} highlight />
+        <ResultStat
+          label="Flesch Reading Ease"
+          value={String(res.fleschEase)}
+          sub={res.label}
+          highlight
+        />
         <ResultStat label="Approx. Grade Level" value={String(res.gradeLevel)} />
         <ResultStat label="Words / Sentences" value={`${res.wordCount} / ${res.sentenceCount}`} />
         <ResultStat label="Avg Word Length" value={`${res.avgWordLength} chars`} />
@@ -173,10 +197,14 @@ export function ReadabilityCheckerTool() {
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
         <p className="text-sm font-bold text-[var(--fg)] mb-2">Rule-based suggestions</p>
         {res.tips.length === 0 ? (
-          <p className="text-sm text-emerald-800">Looks clean! No common formatting or sentence-length issues detected.</p>
+          <p className="text-sm text-emerald-800">
+            Looks clean! No common formatting or sentence-length issues detected.
+          </p>
         ) : (
           <ul className="list-disc pl-5 space-y-1 text-sm text-[var(--fg-muted)]">
-            {res.tips.map((t, i) => <li key={i}>{t}</li>)}
+            {res.tips.map((t, i) => (
+              <li key={i}>{t}</li>
+            ))}
           </ul>
         )}
       </div>

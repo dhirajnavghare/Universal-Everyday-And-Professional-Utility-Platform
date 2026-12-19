@@ -6,7 +6,7 @@ Free Utility Tools is a privacy-first, accessible, browser-first utility platfor
 
 ## Architecture
 
-- **Framework:** Next.js 15 App Router (Server Components by default, Client Components only for interactive workspaces; **full runtime**, NOT static export)
+- **Framework:** Next.js 16 App Router (Turbopack, Server Components by default, Client Components only for interactive workspaces; **full runtime**, NOT static export)
 - **Language:** TypeScript (strict + `noUncheckedIndexedAccess`)
 - **Styling:** Tailwind CSS v4 with WCAG 2.2 AA accessible design tokens, high-contrast focus rings, large touch targets, reduced-motion support, and print stylesheets
 - **Central Tool Registry:** `lib/tools/registry.ts` (combining 9 modular definitions under `lib/tools/definitions/`) powers homepage, directory, category pages, profession pages, related tools, search, and `sitemap.xml`
@@ -33,12 +33,18 @@ Copy `.env.example` to `.env.local` for local development:
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm run typecheck    # TypeScript strict check
-npm run lint         # ESLint
-npm run test         # Vitest unit & integration tests
-npm run build        # Production Next.js build
-npm run start        # Start production runtime
+npm run check:config # Verify Vite/Vitest/Next/ESLint/lockfile compatibility
+npm run typecheck    # TypeScript strict check (app + tests + *.config.ts)
+npm run lint         # ESLint (Next 16 flat config + React Hooks v7)
+npm run format:check # Prettier formatting check
+npm run test:coverage # Vitest 5 unit, integration & component tests + V8 thresholds
+npm run build        # Production Next.js 16 build
+npm run check:budget # Client JS bundle budget check
+npm run verify       # Full local gate (same as CI quality-and-build job)
+npm run prepush      # Executed automatically by Husky pre-push hook
 npm run test:e2e     # Playwright end-to-end tests (requires built app)
+npm run test:a11y    # axe-core WCAG 2.2 AA accessibility suite
+npm run validate     # verify + test:e2e + test:a11y
 ```
 
 ## Hostinger Premium Web Hosting Deployment

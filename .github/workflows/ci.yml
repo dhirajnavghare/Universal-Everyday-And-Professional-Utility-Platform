@@ -6,9 +6,16 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verify:
-    name: Static, Unit, Component, Coverage & Build
+  quality-and-build:
+    name: Config, Types, Lint, Format, Coverage & Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,22 +24,47 @@ jobs:
           node-version: "24"
           cache: "npm"
       - run: npm ci
+      - run: npm run check:config
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run format:check
       - run: npm run test:coverage
       - run: npm run build
+      - run: npm run check:budget
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: next-build-and-coverage
+          name: build-and-reports
+          include-hidden-files: true
           path: |
             .next
             coverage
-          retention-days: 3
+            test-reports
+          retention-days: 5
+
+  security:
+    name: Dependency Audit & Secret Scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - run: npm ci
+      - name: Audit production dependencies (fail on high/critical)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Secret scanning (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
 
   e2e-and-a11y:
     name: Playwright E2E, Responsive & axe-core WCAG 2.2 AA
-    needs: verify
+    needs: quality-and-build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,8 +75,9 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: next-build-and-coverage
+          name: build-and-reports
           path: .
+      - run: test -f .next/BUILD_ID || (echo "Missing .next/BUILD_ID from build artifact" && exit 1)
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm run test:a11y

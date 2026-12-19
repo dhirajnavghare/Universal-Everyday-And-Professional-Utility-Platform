@@ -10,7 +10,12 @@ import {
 describe("Productivity calculation engine", () => {
   it("counts working days accurately with custom weekends and holidays", () => {
     // 2026-01-05 (Mon) to 2026-01-11 (Sun)
-    const std = calculateWorkingDays("2026-01-05", "2026-01-11", [0, 6], ["2026-01-07", "2026-01-10"])!;
+    const std = calculateWorkingDays(
+      "2026-01-05",
+      "2026-01-11",
+      [0, 6],
+      ["2026-01-07", "2026-01-10"]
+    )!;
     expect(std.totalDays).toBe(7);
     expect(std.weekendCount).toBe(2); // Sat, Sun
     expect(std.holidayOnWorkdayCount).toBe(1); // Wed only (Sat already weekend)

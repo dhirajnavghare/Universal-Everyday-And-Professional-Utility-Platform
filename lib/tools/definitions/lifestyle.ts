@@ -4,7 +4,8 @@ export const LIFESTYLE_TOOLS: ToolDefinition[] = [
   {
     slug: "birthday-calculator",
     name: "Birthday Calculator",
-    shortDescription: "Find your day of birth, days until next birthday, age milestones, and half-birthday date.",
+    shortDescription:
+      "Find your day of birth, days until next birthday, age milestones, and half-birthday date.",
     category: "lifestyle",
     keywords: ["next birthday", "day i was born", "birthday countdown", "age milestone"],
     componentKey: "birthday-calculator",
@@ -13,7 +14,8 @@ export const LIFESTYLE_TOOLS: ToolDefinition[] = [
   {
     slug: "date-planner",
     name: "Date Planner",
-    shortDescription: "Plan an upcoming event or personal milestone with countdown, tasks, and printable sheet.",
+    shortDescription:
+      "Plan an upcoming event or personal milestone with countdown, tasks, and printable sheet.",
     category: "lifestyle",
     keywords: ["event planner", "important dates", "celebration checklist"],
     componentKey: "checklist-planner",
@@ -25,7 +27,8 @@ export const LIFESTYLE_TOOLS: ToolDefinition[] = [
   {
     slug: "travel-budget-calculator",
     name: "Travel Budget Calculator",
-    shortDescription: "Estimate total trip cost across transport, lodging, food, activities, and buffer per person.",
+    shortDescription:
+      "Estimate total trip cost across transport, lodging, food, activities, and buffer per person.",
     category: "lifestyle",
     keywords: ["trip cost", "vacation budget", "holiday planner"],
     componentKey: "line-item-estimator",
@@ -36,7 +39,8 @@ export const LIFESTYLE_TOOLS: ToolDefinition[] = [
   {
     slug: "trip-planner",
     name: "Trip Planner",
-    shortDescription: "Build a clean day-by-day travel itinerary with timings, locations, and notes saved locally.",
+    shortDescription:
+      "Build a clean day-by-day travel itinerary with timings, locations, and notes saved locally.",
     category: "lifestyle",
     keywords: ["itinerary builder", "travel schedule", "vacation plan"],
     componentKey: "planner-tool",
@@ -48,7 +52,8 @@ export const LIFESTYLE_TOOLS: ToolDefinition[] = [
   {
     slug: "packing-checklist",
     name: "Packing Checklist",
-    shortDescription: "Interactive travel packing checklist with preloaded essentials, custom items, and print mode.",
+    shortDescription:
+      "Interactive travel packing checklist with preloaded essentials, custom items, and print mode.",
     category: "lifestyle",
     keywords: ["travel checklist", "what to pack", "luggage list"],
     componentKey: "checklist-planner",
@@ -60,7 +65,8 @@ export const LIFESTYLE_TOOLS: ToolDefinition[] = [
   {
     slug: "shopping-checklist",
     name: "Shopping Checklist",
-    shortDescription: "Simple reusable grocery and household shopping list saved right on your device.",
+    shortDescription:
+      "Simple reusable grocery and household shopping list saved right on your device.",
     category: "lifestyle",
     keywords: ["grocery list", "market list", "shopping list"],
     componentKey: "checklist-planner",
@@ -72,7 +78,8 @@ export const LIFESTYLE_TOOLS: ToolDefinition[] = [
   {
     slug: "household-maintenance-checklist",
     name: "Household Maintenance Checklist",
-    shortDescription: "Seasonal and monthly home upkeep checklist (filters, safety checks, plumbing, electrical).",
+    shortDescription:
+      "Seasonal and monthly home upkeep checklist (filters, safety checks, plumbing, electrical).",
     category: "lifestyle",
     keywords: ["home upkeep", "maintenance schedule", "home safety list"],
     componentKey: "checklist-planner",
@@ -84,7 +91,8 @@ export const LIFESTYLE_TOOLS: ToolDefinition[] = [
   {
     slug: "goal-planner",
     name: "Goal Planner",
-    shortDescription: "Break personal or career goals into milestones, target dates, and tracked steps locally.",
+    shortDescription:
+      "Break personal or career goals into milestones, target dates, and tracked steps locally.",
     category: "lifestyle",
     keywords: ["personal goals", "milestone tracker", "new year goals"],
     componentKey: "checklist-planner",
@@ -96,7 +104,8 @@ export const LIFESTYLE_TOOLS: ToolDefinition[] = [
   {
     slug: "habit-tracker",
     name: "Habit Tracker",
-    shortDescription: "Track daily habits across the week with completion streaks saved privately in your browser.",
+    shortDescription:
+      "Track daily habits across the week with completion streaks saved privately in your browser.",
     category: "lifestyle",
     keywords: ["daily habits", "routine tracker", "streak tracker"],
     componentKey: "habit-tracker",

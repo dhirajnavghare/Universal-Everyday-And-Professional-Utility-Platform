@@ -127,7 +127,8 @@ export const PROFESSIONS: ProfessionMeta[] = [
   {
     slug: "developers",
     name: "IT Professionals & Developers",
-    description: "Formatters, encoders, validators, regex, cron, diff, hashes, and reference helpers that never leave your browser.",
+    description:
+      "Formatters, encoders, validators, regex, cron, diff, hashes, and reference helpers that never leave your browser.",
     categories: ["developer", "documents"],
     featuredSlugs: [
       "json-formatter",
@@ -145,7 +146,8 @@ export const PROFESSIONS: ProfessionMeta[] = [
   {
     slug: "employees",
     name: "Employees & Office Teams",
-    description: "Workday counts, timesheets, salary comparisons, leave tracking, meeting templates, and daily planners.",
+    description:
+      "Workday counts, timesheets, salary comparisons, leave tracking, meeting templates, and daily planners.",
     categories: ["productivity", "writing", "finance"],
     featuredSlugs: [
       "working-days-calculator",
@@ -163,7 +165,8 @@ export const PROFESSIONS: ProfessionMeta[] = [
   {
     slug: "teachers-students",
     name: "Teachers & Students",
-    description: "Configurable grading, GPA/CGPA, attendance tracking, timetables, lesson plans, and scientific calculation.",
+    description:
+      "Configurable grading, GPA/CGPA, attendance tracking, timetables, lesson plans, and scientific calculation.",
     categories: ["education", "everyday", "writing"],
     featuredSlugs: [
       "grade-calculator",
@@ -181,7 +184,8 @@ export const PROFESSIONS: ProfessionMeta[] = [
   {
     slug: "accountants-finance",
     name: "Accountants & Finance",
-    description: "Budgets, expense splitting, compound interest, profit margins, markups, break-even, and cash-flow planning.",
+    description:
+      "Budgets, expense splitting, compound interest, profit margins, markups, break-even, and cash-flow planning.",
     categories: ["finance", "business"],
     featuredSlugs: [
       "monthly-budget-planner",
@@ -199,7 +203,8 @@ export const PROFESSIONS: ProfessionMeta[] = [
   {
     slug: "business-freelancers",
     name: "Business Owners & Freelancers",
-    description: "Project estimates, hourly rates, pricing, inventory worksheets, expense trackers, and payment due dates.",
+    description:
+      "Project estimates, hourly rates, pricing, inventory worksheets, expense trackers, and payment due dates.",
     categories: ["business", "finance", "documents"],
     featuredSlugs: [
       "hourly-rate-calculator",
@@ -217,7 +222,8 @@ export const PROFESSIONS: ProfessionMeta[] = [
   {
     slug: "families-seniors",
     name: "Homemakers, Families & Seniors",
-    description: "Large, simple everyday helpers for bills, cooking units, household budgets, age, dates, and checklists.",
+    description:
+      "Large, simple everyday helpers for bills, cooking units, household budgets, age, dates, and checklists.",
     categories: ["everyday", "lifestyle", "finance"],
     featuredSlugs: [
       "age-calculator",
@@ -244,7 +250,8 @@ export const TOOL_COLLECTIONS: CollectionMeta[] = [
   {
     slug: "household-planning-kit",
     title: "Household & Budget Planning Kit",
-    description: "Plan monthly budgets, split shared expenses, estimate electricity & fuel costs, and organize shopping.",
+    description:
+      "Plan monthly budgets, split shared expenses, estimate electricity & fuel costs, and organize shopping.",
     toolSlugs: [
       "monthly-budget-planner",
       "household-expense-planner",
@@ -257,7 +264,8 @@ export const TOOL_COLLECTIONS: CollectionMeta[] = [
   {
     slug: "pdf-document-kit",
     title: "Local PDF & Image Toolkit",
-    description: "Merge, split, rotate, extract, compress, and convert files right inside your browser without uploads.",
+    description:
+      "Merge, split, rotate, extract, compress, and convert files right inside your browser without uploads.",
     toolSlugs: [
       "pdf-merge",
       "pdf-split",
@@ -272,7 +280,8 @@ export const TOOL_COLLECTIONS: CollectionMeta[] = [
   {
     slug: "job-switch-kit",
     title: "Job Change & Career Toolkit",
-    description: "Estimate experience, notice period dates, salary comparisons, resume copy, and cover letters.",
+    description:
+      "Estimate experience, notice period dates, salary comparisons, resume copy, and cover letters.",
     toolSlugs: [
       "work-experience-calculator",
       "notice-period-calculator",
@@ -285,7 +294,8 @@ export const TOOL_COLLECTIONS: CollectionMeta[] = [
   {
     slug: "freelancer-planning-kit",
     title: "Freelancer & Small Business Planning Kit",
-    description: "Estimate project scopes, calculate hourly rates, track expenses, manage stock, and plan payment due dates.",
+    description:
+      "Estimate project scopes, calculate hourly rates, track expenses, manage stock, and plan payment due dates.",
     toolSlugs: [
       "hourly-rate-calculator",
       "freelance-project-estimator",

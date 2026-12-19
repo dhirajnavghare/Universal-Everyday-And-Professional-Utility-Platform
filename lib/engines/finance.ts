@@ -57,7 +57,11 @@ export function buildAmortizationSchedule(
   return rows;
 }
 
-export function calculateSip(monthlyInvestment: number, annualReturnPercent: number, years: number) {
+export function calculateSip(
+  monthlyInvestment: number,
+  annualReturnPercent: number,
+  years: number
+) {
   if (monthlyInvestment <= 0 || annualReturnPercent < 0 || years <= 0) return null;
   const months = Math.round(years * 12);
   const r = annualReturnPercent / 12 / 100;
@@ -73,7 +77,11 @@ export function calculateSip(monthlyInvestment: number, annualReturnPercent: num
   };
 }
 
-export function calculateInflation(currentAmount: number, annualInflationPercent: number, years: number) {
+export function calculateInflation(
+  currentAmount: number,
+  annualInflationPercent: number,
+  years: number
+) {
   if (currentAmount < 0 || annualInflationPercent < -50 || years < 0) return null;
   const futureCost = currentAmount * Math.pow(1 + annualInflationPercent / 100, years);
   const purchasingPower = currentAmount / Math.pow(1 + annualInflationPercent / 100, years);
@@ -99,8 +107,8 @@ export function calculateSavingsGoal(
     shortfall === 0
       ? 0
       : r === 0
-      ? shortfall / months
-      : (shortfall * r) / (Math.pow(1 + r, months) - 1);
+        ? shortfall / months
+        : (shortfall * r) / (Math.pow(1 + r, months) - 1);
   return {
     futureCurrentSavings: roundTo(futureCurrent, 2),
     shortfall: roundTo(shortfall, 2),
@@ -121,7 +129,11 @@ export function calculateMarginAndMarkup(cost: number, revenue: number) {
   };
 }
 
-export function calculateBreakEven(fixedCosts: number, pricePerUnit: number, variableCostPerUnit: number) {
+export function calculateBreakEven(
+  fixedCosts: number,
+  pricePerUnit: number,
+  variableCostPerUnit: number
+) {
   const contribution = pricePerUnit - variableCostPerUnit;
   if (fixedCosts < 0 || contribution <= 0) return null;
   const units = fixedCosts / contribution;
@@ -153,7 +165,10 @@ export function calculateProgressiveTax(taxableIncome: number, slabs: TaxSlab[],
     const tax = (taxable * slab.ratePercent) / 100;
     if (taxable > 0) {
       breakdown.push({
-        range: slab.upTo === null ? `Above ${lower.toLocaleString("en-IN")}` : `${lower.toLocaleString("en-IN")} – ${slab.upTo.toLocaleString("en-IN")}`,
+        range:
+          slab.upTo === null
+            ? `Above ${lower.toLocaleString("en-IN")}`
+            : `${lower.toLocaleString("en-IN")} – ${slab.upTo.toLocaleString("en-IN")}`,
         rate: slab.ratePercent,
         taxable: roundTo(taxable, 2),
         tax: roundTo(tax, 2),
@@ -186,7 +201,10 @@ export function calculateHourlyRate(
   if (billableHoursPerWeek <= 0 || workingWeeksPerYear <= 0) return null;
   const totalHours = billableHoursPerWeek * workingWeeksPerYear;
   const baseNeeded = desiredAnnualIncome + annualExpenses;
-  const grossNeeded = taxBufferPercent >= 0 && taxBufferPercent < 95 ? baseNeeded / (1 - taxBufferPercent / 100) : baseNeeded;
+  const grossNeeded =
+    taxBufferPercent >= 0 && taxBufferPercent < 95
+      ? baseNeeded / (1 - taxBufferPercent / 100)
+      : baseNeeded;
   return {
     annualBillableHours: roundTo(totalHours, 1),
     grossRevenueNeeded: roundTo(grossNeeded, 2),
@@ -196,7 +214,11 @@ export function calculateHourlyRate(
   };
 }
 
-export function calculateFuelCost(distanceKm: number, mileageKmPerLitre: number, fuelPricePerLitre: number) {
+export function calculateFuelCost(
+  distanceKm: number,
+  mileageKmPerLitre: number,
+  fuelPricePerLitre: number
+) {
   if (distanceKm < 0 || mileageKmPerLitre <= 0 || fuelPricePerLitre < 0) return null;
   const litresNeeded = distanceKm / mileageKmPerLitre;
   const totalCost = litresNeeded * fuelPricePerLitre;

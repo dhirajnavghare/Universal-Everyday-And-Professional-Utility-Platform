@@ -152,7 +152,7 @@ Under Indian law, **no statute requires incorporating a company or LLP merely to
 
 | Package | Version | License | Commercial Use | Attribution / Notes |
 | --- | --- | --- | --- | --- |
-| `next` | `15.5.31` | MIT | Permitted | Keep copyright notice in `/licenses` |
+| `next` | `16.5.3` | MIT | Permitted | Keep copyright notice in `/licenses` |
 | `react`, `react-dom` | `19.1.1` | MIT | Permitted | Permissive |
 | `pdf-lib` | `1.17.1` | MIT | Permitted | Permissive |
 | `pdfjs-dist` | `6.5.438` | Apache-2.0 | Permitted | Include Apache-2.0 notice; self-hosted worker |

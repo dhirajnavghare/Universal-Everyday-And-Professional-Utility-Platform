@@ -37,7 +37,10 @@ function notifySyncChange(): void {
   }
 }
 
-export function setAccountStorageState(signedIn: boolean, initialItems?: Record<string, unknown>): void {
+export function setAccountStorageState(
+  signedIn: boolean,
+  initialItems?: Record<string, unknown>
+): void {
   for (const timer of pendingTimers.values()) clearTimeout(timer);
   pendingTimers.clear();
   accountMode = signedIn;

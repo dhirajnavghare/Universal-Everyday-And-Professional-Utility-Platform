@@ -40,6 +40,15 @@ describe("Education calculation engine", () => {
     expect(evaluateMathExpression("2^3^2").value).toBe(512); // right-associative power
     expect(evaluateMathExpression("-(3 + 4) * 2").value).toBe(-14);
     expect(evaluateMathExpression("10 % 3").value).toBe(1);
+    expect(
+      evaluateMathExpression("tan(45) + abs(-3) + floor(2.9) + ceil(1.1)", "deg").value
+    ).toBeCloseTo(8, 5);
+    expect(
+      evaluateMathExpression("asin(0) + acos(1) + atan(0) + exp(0) + pi * 0", "deg").value
+    ).toBeCloseTo(1, 5);
+    expect(evaluateMathExpression("unknownfn(2)").error).toContain("Unsupported function");
+    expect(evaluateMathExpression("sqrt(-1)").error).toContain("finite number");
+    expect(evaluateMathExpression("2 3").error).toContain("Unexpected token");
 
     expect(evaluateMathExpression("1 / 0").error).toContain("Division by zero");
     expect(evaluateMathExpression("1 % 0").error).toContain("Modulo by zero");

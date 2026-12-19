@@ -12,6 +12,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:config": "node scripts/check-config.mjs",
+    "check:budget": "node scripts/check-bundle-budget.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -19,8 +23,28 @@
     "test:e2e": "playwright test --project=chromium --project=mobile",
     "test:a11y": "playwright test --project=a11y",
     "test:matrix": "node scripts/generate-coverage-matrix.mjs",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "validate": "npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run test:e2e && npm run test:a11y"
+    "prepare": "husky",
+    "verify": "npm run check:config && npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run build && npm run check:budget",
+    "prepush": "npm run verify",
+    "validate": "npm run verify && npm run test:e2e && npm run test:a11y"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mjs}": [
+      "eslint --max-warnings=0",
+      "prettier --check"
+    ],
+    "*.{json,css}": [
+      "prettier --check"
+    ]
+  },
+  "overrides": {
+    "js-beautify": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "editorconfig": {
+      "minimatch": "^11.0.8"
+    }
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -61,8 +85,11 @@
     "@types/react-dom": "^19.1.9",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.35.0",
-    "eslint-config-next": "^15.5.31",
+    "eslint-config-next": "^16.5.3",
+    "husky": "^9.1.7",
     "jsdom": "^31.3.0",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4.1.13",
     "typescript": "^5.9.2",
     "vitest": "^5.1.2"

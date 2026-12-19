@@ -1,5 +1,10 @@
 import { verifyPassword } from "@/lib/auth/crypto";
-import { clearSessionCookie, getCurrentUser, jsonNoStore, verifySameOrigin } from "@/lib/auth/session";
+import {
+  clearSessionCookie,
+  getCurrentUser,
+  jsonNoStore,
+  verifySameOrigin,
+} from "@/lib/auth/session";
 import { getAuthStore } from "@/lib/auth/store";
 import { deleteAccountSchema } from "@/lib/auth/validation";
 

@@ -1,6 +1,11 @@
 import { verifyPassword } from "@/lib/auth/crypto";
 import { checkRateLimit, getClientIp } from "@/lib/auth/rate-limit";
-import { attachSessionCookie, createUserSession, jsonNoStore, verifySameOrigin } from "@/lib/auth/session";
+import {
+  attachSessionCookie,
+  createUserSession,
+  jsonNoStore,
+  verifySameOrigin,
+} from "@/lib/auth/session";
 import { getAuthStore } from "@/lib/auth/store";
 import { loginSchema } from "@/lib/auth/validation";
 
@@ -14,11 +19,9 @@ export async function POST(req: Request) {
   const ip = getClientIp(req);
   const ipLimit = checkRateLimit(`login-ip:${ip}`, 25, 15 * 60 * 1000);
   if (!ipLimit.ok) {
-    return jsonNoStore(
-      { error: "Too many sign-in attempts. Please wait and try again." },
-      429,
-      { "Retry-After": String(ipLimit.retryAfterSeconds) }
-    );
+    return jsonNoStore({ error: "Too many sign-in attempts. Please wait and try again." }, 429, {
+      "Retry-After": String(ipLimit.retryAfterSeconds),
+    });
   }
 
   let body: unknown;

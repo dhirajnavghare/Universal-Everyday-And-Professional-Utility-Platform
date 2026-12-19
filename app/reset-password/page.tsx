@@ -18,7 +18,9 @@ export default function ResetPasswordPage() {
           Choose a new password for your account (at least 8 characters).
         </p>
       </div>
-      <Suspense fallback={<div className="gk-card p-6 text-sm text-[var(--fg-muted)]">Loading…</div>}>
+      <Suspense
+        fallback={<div className="gk-card p-6 text-sm text-[var(--fg-muted)]">Loading…</div>}
+      >
         <ResetPasswordForm />
       </Suspense>
     </div>
