@@ -10,7 +10,7 @@ export const metadata = buildMetadata({
 
 const DIRECT_LICENSES: Array<{ name: string; version: string; license: string; note: string }> = [
   { name: "next", version: "16.5.3", license: "MIT", note: "Framework & runtime" },
-  { name: "react / react-dom", version: "19.1.1", license: "MIT", note: "UI library" },
+  { name: "react / react-dom", version: "19.3.1", license: "MIT", note: "UI library" },
   { name: "pdf-lib", version: "1.17.1", license: "MIT", note: "Browser-side PDF manipulation" },
   {
     name: "pdfjs-dist",
@@ -25,15 +25,15 @@ const DIRECT_LICENSES: Array<{ name: string; version: string; license: string; n
     note: "HTML sanitization for Markdown preview",
   },
   { name: "diff", version: "8.0.4", license: "BSD-3-Clause", note: "Line-by-line text comparison" },
-  { name: "lucide-react", version: "0.544.0", license: "ISC", note: "UI icon set" },
+  { name: "lucide-react", version: "1.93.0", license: "ISC", note: "UI icon set" },
   { name: "js-beautify", version: "2.0.3", license: "MIT", note: "HTML/CSS/JS formatting" },
-  { name: "js-yaml", version: "4.3.3", license: "MIT", note: "YAML parser & formatter" },
-  { name: "marked", version: "16.4.2", license: "MIT", note: "Markdown parser" },
+  { name: "js-yaml", version: "5.6.0", license: "MIT", note: "YAML parser & formatter" },
+  { name: "marked", version: "18.4.2", license: "MIT", note: "Markdown parser" },
   { name: "qrcode", version: "1.5.4", license: "MIT", note: "Local QR code generator" },
   { name: "sql-formatter", version: "15.10.1", license: "MIT", note: "SQL query formatter" },
   { name: "zod", version: "4.6.7", license: "MIT", note: "Schema validation" },
   { name: "react-hook-form", version: "7.94.0", license: "MIT", note: "Form state utilities" },
-  { name: "@hookform/resolvers", version: "5.9.2", license: "MIT", note: "Validation resolver" },
+  { name: "@hookform/resolvers", version: "7.0.21", license: "MIT", note: "Validation resolver" },
   { name: "clsx", version: "2.1.1", license: "MIT", note: "Class helper" },
   { name: "tailwind-merge", version: "3.7.3", license: "MIT", note: "Tailwind class merging" },
   {
