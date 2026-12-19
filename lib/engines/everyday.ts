@@ -33,7 +33,10 @@ function toISODateUTC(dt: Date): string {
   return dt.toISOString().slice(0, 10);
 }
 
-export function calculateDateDifference(startISO: string, endISO: string): {
+export function calculateDateDifference(
+  startISO: string,
+  endISO: string
+): {
   years: number;
   months: number;
   days: number;
@@ -78,7 +81,9 @@ export function calculateDateDifference(startISO: string, endISO: string): {
 
 export function calculateAge(dobISO: string, asOfISO?: string): AgeResult | null {
   const dob = parseISODateUTC(dobISO);
-  const asOf = asOfISO ? parseISODateUTC(asOfISO) : parseISODateUTC(new Date().toISOString().slice(0, 10));
+  const asOf = asOfISO
+    ? parseISODateUTC(asOfISO)
+    : parseISODateUTC(new Date().toISOString().slice(0, 10));
   if (!dob || !asOf || dob.getTime() > asOf.getTime()) return null;
 
   const diff = calculateDateDifference(toISODateUTC(dob), toISODateUTC(asOf));
@@ -188,12 +193,16 @@ export function calculateCompoundInterest(
     principal: roundTo(principal, 2),
     interest,
     totalAmount,
-    effectiveAnnualRate: roundTo((Math.pow(1 + r / compoundingPerYear, compoundingPerYear) - 1) * 100, 3),
+    effectiveAnnualRate: roundTo(
+      (Math.pow(1 + r / compoundingPerYear, compoundingPerYear) - 1) * 100,
+      3
+    ),
   };
 }
 
 export function calculateDiscount(originalPrice: number, discountPercent: number, taxPercent = 0) {
-  if (originalPrice < 0 || discountPercent < 0 || discountPercent > 100 || taxPercent < 0) return null;
+  if (originalPrice < 0 || discountPercent < 0 || discountPercent > 100 || taxPercent < 0)
+    return null;
   const savings = roundTo((originalPrice * discountPercent) / 100, 2);
   const discountedPrice = roundTo(originalPrice - savings, 2);
   const taxAmount = roundTo((discountedPrice * taxPercent) / 100, 2);
@@ -256,13 +265,7 @@ export function calculateTimeDuration(startHHMM: string, endHHMM: string, crossM
 }
 
 export type UnitCategory =
-  | "length"
-  | "weight"
-  | "volume"
-  | "speed"
-  | "storage"
-  | "cooking"
-  | "temperature";
+  "length" | "weight" | "volume" | "speed" | "storage" | "cooking" | "temperature";
 
 export interface UnitDef {
   id: string;
@@ -360,7 +363,12 @@ export const UNIT_DEFINITIONS: Record<UnitCategory, UnitDef[]> = {
   ],
 };
 
-export function convertUnit(category: UnitCategory, value: number, fromId: string, toId: string): number | null {
+export function convertUnit(
+  category: UnitCategory,
+  value: number,
+  fromId: string,
+  toId: string
+): number | null {
   if (!Number.isFinite(value)) return null;
   const units = UNIT_DEFINITIONS[category];
   const from = units.find((u) => u.id === fromId);
@@ -371,9 +379,26 @@ export function convertUnit(category: UnitCategory, value: number, fromId: strin
 }
 
 const ONES = [
-  "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-  "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
-  "Seventeen", "Eighteen", "Nineteen",
+  "",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "Thirteen",
+  "Fourteen",
+  "Fifteen",
+  "Sixteen",
+  "Seventeen",
+  "Eighteen",
+  "Nineteen",
 ];
 const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
 
@@ -436,7 +461,7 @@ export function numberToWords(num: number, system: "indian" | "international" = 
   if (decPartStr && decPartStr !== "00") {
     const decDigits = decPartStr
       .split("")
-      .map((d) => (d === "0" ? "Zero" : ONES[Number(d)] ?? ""))
+      .map((d) => (d === "0" ? "Zero" : (ONES[Number(d)] ?? "")))
       .join(" ");
     words += ` Point ${decDigits}`;
   }
@@ -444,9 +469,19 @@ export function numberToWords(num: number, system: "indian" | "international" = 
 }
 
 const ROMAN_PAIRS: Array<[number, string]> = [
-  [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"],
-  [100, "C"], [90, "XC"], [50, "L"], [40, "XL"],
-  [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+  [1000, "M"],
+  [900, "CM"],
+  [500, "D"],
+  [400, "CD"],
+  [100, "C"],
+  [90, "XC"],
+  [50, "L"],
+  [40, "XL"],
+  [10, "X"],
+  [9, "IX"],
+  [5, "V"],
+  [4, "IV"],
+  [1, "I"],
 ];
 
 export function toRoman(num: number): string | null {

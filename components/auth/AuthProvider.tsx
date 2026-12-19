@@ -68,8 +68,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [applySignedInUser]);
 
   useEffect(() => {
-    void refreshUser();
-  }, [refreshUser]);
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!active) return;
+        if (!res.ok) {
+          setUser(null);
+          setAccountStorageState(false);
+          return;
+        }
+        const data = (await res.json()) as { user: ClientUser | null };
+        if (!active) return;
+        if (data.user) {
+          setUser(data.user);
+          const items = await fetchAccountData();
+          if (!active) return;
+          setAccountStorageState(true, items);
+          return;
+        }
+        setUser(null);
+        setAccountStorageState(false);
+      } catch {
+        if (!active) return;
+        setUser(null);
+        setAccountStorageState(false);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const signOut = useCallback(async () => {
     try {
@@ -81,7 +112,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAccountStorageState(false);
   }, []);
 
-  const importLocalBrowserData = useCallback(async (): Promise<{ count: number; error: string | null }> => {
+  const importLocalBrowserData = useCallback(async (): Promise<{
+    count: number;
+    error: string | null;
+  }> => {
     const localItems = collectLocalSyncItems();
     const keys = Object.keys(localItems);
     if (keys.length === 0) return { count: 0, error: null };

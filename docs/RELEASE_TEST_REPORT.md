@@ -1,58 +1,50 @@
 # Free Utility Tools — Release Test & Production-Readiness Report
 
 **Date:** 2026-12-19  
-**Target Platform:** Next.js `15.5.31` (App Router, full Node runtime) · Hostinger Premium Web Hosting (`Node.js 24.x`, `npm`)  
-**Key Runtime Packages:** `pdf-lib@1.17.1`, `pdfjs-dist@6.5.438` (self-hosted worker), `mysql2@3.27.0`, `nodemailer@10.6.8`, `js-beautify@2.0.3`, `js-yaml@4.3.3`, `sql-formatter@15.10.1`, `marked@16.4.2`, `dompurify@3.5.1`, `diff@8.0.4`, `qrcode@1.5.4`, `zod@4.6.7`  
-**Environment Verified Locally:** macOS ARM64, Node `v26.13.0`, npm `11.20.0`, Chromium headless shell (`1254`)
+**Domain:** `https://dhiraj.app` (Hostinger Premium Web Hosting · Next.js App Router · `Node.js 24.x` · `npm`)  
+**Stack:** Next.js `16.5.3` (Turbopack), `eslint-config-next@16.5.3`, React `19.1.1`, TypeScript `5.9.3`, Vitest `5.1.2` (`vite@8.4.4`), Playwright `1.55+`, Prettier, Husky + `lint-staged`  
+**License:** `AGPL-3.0-only` (third-party dependencies remain under their permissive licenses listed on `/licenses`)
 
 ---
 
-## 1. Final Production-Readiness Verdict
+## 1. Production-Readiness Verdict
 
-**Code & Automated Verification: READY FOR STAGING / PRE-LAUNCH (Hardened 144-Tool Scope).**  
-Following legal risk research, **20 higher-risk tools** (tax/GST/salary/billing, loan/investment projections, health estimates, formal legal letters, JWT decoder, password generator) were removed from the tool registry, navigation, renderer, and routes — leaving **144 low-risk everyday, productivity, developer, education, document, writing, lifestyle, household, and basic business-planning tools**.
+**Code, Security & Automated Verification: READY FOR PR / STAGING / PRODUCTION DEPLOY.**
 
-All post-auth & sync checks passed cleanly: `test:matrix` (`144` rows), `typecheck` (0 errors), `lint` (0 errors), `vitest` (`9/9` files, `56/56` tests), `next build` (`182/182` static pages + `10` dynamic API routes), `test:e2e` (`32/32`, including guest→register→import→sync→delete & HTTP `404` checks), and `test:a11y` (`18/18` incl. `/licenses`, `/login`, `/register`, `/forgot-password`, `/account`).
-
-**Remaining Non-Code Pre-Launch Actions (Required Before Public Announcement):**
-1. **Legal & operator details:** Finalize drafts on `/privacy`, `/terms`, `/disclaimer`, and set verified `NEXT_PUBLIC_CONTACT_EMAIL` in Hostinger env vars.
-2. **Hostinger deployment verification:** Push to GitHub `main`, deploy with Node.js `24.x`, enable SSL/HTTPS, verify live `/`, nested-route refreshes, `/sitemap.xml`, `/robots.txt`, `/api/health`, and run Lighthouse on the live domain.
-3. **Cross-browser manual spot check:** Verify Safari (macOS & iOS), Firefox, and Edge (only Chromium desktop & mobile emulation executed locally).
-4. **Tracked transitive audit item (`GK-005`):** `npm audit --omit=dev` now shows **0 critical**, 2 high (`postcss` build-time inside Next 15.5, `sharp` disabled via `images.unoptimized: true`), and 5 moderate (transitive `js-beautify` CLI deps). Track Next 16 upgrade separately when desired.
+Clean `npm ci`, full `npm run validate`, `npm audit` (**`found 0 vulnerabilities`** across all 552 packages), and a live Next.js `16.5.3` production sweep across **all 181 routes/assets** passed with **0 errors, 0 lint warnings, 0 explicit `any` types, and 0 broken static links**.
 
 ---
 
-## 2. Verified Test Matrix
+## 2. Verified Gate Matrix
 
-| Layer | Scope | Result |
+| Gate | Command / Scope | Result |
 | --- | --- | --- |
-| TypeScript (`tsc --noEmit`) | Strict mode + `noUncheckedIndexedAccess` (post-pruning) | **0 errors** |
-| ESLint (`eslint`) | Entire repository (post-pruning) | **0 errors, 0 warnings** |
-| Vitest Unit + Integration + Component | 9 files (`tests/unit`, `tests/integration`, `tests/components`, incl. `auth.test.ts`) | **56 / 56 passed** |
-| Code Coverage (`@vitest/coverage-v8`) | `lib/engines/` · `lib/**/*.ts` (incl. `lib/auth/` — live MySQL/SMTP paths require prod creds) | **96.73% stmts / 98.85% funcs** · **76.48%** overall |
-| Production Build (`next build`) | Next.js `15.5.31` (post-auth) | **182 / 182 static pages** + `10` dynamic API routes (`128 kB` home/auth, `113 kB` tool pages) |
-| Playwright E2E Suite (`npm run test:e2e`) | Desktop Chrome + Mobile Pixel 7 (journeys, optional auth/sync/delete, CSRF/SMTP `503`, 8 viewports `320–1920px`, PDF merge, XSS, HTTP `404` on removed routes, CSP/headers, SEO/health) | **32 / 32 passed** |
-| Playwright A11y Suite (`npm run test:a11y`) | 17 routes (incl. `/licenses`, `/login`, `/register`, `/forgot-password`, `/account`) + keyboard skip-link/Tab | **18 / 18 passed** |
-| Live Production Smoke Check (`next start`) | 26 core/auth/API/asset routes (incl. favicons, `/pdf.worker.min.mjs`, `/api/health`, `/api/auth/me`, `/api/user/data` `401`, `/robots.txt`, `/sitemap.xml` = `169` URLs w/ zero auth/API leaks), 6 security headers, no `x-powered-by`, 6 HTTP `404` probes | **Passed (0 issues)** |
-| Removed Brand Check | Case-insensitive `guru[ _-]?khojo` grep across repo and `.next` build | **0 references** |
-| Security Static Scan | `eval`, `new Function`, `fetch`, `XMLHttpRequest`, `window.open`, `target="_blank"`, `console.log`, `dangerouslySetInnerHTML` | Clean (only `<`-escaped JSON-LD + `DOMPurify`-sanitized Markdown) |
+| Reproducible Install | `npm ci` (552 packages, lockfile synced) | **Passed (6s)** |
+| Dependency Audit | `npm audit` (production + dev) | **`found 0 vulnerabilities`** |
+| Config & Parity Check | `npm run check:config` (`next`/`eslint-config-next`/`vitest`/`@vitest/coverage-v8`/`react`/`react-dom`, Vite 8/Vitest 5 options, lockfile parity, PDF worker size, CI sync, forbidden suppressions) | **Passed** (+ negative regression test exits `1`) |
+| TypeScript | `npm run typecheck` (strict + `noUncheckedIndexedAccess`, incl. `*.config.ts`) | **0 errors** |
+| ESLint | `npm run lint` (Next 16 flat config + React Hooks v7) | **0 errors, 0 warnings** |
+| Formatting | `npm run format:check` (Prettier) | **All matched files formatted** |
+| Unit, Integration & Component | `npm run test:coverage` (Vitest 5, 13 files) | **73 / 73 passed** |
+| Code Coverage (V8) | Enforced thresholds (`90 / 85 / 90 / 90`) across `lib/**/*.ts` | **`94.22%` stmts · `85.68%` branches · `96.71%` funcs · `96.67%` lines** |
+| Production Build | `npm run build` (Next.js `16.5.3` Turbopack) | **Compiled in `1.91s` · `181/181` static pages** |
+| Bundle Budget | `npm run check:budget` | **41 JS chunks · `2577.6 kB` total (`3800 kB` budget) · largest `436.7 kB` (`750 kB` budget)** |
+| Playwright E2E | `npm run test:e2e` (Desktop Chrome + Mobile Pixel 7, auth/sync/delete, PDF merge, XSS, 8 viewports `320–1920px`, headers, SEO, 404s) | **32 / 32 passed (`5.5s`)** |
+| Accessibility | `npm run test:a11y` (`axe-core` WCAG 2.2 AA on 17 routes + keyboard skip-link) | **18 / 18 passed (`5.3s`)** |
+| Live Next 16 Route Sweep | All `169` sitemap URLs + 5 auth pages + `/api/health`, `/api/auth/me`, favicons, `/pdf.worker.min.mjs`, `/robots.txt`, `/api/user/data` `401`, 6 security headers, 6 `404` probes, `SearchBar` icon clearance (`paddingLeft: 48px > iconRight 32–36px`) | **`ALL_ROUTES_200=181` · `ALL_NEXT16_LIVE_CHECKS_PASSED`** |
+| YAML Validation | `.github/workflows/ci.yml`, `codeql.yml`, `dependabot.yml` | **All valid** |
 
 ---
 
-## 3. Defects Found & Resolved (19 Tracked in `docs/BUG_TRACKER.md`)
+## 3. Defects Tracked & Resolved (`docs/BUG_TRACKER.md`)
 
-- **Fixed & Verified (18):** `GK-001` through `GK-004`, `GK-006` through `GK-019` — including `SiteHeader` `320px` overflow after adding optional Sign-in link (`GK-019`).
-- **Open / Mitigated & Tracked (1):** `GK-005` (non-critical transitive `npm audit` items; **0 critical**).
+- **Fixed & Verified (21 / 21):** `GK-001` through `GK-021` (incl. `GK-005` zero npm vulnerabilities, `GK-019` `320px` header overflow, `GK-020` Vitest 5 / Vite 8 / Next 16 companion mismatch + 8 React Hooks v7 fixes + Husky + Dependabot groups, and `GK-021` CodeQL `#3` pure-JS XML validator & `#4` linear `stripHtmlTags`).
 
 ---
 
-## 4. Production Bundle Summary
+## 4. Manual Owner Actions Required (Outside Code)
 
-| Route | Route JS | First Load JS |
-| --- | --- | --- |
-| `/` | `2.16 kB` | `128 kB` |
-| `/tools/[slug]` | `6.54 kB` | `113 kB` |
-| `/login`, `/register`, `/forgot-password`, `/reset-password`, `/account` | `168–170 B` | `128 kB` |
-| Shared runtime | — | `103 kB` |
-
-Heavy PDF, image, formatter, Markdown, diff, and QR libraries load lazily via `next/dynamic` only on the tool pages that require them.
+1. **Commit & push** the changes on a branch/PR and merge to `main` so GitHub Actions, Dependabot, and CodeQL re-scan and close the open alerts on `main`.
+2. **Enable GitHub Branch Protection / Ruleset** on `main` requiring status checks (`Config, Types, Lint, Format, Coverage & Build`, `Dependency Audit & Secret Scanning`, `Playwright E2E, Responsive & axe-core WCAG 2.2 AA`, `CodeQL JavaScript/TypeScript Analysis`).
+3. **Configure Hostinger hPanel** (Node `24.x`, `npm`, `npm run build`, `npm run start`, `.next` output dir, SSL/HTTPS required for `.app`), env vars (`NEXT_PUBLIC_SITE_URL=https://dhiraj.app`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_ADSENSE_ENABLED=false`, `MYSQL_*`, `SMTP_*`), and verify live **MySQL** signup/sync + live **Hostinger SMTP** password-reset email delivery.
+4. **Cross-browser & legal checks:** Spot-check Safari (macOS/iOS), Firefox, and Edge; complete manual IP India check if desired; have `/privacy`, `/terms`, and `/disclaimer` reviewed before monetizing.

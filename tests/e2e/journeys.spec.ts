@@ -1,14 +1,18 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Complete User Journeys (zero login, zero console errors)", () => {
-  test("Journey 1 & 2: New visitor explores categories, uses tools, copies result, zero signup", async ({ page }) => {
+  test("Journey 1 & 2: New visitor explores categories, uses tools, copies result, zero signup", async ({
+    page,
+  }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Everything you need\. Nothing to sign up for\./i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Everything you need\. Nothing to sign up for\./i })
+    ).toBeVisible();
     // Optional sign-in exists in header, but tools work immediately without logging in
     await expect(page.getByRole("link", { name: /Sign in/i })).toBeVisible();
 
@@ -18,9 +22,14 @@ test.describe("Complete User Journeys (zero login, zero console errors)", () => 
     await expect(page.getByRole("heading", { name: /Finance & Household/i })).toBeVisible();
 
     // Open Compound Interest Calculator
-    await page.getByRole("link", { name: /Compound Interest Calculator/i }).first().click();
+    await page
+      .getByRole("link", { name: /Compound Interest Calculator/i })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/tools\/compound-interest-calculator$/);
-    await expect(page.getByRole("heading", { name: /Compound Interest Calculator/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Compound Interest Calculator/i })
+    ).toBeVisible();
 
     // Navigate to another tool (JSON formatter)
     await page.goto("/tools/json-formatter");
@@ -28,12 +37,17 @@ test.describe("Complete User Journeys (zero login, zero console errors)", () => 
     await expect(page.getByLabel("Output")).toHaveValue(/"platform": "Free Utility Tools"/);
 
     // Return home
-    await page.getByRole("link", { name: /Free Utility Tools/i }).first().click();
+    await page
+      .getByRole("link", { name: /Free Utility Tools/i })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/$/);
     expect(consoleErrors, `Unexpected console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
   });
 
-  test("Journey 3: Search supports exact, synonym, natural language, keyboard, and empty state", async ({ page }) => {
+  test("Journey 3: Search supports exact, synonym, natural language, keyboard, and empty state", async ({
+    page,
+  }) => {
     await page.goto("/");
     const search = page.getByRole("combobox", { name: /Search free utility tools/i });
 
@@ -43,7 +57,9 @@ test.describe("Complete User Journeys (zero login, zero console errors)", () => 
 
     // Natural-language query + keyboard Enter
     await search.fill("Calculate working days");
-    await expect(page.getByRole("option", { name: /Working Days Calculator/i }).first()).toBeVisible();
+    await expect(
+      page.getByRole("option", { name: /Working Days Calculator/i }).first()
+    ).toBeVisible();
     await search.press("Enter");
     await expect(page).toHaveURL(/\/tools\/working-days-calculator$/);
 
@@ -52,7 +68,10 @@ test.describe("Complete User Journeys (zero login, zero console errors)", () => 
     await expect(page.getByRole("link", { name: /PDF Merge/i }).first()).toBeVisible();
   });
 
-  test("SEO, canonical URLs, JSON-LD, 404, robots, sitemap, and health endpoint", async ({ page, request }) => {
+  test("SEO, canonical URLs, JSON-LD, 404, robots, sitemap, and health endpoint", async ({
+    page,
+    request,
+  }) => {
     await page.goto("/tools/age-calculator");
     await expect(page).toHaveTitle(/Age Calculator/i);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");

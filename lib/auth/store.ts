@@ -95,7 +95,12 @@ class FileAuthStore implements AuthStore {
     return next;
   }
 
-  async createUser(input: { id: string; email: string; name: string; passwordHash: string }): Promise<AuthUser> {
+  async createUser(input: {
+    id: string;
+    email: string;
+    name: string;
+    passwordHash: string;
+  }): Promise<AuthUser> {
     return this.runExclusive(async () => {
       const db = await this.readDb();
       if (db.users.some((u) => u.email === input.email)) {
@@ -147,7 +152,11 @@ class FileAuthStore implements AuthStore {
     });
   }
 
-  async createSession(input: { tokenHash: string; userId: string; expiresAt: string }): Promise<void> {
+  async createSession(input: {
+    tokenHash: string;
+    userId: string;
+    expiresAt: string;
+  }): Promise<void> {
     await this.runExclusive(async () => {
       const db = await this.readDb();
       const now = new Date().toISOString();
@@ -186,7 +195,11 @@ class FileAuthStore implements AuthStore {
     });
   }
 
-  async createResetToken(input: { tokenHash: string; userId: string; expiresAt: string }): Promise<void> {
+  async createResetToken(input: {
+    tokenHash: string;
+    userId: string;
+    expiresAt: string;
+  }): Promise<void> {
     await this.runExclusive(async () => {
       const db = await this.readDb();
       const now = new Date().toISOString();
@@ -369,7 +382,12 @@ class MysqlAuthStore implements AuthStore {
     return this.schemaReady;
   }
 
-  async createUser(input: { id: string; email: string; name: string; passwordHash: string }): Promise<AuthUser> {
+  async createUser(input: {
+    id: string;
+    email: string;
+    name: string;
+    passwordHash: string;
+  }): Promise<AuthUser> {
     await this.ensureSchema();
     const nowIso = new Date().toISOString();
     try {
@@ -422,7 +440,10 @@ class MysqlAuthStore implements AuthStore {
 
   async updateUserPassword(userId: string, passwordHash: string): Promise<void> {
     await this.ensureSchema();
-    await this.pool.execute(`UPDATE users SET password_hash = ? WHERE id = ?`, [passwordHash, userId]);
+    await this.pool.execute(`UPDATE users SET password_hash = ? WHERE id = ?`, [
+      passwordHash,
+      userId,
+    ]);
   }
 
   async deleteUser(userId: string): Promise<void> {
@@ -430,7 +451,11 @@ class MysqlAuthStore implements AuthStore {
     await this.pool.execute(`DELETE FROM users WHERE id = ?`, [userId]);
   }
 
-  async createSession(input: { tokenHash: string; userId: string; expiresAt: string }): Promise<void> {
+  async createSession(input: {
+    tokenHash: string;
+    userId: string;
+    expiresAt: string;
+  }): Promise<void> {
     await this.ensureSchema();
     const nowDt = mysqlDatetime(new Date().toISOString());
     await this.pool.execute(`DELETE FROM sessions WHERE expires_at <= ?`, [nowDt]);
@@ -470,7 +495,11 @@ class MysqlAuthStore implements AuthStore {
     await this.pool.execute(`DELETE FROM sessions WHERE user_id = ?`, [userId]);
   }
 
-  async createResetToken(input: { tokenHash: string; userId: string; expiresAt: string }): Promise<void> {
+  async createResetToken(input: {
+    tokenHash: string;
+    userId: string;
+    expiresAt: string;
+  }): Promise<void> {
     await this.ensureSchema();
     const nowDt = mysqlDatetime(new Date().toISOString());
     await this.pool.execute(
@@ -578,10 +607,10 @@ let warnedFileFallback = false;
 function hasMysqlConfig(): boolean {
   return Boolean(
     process.env.MYSQL_HOST?.trim() &&
-      process.env.MYSQL_DATABASE?.trim() &&
-      process.env.MYSQL_USER?.trim() &&
-      process.env.MYSQL_PASSWORD !== undefined &&
-      process.env.MYSQL_PASSWORD !== ""
+    process.env.MYSQL_DATABASE?.trim() &&
+    process.env.MYSQL_USER?.trim() &&
+    process.env.MYSQL_PASSWORD !== undefined &&
+    process.env.MYSQL_PASSWORD !== ""
   );
 }
 

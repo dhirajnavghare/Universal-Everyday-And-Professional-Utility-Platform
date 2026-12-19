@@ -34,7 +34,13 @@ test.describe("WCAG 2.2 AA Accessibility (axe-core + keyboard navigation)", () =
         (v) => v.impact === "critical" || v.impact === "serious"
       );
       expect(
-        blocking.map((v) => `${v.id} (${v.impact}): ${v.help} -> ${v.nodes.map((n) => n.target.join(" ")).slice(0, 2).join(", ")}`),
+        blocking.map(
+          (v) =>
+            `${v.id} (${v.impact}): ${v.help} -> ${v.nodes
+              .map((n) => n.target.join(" "))
+              .slice(0, 2)
+              .join(", ")}`
+        ),
         `Accessibility issues on ${route}`
       ).toEqual([]);
     });

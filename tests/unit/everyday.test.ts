@@ -100,7 +100,11 @@ describe("Everyday math, tax & interest calculators (independent reference value
     expect(calculatePercentageSuite(0, 100).percentChange).toBeNull();
     expect(calculatePercentageSuite(10, 0).whatPercent).toBeNull();
 
-    expect(calculateRatio(1920, 1080)).toEqual({ simplifiedA: 16, simplifiedB: 9, decimal: 1.7778 });
+    expect(calculateRatio(1920, 1080)).toEqual({
+      simplifiedA: 16,
+      simplifiedB: 9,
+      decimal: 1.7778,
+    });
     expect(calculateRatio(0, 10)).toBeNull();
     expect(calculateRatio(-5, 10)).toBeNull();
 
@@ -149,7 +153,10 @@ describe("Unit conversions, Number-to-Words & Roman Numerals", () => {
     // Every unit converts to itself with identity
     for (const [cat, defs] of Object.entries(UNIT_DEFINITIONS)) {
       for (const u of defs) {
-        expect(convertUnit(cat as keyof typeof UNIT_DEFINITIONS, 42.5, u.id, u.id)).toBeCloseTo(42.5, 4);
+        expect(convertUnit(cat as keyof typeof UNIT_DEFINITIONS, 42.5, u.id, u.id)).toBeCloseTo(
+          42.5,
+          4
+        );
       }
     }
     expect(convertUnit("length", NaN, "m", "km")).toBeNull();

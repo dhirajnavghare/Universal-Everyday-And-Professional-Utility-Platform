@@ -19,12 +19,7 @@ const newPasswordField = z
   .max(128, "Password must be 128 characters or fewer.");
 
 export const registerSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .max(80, "Name must be 80 characters or fewer.")
-    .optional()
-    .default(""),
+  name: z.string().trim().max(80, "Name must be 80 characters or fewer.").optional().default(""),
   email: emailField,
   password: newPasswordField,
 });

@@ -30,7 +30,8 @@ describe("Developer utilities engine", () => {
   });
 
   it("decodes JWT header/payload safely and rejects malformed tokens", () => {
-    const valid = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NSIsIm5hbWUiOiJUZXN0IFVzZXIifQ.fake-sig";
+    const valid =
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NSIsIm5hbWUiOiJUZXN0IFVzZXIifQ.fake-sig";
     const res = decodeJwtUnverified(valid);
     expect(res.error).toBeNull();
     expect(res.header?.alg).toBe("HS256");
@@ -66,7 +67,13 @@ describe("Developer utilities engine", () => {
     expect(pw.entropyBits).toBeGreaterThan(100);
 
     expect(
-      generateSecurePassword({ length: 12, uppercase: false, lowercase: false, numbers: false, symbols: false }).error
+      generateSecurePassword({
+        length: 12,
+        uppercase: false,
+        lowercase: false,
+        numbers: false,
+        symbols: false,
+      }).error
     ).not.toBeNull();
   });
 
@@ -103,11 +110,26 @@ describe("Developer utilities engine", () => {
     expect(explainCron("0 9 * * 1").valid).toBe(true);
     expect(explainCron("0 9 * * 1").summary).toContain("Monday");
     expect(explainCron("*/15 * * * *").summary).toContain("every 15");
+    expect(explainCron("0 */2 1 6 *").summary).toContain("every 2 hours");
     expect(explainCron("* *").valid).toBe(false);
 
-    const xml = formatXml("<root><a>1</a><b>2</b></root>");
+    expect(hexToRgb("#000")).toEqual({ r: 0, g: 0, b: 0 });
+    expect(rgbToHsl(0, 255, 0)).toEqual({ h: 120, s: 100, l: 50 });
+    expect(rgbToHsl(0, 0, 255)).toEqual({ h: 240, s: 100, l: 50 });
+    expect(rgbToHsl(128, 128, 128).s).toBe(0);
+    expect(hslToRgb(120, 100, 50)).toEqual({ r: 0, g: 255, b: 0 });
+    expect(hslToRgb(240, 100, 50)).toEqual({ r: 0, g: 0, b: 255 });
+    expect(hslToRgb(60, 100, 50)).toEqual({ r: 255, g: 255, b: 0 });
+    expect(hslToRgb(180, 100, 50)).toEqual({ r: 0, g: 255, b: 255 });
+    expect(hslToRgb(300, 100, 50)).toEqual({ r: 255, g: 0, b: 255 });
+
+    const xml = formatXml('<?xml version="1.0"?><root><a>1</a><b>2</b><c/></root>');
     expect(xml.error).toBeNull();
     expect(xml.output).toContain("\n  <a>1</a>");
     expect(formatXml("").output).toBe("");
+    expect(formatXml("<root><a>1</root>").error).toContain("Mismatched closing tag");
+    expect(formatXml("<root><a>1</a>").error).toContain("Unclosed XML tag");
+    expect(formatXml("<!-- unclosed").error).toContain("Unclosed XML comment");
+    expect(formatXml("<root><!-- ok --><![CDATA[x>y]]></root>").error).toBeNull();
   });
 });

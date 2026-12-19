@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "@/lib/auth/crypto";
 import { checkRateLimit, getClientIp } from "@/lib/auth/rate-limit";
-import { attachSessionCookie, createUserSession, jsonNoStore, verifySameOrigin } from "@/lib/auth/session";
+import {
+  attachSessionCookie,
+  createUserSession,
+  jsonNoStore,
+  verifySameOrigin,
+} from "@/lib/auth/session";
 import { getAuthStore } from "@/lib/auth/store";
 import { registerSchema } from "@/lib/auth/validation";
 
@@ -15,11 +20,9 @@ export async function POST(req: Request) {
   const ip = getClientIp(req);
   const rl = checkRateLimit(`register:${ip}`, 10, 15 * 60 * 1000);
   if (!rl.ok) {
-    return jsonNoStore(
-      { error: "Too many registration attempts. Please try again later." },
-      429,
-      { "Retry-After": String(rl.retryAfterSeconds) }
-    );
+    return jsonNoStore({ error: "Too many registration attempts. Please try again later." }, 429, {
+      "Retry-After": String(rl.retryAfterSeconds),
+    });
   }
 
   let body: unknown;

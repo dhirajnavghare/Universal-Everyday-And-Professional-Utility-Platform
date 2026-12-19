@@ -3,7 +3,8 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata = buildMetadata({
   title: "Create Optional Account",
-  description: "Create a free optional account to sync favourites, planners, checklists, and worksheets.",
+  description:
+    "Create a free optional account to sync favourites, planners, checklists, and worksheets.",
   path: "/register",
   noIndex: true,
 });

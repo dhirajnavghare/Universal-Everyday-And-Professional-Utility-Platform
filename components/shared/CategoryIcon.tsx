@@ -23,7 +23,13 @@ const ICONS = {
   Store,
 } as const;
 
-export function CategoryIcon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
+export function CategoryIcon({
+  name,
+  className = "h-5 w-5",
+}: {
+  name: string;
+  className?: string;
+}) {
   const Icon = ICONS[name as keyof typeof ICONS] ?? Wrench;
   return <Icon className={className} aria-hidden="true" />;
 }

@@ -3,7 +3,10 @@ import path from "node:path";
 
 const root = process.cwd();
 const defsDir = path.join(root, "lib", "tools", "definitions");
-const files = fs.readdirSync(defsDir).filter((f) => f.endsWith(".ts")).sort();
+const files = fs
+  .readdirSync(defsDir)
+  .filter((f) => f.endsWith(".ts"))
+  .sort();
 
 const tools = [];
 for (const file of files) {

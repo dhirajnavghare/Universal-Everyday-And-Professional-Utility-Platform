@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Clock, Star } from "lucide-react";
-import { STORAGE_SYNC_EVENT, getFavorites, getRecents, isUsingAccountStorage } from "@/lib/utils/storage";
+import {
+  STORAGE_SYNC_EVENT,
+  getFavorites,
+  getRecents,
+  isUsingAccountStorage,
+} from "@/lib/utils/storage";
 import { getToolBySlug, type ToolDefinition } from "@/lib/tools/registry";
 
 export function PersonalShortcuts() {

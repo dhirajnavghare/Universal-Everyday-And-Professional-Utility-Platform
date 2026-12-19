@@ -52,8 +52,12 @@ export default async function ToolsIndexPage({
       {displayTools.length === 0 ? (
         <div className="mt-10 gk-card p-8 text-center">
           <p className="text-lg font-bold text-[var(--fg)]">No matching tools found</p>
-          <p className="mt-1 text-sm text-[var(--fg-muted)]">Try broader keywords or browse by category above.</p>
-          <Link href="/tools" className="gk-btn-primary mt-4 inline-flex">Show all tools</Link>
+          <p className="mt-1 text-sm text-[var(--fg-muted)]">
+            Try broader keywords or browse by category above.
+          </p>
+          <Link href="/tools" className="gk-btn-primary mt-4 inline-flex">
+            Show all tools
+          </Link>
         </div>
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

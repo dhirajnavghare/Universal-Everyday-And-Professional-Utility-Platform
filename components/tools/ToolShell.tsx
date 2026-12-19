@@ -29,7 +29,8 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
   const defaultFaqs = tool.faqs ?? [
     {
       question: `Do I need to sign up to use the ${tool.name}?`,
-      answer: "No. Every core tool on this site works immediately without registration, email, or payment.",
+      answer:
+        "No. Every core tool on this site works immediately without registration, email, or payment.",
     },
     {
       question: `Is my data private when using the ${tool.name}?`,
@@ -51,14 +52,20 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }}
       />
 
-      <nav aria-label="Breadcrumb" className="no-print mb-5 flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[var(--fg-muted)]">
+      <nav
+        aria-label="Breadcrumb"
+        className="no-print mb-5 flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[var(--fg-muted)]"
+      >
         <Link href="/" className="hover:text-[var(--accent)] hover:underline">
           Home
         </Link>
         {category && (
           <>
             <ChevronRight className="h-3.5 w-3.5 text-[var(--fg-subtle)]" aria-hidden="true" />
-            <Link href={`/categories/${category.slug}`} className="hover:text-[var(--accent)] hover:underline">
+            <Link
+              href={`/categories/${category.slug}`}
+              className="hover:text-[var(--accent)] hover:underline"
+            >
               {category.shortName}
             </Link>
           </>
@@ -98,7 +105,10 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
         </div>
       )}
 
-      <section aria-label={`${tool.name} interactive workspace`} className="gk-card print-area p-5 sm:p-6 shadow-xs">
+      <section
+        aria-label={`${tool.name} interactive workspace`}
+        className="gk-card print-area p-5 sm:p-6 shadow-xs"
+      >
         {children}
       </section>
 
@@ -146,7 +156,9 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
             <details key={i} className="py-3 group" open={i === 0}>
               <summary className="cursor-pointer list-none font-semibold text-sm sm:text-base text-[var(--fg)] flex items-center justify-between gap-2">
                 <span>{faq.question}</span>
-                <span className="text-[var(--fg-subtle)] group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+                <span className="text-[var(--fg-subtle)] group-open:rotate-45 transition-transform text-lg leading-none">
+                  +
+                </span>
               </summary>
               <p className="mt-2 text-sm text-[var(--fg-muted)] leading-relaxed">{faq.answer}</p>
             </details>

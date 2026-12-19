@@ -3,7 +3,8 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata = buildMetadata({
   title: "Sign in (Optional)",
-  description: "Optional sign-in to sync favourites, planners, checklists, and saved worksheets across devices.",
+  description:
+    "Optional sign-in to sync favourites, planners, checklists, and saved worksheets across devices.",
   path: "/login",
   noIndex: true,
 });

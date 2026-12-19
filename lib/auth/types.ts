@@ -56,7 +56,12 @@ export function isAllowedSyncKey(key: string): boolean {
 
 export interface AuthStore {
   readonly mode: "mysql" | "file";
-  createUser(input: { id: string; email: string; name: string; passwordHash: string }): Promise<AuthUser>;
+  createUser(input: {
+    id: string;
+    email: string;
+    name: string;
+    passwordHash: string;
+  }): Promise<AuthUser>;
   findUserByEmail(email: string): Promise<StoredUser | null>;
   findUserById(id: string): Promise<StoredUser | null>;
   updateUserPassword(userId: string, passwordHash: string): Promise<void>;

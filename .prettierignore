@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+coverage
+playwright-report
+test-results
+test-reports
+.auth-data
+package-lock.json
+public/pdf.worker.min.mjs
+next-env.d.ts
+LICENSE
+*.md

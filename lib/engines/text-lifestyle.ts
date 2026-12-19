@@ -22,7 +22,13 @@ export function analyzeText(text: string) {
     lineCount: lines,
     readingMinutes,
     speakingMinutes,
-    avgWordLength: wordCount > 0 ? roundTo(words.reduce((s, w) => s + w.replace(/[^a-zA-Z0-9]/g, "").length, 0) / wordCount, 1) : 0,
+    avgWordLength:
+      wordCount > 0
+        ? roundTo(
+            words.reduce((s, w) => s + w.replace(/[^a-zA-Z0-9]/g, "").length, 0) / wordCount,
+            1
+          )
+        : 0,
   };
 }
 
@@ -63,25 +69,31 @@ export function analyzeReadability(text: string) {
     tips.push("Average sentence length is above 28 words. Consider splitting long sentences.");
   }
   if (/^[a-z]/.test(text.trim())) tips.push("Text starts with a lowercase letter.");
-  if (words.length > 5 && !/[.!?]$/.test(text.trim())) tips.push("Consider ending with proper punctuation.");
+  if (words.length > 5 && !/[.!?]$/.test(text.trim()))
+    tips.push("Consider ending with proper punctuation.");
 
   return { ...stats, syllables, fleschEase, gradeLevel: Math.max(0, gradeLevel), label, tips };
 }
 
 export function convertTextCase(text: string, mode: string): string {
   switch (mode) {
-    case "upper": return text.toUpperCase();
-    case "lower": return text.toLowerCase();
+    case "upper":
+      return text.toUpperCase();
+    case "lower":
+      return text.toLowerCase();
     case "title":
       return text.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
     case "sentence":
-      return text
-        .toLowerCase()
-        .replace(/(^\s*[a-z]|[.!?]\s+[a-z])/g, (c) => c.toUpperCase());
+      return text.toLowerCase().replace(/(^\s*[a-z]|[.!?]\s+[a-z])/g, (c) => c.toUpperCase());
     case "camel": {
-      const words = text.trim().split(/[\s_-]+/).filter(Boolean);
+      const words = text
+        .trim()
+        .split(/[\s_-]+/)
+        .filter(Boolean);
       return words
-        .map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
+        .map((w, i) =>
+          i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+        )
         .join("");
     }
     case "pascal":
@@ -113,7 +125,11 @@ export function convertTextCase(text: string, mode: string): string {
   }
 }
 
-export function removeDuplicateLines(text: string, caseSensitive = false, trimLines = true): { output: string; removedCount: number } {
+export function removeDuplicateLines(
+  text: string,
+  caseSensitive = false,
+  trimLines = true
+): { output: string; removedCount: number } {
   const lines = text.split(/\r?\n/);
   const seen = new Set<string>();
   const kept: string[] = [];
@@ -129,6 +145,38 @@ export function removeDuplicateLines(text: string, caseSensitive = false, trimLi
     }
   }
   return { output: kept.join("\n"), removedCount: removed };
+}
+
+/**
+ * Strips angle-bracketed markup using a linear depth-tracking scanner
+ * (avoids incomplete single-pass regex sanitization for nested tags like <scr<script>ipt>).
+ */
+export function stripHtmlTags(input: string): string {
+  let out = "";
+  let depth = 0;
+  let quote: '"' | "'" | null = null;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i]!;
+    if (depth > 0) {
+      if (quote) {
+        if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === "<") {
+        depth += 1;
+      } else if (ch === ">") {
+        depth -= 1;
+      }
+      continue;
+    }
+    if (ch === "<") {
+      depth = 1;
+      quote = null;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
 }
 
 export function calculateBmi(weightKg: number, heightCm: number) {

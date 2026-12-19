@@ -69,7 +69,11 @@ describe("Finance engine (independently calculated reference checks)", () => {
     expect(calculateBreakEven(50000, 100, 100)).toBeNull(); // zero contribution margin
     expect(calculateBreakEven(50000, 80, 100)).toBeNull(); // negative contribution margin
 
-    expect(calculateFuelCost(300, 15, 100)).toEqual({ litresNeeded: 20, totalCost: 2000, costPerKm: 6.67 });
+    expect(calculateFuelCost(300, 15, 100)).toEqual({
+      litresNeeded: 20,
+      totalCost: 2000,
+      costPerKm: 6.67,
+    });
     expect(calculateFuelCost(100, 0, 100)).toBeNull();
 
     // With 20% tax buffer: 120000 / 0.8 = 150000 / 1000 hrs = 150/hr

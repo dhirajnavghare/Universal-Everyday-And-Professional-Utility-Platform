@@ -19,8 +19,7 @@ export function getSmtpConfig(): SmtpConfig | null {
   const port = Number(process.env.SMTP_PORT || "465");
   const validPort = Number.isInteger(port) && port > 0 && port <= 65535 ? port : 465;
   const secureEnv = process.env.SMTP_SECURE?.trim().toLowerCase();
-  const secure =
-    secureEnv === "true" ? true : secureEnv === "false" ? false : validPort === 465;
+  const secure = secureEnv === "true" ? true : secureEnv === "false" ? false : validPort === 465;
   const from = process.env.SMTP_FROM?.trim() || `${SITE_CONFIG.name} <${user}>`;
 
   return { host, port: validPort, secure, user, pass, from };

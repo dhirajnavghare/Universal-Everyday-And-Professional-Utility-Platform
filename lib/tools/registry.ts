@@ -61,7 +61,23 @@ export function getRelatedTools(tool: ToolDefinition, limit = 6): ToolDefinition
 export function searchTools(query: string, limit = 24): ToolDefinition[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  const stopWords = new Set(["a", "an", "the", "my", "to", "for", "of", "in", "on", "with", "how", "i", "me", "and", "or"]);
+  const stopWords = new Set([
+    "a",
+    "an",
+    "the",
+    "my",
+    "to",
+    "for",
+    "of",
+    "in",
+    "on",
+    "with",
+    "how",
+    "i",
+    "me",
+    "and",
+    "or",
+  ]);
   const rawTokens = q.split(/[^a-z0-9+]+/).filter(Boolean);
   const tokens = rawTokens.filter((t) => !stopWords.has(t));
   const effectiveTokens = tokens.length > 0 ? tokens : rawTokens;

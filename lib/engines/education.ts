@@ -31,11 +31,16 @@ export const US_GRADE_BANDS: GradeBand[] = [
 
 export function resolveGrade(percent: number, bands: GradeBand[] = DEFAULT_GRADE_BANDS): GradeBand {
   const sorted = [...bands].sort((a, b) => b.minPercent - a.minPercent);
-  return sorted.find((b) => percent >= b.minPercent) ?? sorted[sorted.length - 1] ?? { label: "F", minPercent: 0, points: 0 };
+  return (
+    sorted.find((b) => percent >= b.minPercent) ??
+    sorted[sorted.length - 1] ?? { label: "F", minPercent: 0, points: 0 }
+  );
 }
 
 export function calculateMarks(items: Array<{ obtained: number; total: number }>) {
-  const valid = items.filter((i) => Number.isFinite(i.obtained) && Number.isFinite(i.total) && i.total > 0);
+  const valid = items.filter(
+    (i) => Number.isFinite(i.obtained) && Number.isFinite(i.total) && i.total > 0
+  );
   const totalObtained = valid.reduce((s, i) => s + i.obtained, 0);
   const totalMax = valid.reduce((s, i) => s + i.total, 0);
   const percentage = totalMax > 0 ? roundTo((totalObtained / totalMax) * 100, 2) : 0;
@@ -49,7 +54,9 @@ export function calculateMarks(items: Array<{ obtained: number; total: number }>
 }
 
 export function calculateWeightedGpa(courses: Array<{ credits: number; gradePoints: number }>) {
-  const valid = courses.filter((c) => Number.isFinite(c.credits) && c.credits > 0 && Number.isFinite(c.gradePoints));
+  const valid = courses.filter(
+    (c) => Number.isFinite(c.credits) && c.credits > 0 && Number.isFinite(c.gradePoints)
+  );
   const totalCredits = valid.reduce((s, c) => s + c.credits, 0);
   const weightedSum = valid.reduce((s, c) => s + c.credits * c.gradePoints, 0);
   return {
@@ -68,8 +75,16 @@ export function cgpaToPercentage(cgpa: number, multiplier = 9.5, offset = 0): nu
  * Supports +, -, *, /, ^, %, parentheses, constants (pi, e), and functions:
  * sin, cos, tan, asin, acos, atan, sqrt, log, ln, abs, floor, ceil, exp.
  */
-export function evaluateMathExpression(expr: string, angleMode: "deg" | "rad" = "deg"): { value: number | null; error: string | null } {
-  const cleaned = expr.trim().toLowerCase().replace(/×/g, "*").replace(/÷/g, "/").replace(/π/g, "pi");
+export function evaluateMathExpression(
+  expr: string,
+  angleMode: "deg" | "rad" = "deg"
+): { value: number | null; error: string | null } {
+  const cleaned = expr
+    .trim()
+    .toLowerCase()
+    .replace(/×/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/π/g, "pi");
   if (!cleaned) return { value: null, error: "Enter an expression." };
   if (cleaned.length > 200) return { value: null, error: "Expression is too long." };
 
@@ -136,7 +151,10 @@ export function evaluateMathExpression(expr: string, angleMode: "deg" | "rad" = 
 
   function parseTerm(): number {
     let left = parsePower();
-    while (peek()?.type === "op" && (peek()?.val === "*" || peek()?.val === "/" || peek()?.val === "%")) {
+    while (
+      peek()?.type === "op" &&
+      (peek()?.val === "*" || peek()?.val === "/" || peek()?.val === "%")
+    ) {
       const op = consume()!.val;
       const right = parsePower();
       if (op === "*") left *= right;
@@ -196,20 +214,34 @@ export function evaluateMathExpression(expr: string, angleMode: "deg" | "rad" = 
       const closing = consume();
       if (!closing || closing.val !== ")") throw new Error(`Missing ")" after ${t.val}(`).valueOf();
       switch (t.val) {
-        case "sin": return Math.sin(toRad(arg));
-        case "cos": return Math.cos(toRad(arg));
-        case "tan": return Math.tan(toRad(arg));
-        case "asin": return fromRad(Math.asin(arg));
-        case "acos": return fromRad(Math.acos(arg));
-        case "atan": return fromRad(Math.atan(arg));
-        case "sqrt": return Math.sqrt(arg);
-        case "log": return Math.log10(arg);
-        case "ln": return Math.log(arg);
-        case "abs": return Math.abs(arg);
-        case "floor": return Math.floor(arg);
-        case "ceil": return Math.ceil(arg);
-        case "exp": return Math.exp(arg);
-        default: throw new Error(`Unsupported function "${t.val}".`);
+        case "sin":
+          return Math.sin(toRad(arg));
+        case "cos":
+          return Math.cos(toRad(arg));
+        case "tan":
+          return Math.tan(toRad(arg));
+        case "asin":
+          return fromRad(Math.asin(arg));
+        case "acos":
+          return fromRad(Math.acos(arg));
+        case "atan":
+          return fromRad(Math.atan(arg));
+        case "sqrt":
+          return Math.sqrt(arg);
+        case "log":
+          return Math.log10(arg);
+        case "ln":
+          return Math.log(arg);
+        case "abs":
+          return Math.abs(arg);
+        case "floor":
+          return Math.floor(arg);
+        case "ceil":
+          return Math.ceil(arg);
+        case "exp":
+          return Math.exp(arg);
+        default:
+          throw new Error(`Unsupported function "${t.val}".`);
       }
     }
     throw new Error(`Unexpected token "${t.val}".`);

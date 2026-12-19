@@ -1,7 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, POPULAR_TOOL_SLUGS, PROFESSIONS, TOOL_COLLECTIONS } from "@/lib/constants/site";
+import {
+  CATEGORIES,
+  POPULAR_TOOL_SLUGS,
+  PROFESSIONS,
+  TOOL_COLLECTIONS,
+} from "@/lib/constants/site";
 import { ALL_TOOLS, getToolBySlug, getToolsByCategory, searchTools } from "@/lib/tools/registry";
 import { GET as healthGet } from "@/app/api/health/route";
 import sitemap from "@/app/sitemap";
@@ -30,7 +35,10 @@ describe("Tool Registry & Renderer Integrity", () => {
     for (const tool of ALL_TOOLS) {
       expect(validCategories.has(tool.category)).toBe(true);
       expect(tool.shortDescription.length).toBeGreaterThan(20);
-      expect(handledKeys.has(tool.componentKey), `Unhandled componentKey "${tool.componentKey}" for "${tool.slug}"`).toBe(true);
+      expect(
+        handledKeys.has(tool.componentKey),
+        `Unhandled componentKey "${tool.componentKey}" for "${tool.slug}"`
+      ).toBe(true);
       for (const sec of tool.secondaryCategories ?? []) {
         expect(validCategories.has(sec)).toBe(true);
       }
@@ -61,7 +69,9 @@ describe("Tool Registry & Renderer Integrity", () => {
 
   it("ensures sitemap, robots, and /api/health behave correctly", async () => {
     const entries = sitemap();
-    expect(entries.length).toBeGreaterThanOrEqual(ALL_TOOLS.length + CATEGORIES.length + PROFESSIONS.length);
+    expect(entries.length).toBeGreaterThanOrEqual(
+      ALL_TOOLS.length + CATEGORIES.length + PROFESSIONS.length
+    );
     const urls = entries.map((e) => e.url);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.some((u) => u.endsWith("/tools/age-calculator"))).toBe(true);

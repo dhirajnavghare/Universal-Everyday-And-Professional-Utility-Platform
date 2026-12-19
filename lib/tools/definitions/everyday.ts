@@ -4,21 +4,44 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "age-calculator",
     name: "Age Calculator",
-    shortDescription: "Calculate exact age in years, months, days, weeks, and see your next birthday countdown.",
+    shortDescription:
+      "Calculate exact age in years, months, days, weeks, and see your next birthday countdown.",
     category: "everyday",
     secondaryCategories: ["lifestyle"],
-    keywords: ["calculate my age", "dob", "date of birth", "how old am i", "exact age", "birthday age"],
+    keywords: [
+      "calculate my age",
+      "dob",
+      "date of birth",
+      "how old am i",
+      "exact age",
+      "birthday age",
+    ],
     componentKey: "age-calculator",
-    relatedSlugs: ["birthday-calculator", "date-difference-calculator", "date-add-subtract-calculator"],
+    relatedSlugs: [
+      "birthday-calculator",
+      "date-difference-calculator",
+      "date-add-subtract-calculator",
+    ],
     examples: ["Born 1995-08-15: shows exact years, months, days, and total days lived."],
-    instructions: ["Select your date of birth.", "Optionally change the 'Calculate as of' date.", "View the breakdown and copy the summary."],
-    faqs: [{ question: "Does the age calculator handle leap years?", answer: "Yes. February 29 birthdays and leap-year day counts are handled accurately using calendar dates." }],
+    instructions: [
+      "Select your date of birth.",
+      "Optionally change the 'Calculate as of' date.",
+      "View the breakdown and copy the summary.",
+    ],
+    faqs: [
+      {
+        question: "Does the age calculator handle leap years?",
+        answer:
+          "Yes. February 29 birthdays and leap-year day counts are handled accurately using calendar dates.",
+      },
+    ],
     featured: true,
   },
   {
     slug: "date-difference-calculator",
     name: "Date Difference Calculator",
-    shortDescription: "Find the exact duration between two calendar dates in years, months, weeks, days, and hours.",
+    shortDescription:
+      "Find the exact duration between two calendar dates in years, months, weeks, days, and hours.",
     category: "everyday",
     keywords: ["days between dates", "date diff", "time between dates", "duration between dates"],
     componentKey: "date-difference",
@@ -32,15 +55,26 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
     category: "everyday",
     keywords: ["add days to date", "subtract days", "future date", "past date", "date math"],
     componentKey: "date-add-subtract",
-    relatedSlugs: ["deadline-calculator", "date-difference-calculator", "payment-due-date-calculator"],
+    relatedSlugs: [
+      "deadline-calculator",
+      "date-difference-calculator",
+      "payment-due-date-calculator",
+    ],
   },
   {
     slug: "percentage-calculator",
     name: "Percentage Calculator",
-    shortDescription: "Find X% of Y, what percent X is of Y, percentage change, increase, and decrease instantly.",
+    shortDescription:
+      "Find X% of Y, what percent X is of Y, percentage change, increase, and decrease instantly.",
     category: "everyday",
     secondaryCategories: ["education"],
-    keywords: ["percent", "percentage change", "percent increase", "percent decrease", "marks percent"],
+    keywords: [
+      "percent",
+      "percentage change",
+      "percent increase",
+      "percent decrease",
+      "marks percent",
+    ],
     componentKey: "percentage-calculator",
     relatedSlugs: ["discount-calculator", "marks-calculator", "ratio-proportion-calculator"],
     featured: true,
@@ -48,7 +82,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "ratio-proportion-calculator",
     name: "Ratio & Proportion Calculator",
-    shortDescription: "Simplify ratios to lowest terms and solve missing values in proportions (A:B = C:D).",
+    shortDescription:
+      "Simplify ratios to lowest terms and solve missing values in proportions (A:B = C:D).",
     category: "everyday",
     keywords: ["ratio simplifier", "proportion solver", "aspect ratio", "scale ratio"],
     componentKey: "ratio-calculator",
@@ -57,7 +92,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "discount-calculator",
     name: "Discount Calculator",
-    shortDescription: "Calculate sale price, amount saved, and optional tax after applying a discount percentage.",
+    shortDescription:
+      "Calculate sale price, amount saved, and optional tax after applying a discount percentage.",
     category: "everyday",
     keywords: ["sale price", "percent off", "shopping discount", "savings calculator"],
     componentKey: "discount-calculator",
@@ -66,7 +102,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "simple-interest-calculator",
     name: "Simple Interest Calculator",
-    shortDescription: "Compute simple interest and total maturity value for any principal, rate, and period.",
+    shortDescription:
+      "Compute simple interest and total maturity value for any principal, rate, and period.",
     category: "everyday",
     secondaryCategories: ["finance"],
     keywords: ["si calculator", "simple interest formula", "interest earned"],
@@ -76,17 +113,23 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "compound-interest-calculator",
     name: "Compound Interest Calculator",
-    shortDescription: "Estimate compound growth with monthly, quarterly, half-yearly, or yearly compounding.",
+    shortDescription:
+      "Estimate compound growth with monthly, quarterly, half-yearly, or yearly compounding.",
     category: "everyday",
     secondaryCategories: ["finance"],
     keywords: ["ci calculator", "compounding", "effective annual rate", "interest math"],
     componentKey: "compound-interest",
-    relatedSlugs: ["simple-interest-calculator", "percentage-calculator", "profit-margin-calculator"],
+    relatedSlugs: [
+      "simple-interest-calculator",
+      "percentage-calculator",
+      "profit-margin-calculator",
+    ],
   },
   {
     slug: "unit-price-comparison",
     name: "Unit Price Comparison",
-    shortDescription: "Compare two or more products by price per gram, kilogram, millilitre, litre, or piece.",
+    shortDescription:
+      "Compare two or more products by price per gram, kilogram, millilitre, litre, or piece.",
     category: "everyday",
     keywords: ["best value", "price per kg", "grocery comparison", "unit cost"],
     componentKey: "unit-price",
@@ -95,7 +138,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "bill-splitter",
     name: "Bill Splitter",
-    shortDescription: "Split a restaurant or group bill evenly with optional tip and clear per-person amounts.",
+    shortDescription:
+      "Split a restaurant or group bill evenly with optional tip and clear per-person amounts.",
     category: "everyday",
     keywords: ["split bill", "share cost", "per person bill", "group expense"],
     componentKey: "tip-bill-splitter",
@@ -105,7 +149,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "tip-calculator",
     name: "Tip Calculator",
-    shortDescription: "Calculate tip amount, final total, and split per person for any service bill.",
+    shortDescription:
+      "Calculate tip amount, final total, and split per person for any service bill.",
     category: "everyday",
     keywords: ["gratuity", "restaurant tip", "calculate tip"],
     componentKey: "tip-bill-splitter",
@@ -115,7 +160,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "time-duration-calculator",
     name: "Time Duration Calculator",
-    shortDescription: "Calculate hours and minutes between start and end times, including overnight spans.",
+    shortDescription:
+      "Calculate hours and minutes between start and end times, including overnight spans.",
     category: "everyday",
     keywords: ["hours between times", "time diff", "duration", "elapsed time"],
     componentKey: "time-duration",
@@ -151,7 +197,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "timezone-converter",
     name: "Time-Zone Converter",
-    shortDescription: "Convert any date and time accurately between global IANA time zones with DST awareness.",
+    shortDescription:
+      "Convert any date and time accurately between global IANA time zones with DST awareness.",
     category: "everyday",
     keywords: ["convert timezone", "ist to est", "ist to pst", "utc converter", "dst"],
     componentKey: "timezone-converter",
@@ -193,7 +240,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "volume-converter",
     name: "Volume Converter",
-    shortDescription: "Convert between mL, L, m³, teaspoons, tablespoons, cups, pints, quarts, and gallons.",
+    shortDescription:
+      "Convert between mL, L, m³, teaspoons, tablespoons, cups, pints, quarts, and gallons.",
     category: "everyday",
     secondaryCategories: ["education"],
     keywords: ["liters to gallons", "ml to oz", "cups to ml", "liquid converter"],
@@ -214,7 +262,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "digital-storage-converter",
     name: "Digital Storage Converter",
-    shortDescription: "Convert between Bytes, KB/KiB, MB/MiB, GB/GiB, and TB/TiB (both 1000 and 1024 bases).",
+    shortDescription:
+      "Convert between Bytes, KB/KiB, MB/MiB, GB/GiB, and TB/TiB (both 1000 and 1024 bases).",
     category: "everyday",
     secondaryCategories: ["developer"],
     keywords: ["mb to gb", "kb to mb", "gib to gb", "file size converter", "bytes"],
@@ -225,7 +274,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "cooking-measurement-converter",
     name: "Cooking Measurement Converter",
-    shortDescription: "Convert recipe quantities between teaspoons, tablespoons, metric/US cups, fl oz, mL, and L.",
+    shortDescription:
+      "Convert recipe quantities between teaspoons, tablespoons, metric/US cups, fl oz, mL, and L.",
     category: "everyday",
     secondaryCategories: ["lifestyle"],
     keywords: ["cups to ml", "tbsp to tsp", "kitchen converter", "baking measurements"],
@@ -236,7 +286,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "number-to-words-converter",
     name: "Number to Words Converter",
-    shortDescription: "Spell out numbers in Indian (Lakhs/Crores) or International (Millions/Billions) wording.",
+    shortDescription:
+      "Spell out numbers in Indian (Lakhs/Crores) or International (Millions/Billions) wording.",
     category: "everyday",
     secondaryCategories: ["business"],
     keywords: ["amount in words", "cheque words", "indian numbering", "lakh crore words"],
@@ -246,7 +297,8 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
   {
     slug: "roman-numeral-converter",
     name: "Roman Numeral Converter",
-    shortDescription: "Convert integers (1–3999) to Roman numerals and validate Roman numerals back to numbers.",
+    shortDescription:
+      "Convert integers (1–3999) to Roman numerals and validate Roman numerals back to numbers.",
     category: "everyday",
     keywords: ["to roman", "roman to number", "xiv", "mcmlxxx"],
     componentKey: "roman-numeral",

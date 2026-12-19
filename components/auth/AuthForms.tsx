@@ -1,16 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, LogOut, Trash2, Upload } from "lucide-react";
 import { useAuth } from "./AuthProvider";
-import { collectLocalSyncItems, getAccountCachedKeys, getFavorites } from "@/lib/utils/storage";
+import {
+  STORAGE_SYNC_EVENT,
+  collectLocalSyncItems,
+  getAccountCachedKeys,
+  getFavorites,
+} from "@/lib/utils/storage";
 import { getToolBySlug } from "@/lib/tools/registry";
 
 function ErrorBanner({ message }: { message: string }) {
   return (
-    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+    <div
+      role="alert"
+      className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+    >
       {message}
     </div>
   );
@@ -18,7 +26,10 @@ function ErrorBanner({ message }: { message: string }) {
 
 function SuccessBanner({ message }: { message: string }) {
   return (
-    <div role="status" className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+    <div
+      role="status"
+      className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+    >
       <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
       <span>{message}</span>
     </div>
@@ -64,7 +75,9 @@ export function LoginForm() {
     <form onSubmit={onSubmit} className="gk-card p-6 space-y-4">
       {error && <ErrorBanner message={error} />}
       <div>
-        <label className="gk-label" htmlFor="login-email">Email address</label>
+        <label className="gk-label" htmlFor="login-email">
+          Email address
+        </label>
         <input
           id="login-email"
           type="email"
@@ -78,8 +91,13 @@ export function LoginForm() {
       </div>
       <div>
         <div className="flex items-center justify-between gap-2">
-          <label className="gk-label mb-0" htmlFor="login-password">Password</label>
-          <Link href="/forgot-password" className="text-xs font-semibold text-[var(--accent)] hover:underline">
+          <label className="gk-label mb-0" htmlFor="login-password">
+            Password
+          </label>
+          <Link
+            href="/forgot-password"
+            className="text-xs font-semibold text-[var(--accent)] hover:underline"
+          >
             Forgot password?
           </Link>
         </div>
@@ -103,7 +121,8 @@ export function LoginForm() {
         </Link>
       </p>
       <p className="rounded-lg bg-[var(--surface-muted)] p-3 text-xs text-[var(--fg-subtle)]">
-        Login is completely optional. Without an account, all tools still work and your favourites, checklists, and planners stay saved in this browser&apos;s local storage.
+        Login is completely optional. Without an account, all tools still work and your favourites,
+        checklists, and planners stay saved in this browser&apos;s local storage.
       </p>
     </form>
   );
@@ -149,7 +168,9 @@ export function RegisterForm() {
     <form onSubmit={onSubmit} className="gk-card p-6 space-y-4">
       {error && <ErrorBanner message={error} />}
       <div>
-        <label className="gk-label" htmlFor="reg-name">Display name (optional)</label>
+        <label className="gk-label" htmlFor="reg-name">
+          Display name (optional)
+        </label>
         <input
           id="reg-name"
           type="text"
@@ -162,7 +183,9 @@ export function RegisterForm() {
         />
       </div>
       <div>
-        <label className="gk-label" htmlFor="reg-email">Email address</label>
+        <label className="gk-label" htmlFor="reg-email">
+          Email address
+        </label>
         <input
           id="reg-email"
           type="email"
@@ -178,7 +201,9 @@ export function RegisterForm() {
         </p>
       </div>
       <div>
-        <label className="gk-label" htmlFor="reg-password">Password (min 8 characters)</label>
+        <label className="gk-label" htmlFor="reg-password">
+          Password (min 8 characters)
+        </label>
         <input
           id="reg-password"
           type="password"
@@ -227,7 +252,8 @@ export function ForgotPasswordForm() {
         return;
       }
       setMessage(
-        data.message || "If an account exists for that email address, a password reset link has been sent."
+        data.message ||
+          "If an account exists for that email address, a password reset link has been sent."
       );
     } catch {
       setError("Network error. Please try again.");
@@ -241,7 +267,9 @@ export function ForgotPasswordForm() {
       {error && <ErrorBanner message={error} />}
       {message && <SuccessBanner message={message} />}
       <div>
-        <label className="gk-label" htmlFor="forgot-email">Account email address</label>
+        <label className="gk-label" htmlFor="forgot-email">
+          Account email address
+        </label>
         <input
           id="forgot-email"
           type="email"
@@ -325,7 +353,9 @@ export function ResetPasswordForm() {
             <ErrorBanner message="No reset token found in this link. Request a new link from Forgot password." />
           )}
           <div>
-            <label className="gk-label" htmlFor="reset-password">New password (min 8 characters)</label>
+            <label className="gk-label" htmlFor="reset-password">
+              New password (min 8 characters)
+            </label>
             <input
               id="reset-password"
               type="password"
@@ -339,7 +369,9 @@ export function ResetPasswordForm() {
             />
           </div>
           <div>
-            <label className="gk-label" htmlFor="reset-confirm">Confirm new password</label>
+            <label className="gk-label" htmlFor="reset-confirm">
+              Confirm new password
+            </label>
             <input
               id="reset-confirm"
               type="password"
@@ -358,7 +390,10 @@ export function ResetPasswordForm() {
         </>
       )}
       <p className="text-center text-sm text-[var(--fg-muted)]">
-        <Link href="/forgot-password" className="font-semibold text-[var(--accent)] hover:underline">
+        <Link
+          href="/forgot-password"
+          className="font-semibold text-[var(--accent)] hover:underline"
+        >
           Request a new reset link
         </Link>
       </p>
@@ -366,30 +401,42 @@ export function ResetPasswordForm() {
   );
 }
 
+function subscribeStorage(callback: () => void) {
+  window.addEventListener(STORAGE_SYNC_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(STORAGE_SYNC_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
 export function AccountDashboard() {
   const router = useRouter();
   const { user, loading, signOut, importLocalBrowserData, refreshUser } = useAuth();
-  const [localCount, setLocalCount] = useState(0);
-  const [syncedKeys, setSyncedKeys] = useState<string[]>([]);
-  const [favoriteSlugs, setFavoriteSlugs] = useState<string[]>([]);
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+  const syncSnapshot = useSyncExternalStore(
+    subscribeStorage,
+    () =>
+      `${Object.keys(collectLocalSyncItems()).length}:${getAccountCachedKeys().length}:${getFavorites().join(",")}`,
+    () => "0:0:"
+  );
+  const localCount = Number(syncSnapshot.split(":")[0] || "0");
+  const [, setSyncTick] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    setLocalCount(Object.keys(collectLocalSyncItems()).length);
-    if (user) {
-      setSyncedKeys(getAccountCachedKeys());
-      setFavoriteSlugs(getFavorites());
-    }
-  }, [user]);
+  const syncedKeys = hydrated && user ? getAccountCachedKeys() : [];
+  const favoriteSlugs = hydrated && user ? getFavorites() : [];
 
   if (loading) {
-    return (
-      <div className="gk-card p-6 text-sm text-[var(--fg-muted)]">Loading account…</div>
-    );
+    return <div className="gk-card p-6 text-sm text-[var(--fg-muted)]">Loading account…</div>;
   }
 
   if (!user) {
@@ -397,11 +444,17 @@ export function AccountDashboard() {
       <div className="gk-card p-6 space-y-4">
         <h2 className="text-xl font-bold text-[var(--fg)]">You are browsing as a guest</h2>
         <p className="text-sm text-[var(--fg-muted)]">
-          All tools work without signing in. Your favourites, checklists, planners, and trackers are saved locally in this browser ({localCount} local {localCount === 1 ? "item" : "items"} found).
+          All tools work without signing in. Your favourites, checklists, planners, and trackers are
+          saved locally in this browser ({localCount} local {localCount === 1 ? "item" : "items"}{" "}
+          found).
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/login" className="gk-btn-primary">Sign in</Link>
-          <Link href="/register" className="gk-btn-secondary">Create optional account</Link>
+          <Link href="/login" className="gk-btn-primary">
+            Sign in
+          </Link>
+          <Link href="/register" className="gk-btn-secondary">
+            Create optional account
+          </Link>
         </div>
       </div>
     );
@@ -417,8 +470,7 @@ export function AccountDashboard() {
       setError(result.error);
       return;
     }
-    setSyncedKeys(getAccountCachedKeys());
-    setFavoriteSlugs(getFavorites());
+    setSyncTick((n) => n + 1);
     setNotice(
       result.count > 0
         ? `Imported ${result.count} browser item(s) into your account.`
@@ -463,9 +515,7 @@ export function AccountDashboard() {
       <section className="gk-card p-6 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-[var(--fg)]">
-              {user.name || "Your Account"}
-            </h2>
+            <h2 className="text-xl font-bold text-[var(--fg)]">{user.name || "Your Account"}</h2>
             <p className="text-sm text-[var(--fg-muted)]">{user.email}</p>
           </div>
           <button type="button" onClick={onSignOut} className="gk-btn-secondary">
@@ -473,7 +523,9 @@ export function AccountDashboard() {
           </button>
         </div>
         <p className="text-xs text-[var(--fg-subtle)]">
-          Synced items saved to your account: <strong>{syncedKeys.length}</strong> (favourites, recents, planners, checklists, habits, timetables, priority matrix, inventory, and expense tracker).
+          Synced items saved to your account: <strong>{syncedKeys.length}</strong> (favourites,
+          recents, planners, checklists, habits, timetables, priority matrix, inventory, and expense
+          tracker).
         </p>
       </section>
 
@@ -500,9 +552,13 @@ export function AccountDashboard() {
 
       {localCount > 0 && (
         <section className="gk-card p-6 space-y-3 bg-sky-50/40">
-          <h2 className="text-lg font-bold text-[var(--fg)]">Import saved data from this browser</h2>
+          <h2 className="text-lg font-bold text-[var(--fg)]">
+            Import saved data from this browser
+          </h2>
           <p className="text-sm text-[var(--fg-muted)]">
-            Found <strong>{localCount}</strong> {localCount === 1 ? "item" : "items"} stored locally in this browser before you signed in. Import them to merge favourites/recents and keep your existing account worksheets.
+            Found <strong>{localCount}</strong> {localCount === 1 ? "item" : "items"} stored locally
+            in this browser before you signed in. Import them to merge favourites/recents and keep
+            your existing account worksheets.
           </p>
           <button type="button" onClick={onImport} disabled={busy} className="gk-btn-primary">
             <Upload className="h-4 w-4" aria-hidden="true" />
@@ -514,7 +570,8 @@ export function AccountDashboard() {
       <section className="gk-card p-6 space-y-3 border-red-200">
         <h2 className="text-lg font-bold text-[var(--fg)]">Delete account</h2>
         <p className="text-sm text-[var(--fg-muted)]">
-          Permanently removes your account, active sessions, and saved server-side tool data. Data stored locally in your browser is not affected.
+          Permanently removes your account, active sessions, and saved server-side tool data. Data
+          stored locally in your browser is not affected.
         </p>
         {!deleteOpen ? (
           <button
@@ -527,7 +584,9 @@ export function AccountDashboard() {
         ) : (
           <form onSubmit={onDeleteAccount} className="space-y-3 max-w-sm">
             <div>
-              <label className="gk-label" htmlFor="del-pw">Confirm current password</label>
+              <label className="gk-label" htmlFor="del-pw">
+                Confirm current password
+              </label>
               <input
                 id="del-pw"
                 type="password"

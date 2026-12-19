@@ -1,5 +1,10 @@
 import { sha256Hex } from "@/lib/auth/crypto";
-import { clearSessionCookie, getSessionToken, jsonNoStore, verifySameOrigin } from "@/lib/auth/session";
+import {
+  clearSessionCookie,
+  getSessionToken,
+  jsonNoStore,
+  verifySameOrigin,
+} from "@/lib/auth/session";
 import { getAuthStore } from "@/lib/auth/store";
 
 export const dynamic = "force-dynamic";

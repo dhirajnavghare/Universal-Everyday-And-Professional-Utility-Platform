@@ -4,7 +4,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "marks-calculator",
     name: "Marks Calculator",
-    shortDescription: "Total marks across subjects, calculate percentage, average, and pass/fail status.",
+    shortDescription:
+      "Total marks across subjects, calculate percentage, average, and pass/fail status.",
     category: "education",
     keywords: ["exam marks", "total marks", "score percentage", "result calculator"],
     componentKey: "marks-calculator",
@@ -22,7 +23,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "gpa-calculator",
     name: "GPA Calculator",
-    shortDescription: "Weighted GPA calculator with configurable credit weights and 4.0 or 10.0 scales.",
+    shortDescription:
+      "Weighted GPA calculator with configurable credit weights and 4.0 or 10.0 scales.",
     category: "education",
     keywords: ["grade point average", "semester gpa", "weighted gpa", "sgpa"],
     componentKey: "gpa-calculator",
@@ -31,17 +33,20 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "cgpa-calculator",
     name: "CGPA Calculator",
-    shortDescription: "Combine semester GPAs and convert CGPA to percentage with an editable formula.",
+    shortDescription:
+      "Combine semester GPAs and convert CGPA to percentage with an editable formula.",
     category: "education",
     keywords: ["cgpa to percentage", "cumulative gpa", "9.5 multiplier", "university cgpa"],
     componentKey: "cgpa-calculator",
     relatedSlugs: ["gpa-calculator", "marks-calculator", "grading-system-builder"],
-    disclaimer: "Institutions use different CGPA-to-percentage formulas (e.g., ×9.5, ×10, or custom offsets). Verify your university's official rule before submitting forms.",
+    disclaimer:
+      "Institutions use different CGPA-to-percentage formulas (e.g., ×9.5, ×10, or custom offsets). Verify your university's official rule before submitting forms.",
   },
   {
     slug: "grading-system-builder",
     name: "Configurable Grading System",
-    shortDescription: "Define custom grade bands, check sample scores, and export your institution's scale.",
+    shortDescription:
+      "Define custom grade bands, check sample scores, and export your institution's scale.",
     category: "education",
     keywords: ["custom grade scale", "rubric bands", "grade boundaries"],
     componentKey: "grade-calculator",
@@ -51,7 +56,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "subject-average-calculator",
     name: "Subject Average Calculator",
-    shortDescription: "Calculate mean, highest, lowest, and median score across any list of subjects.",
+    shortDescription:
+      "Calculate mean, highest, lowest, and median score across any list of subjects.",
     category: "education",
     keywords: ["average marks", "class mean", "median score"],
     componentKey: "marks-calculator",
@@ -71,7 +77,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "study-timetable",
     name: "Study Timetable",
-    shortDescription: "Build a personalized weekly study schedule saved locally and ready to print.",
+    shortDescription:
+      "Build a personalized weekly study schedule saved locally and ready to print.",
     category: "education",
     keywords: ["study schedule", "exam prep plan", "revision timetable"],
     componentKey: "timetable-builder",
@@ -95,7 +102,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "lesson-planner",
     name: "Lesson Planner",
-    shortDescription: "Structured lesson plan builder with objectives, activities, assessment, and print view.",
+    shortDescription:
+      "Structured lesson plan builder with objectives, activities, assessment, and print view.",
     category: "education",
     keywords: ["teacher lesson plan", "class plan", "teaching template"],
     componentKey: "template-generator",
@@ -106,7 +114,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "worksheet-templates",
     name: "Worksheet Templates",
-    shortDescription: "Printable classroom worksheet templates with instructions, question blocks, and answer keys.",
+    shortDescription:
+      "Printable classroom worksheet templates with instructions, question blocks, and answer keys.",
     category: "education",
     keywords: ["student worksheet", "practice sheet", "homework template"],
     componentKey: "template-generator",
@@ -117,7 +126,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "question-paper-templates",
     name: "Question Paper Templates",
-    shortDescription: "Format clean printable exam question papers with sections, marks, and instructions.",
+    shortDescription:
+      "Format clean printable exam question papers with sections, marks, and instructions.",
     category: "education",
     keywords: ["exam paper", "test paper template", "school quiz format"],
     componentKey: "template-generator",
@@ -128,7 +138,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "random-student-selector",
     name: "Random Student Selector",
-    shortDescription: "Fairly pick a random student name or group without repeats using browser randomness.",
+    shortDescription:
+      "Fairly pick a random student name or group without repeats using browser randomness.",
     category: "education",
     keywords: ["name picker", "classroom spinner", "random group generator"],
     componentKey: "random-picker",
@@ -147,7 +158,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "scientific-calculator",
     name: "Scientific Calculator",
-    shortDescription: "Safe expression-based scientific calculator supporting trig (DEG/RAD), logs, roots, and powers.",
+    shortDescription:
+      "Safe expression-based scientific calculator supporting trig (DEG/RAD), logs, roots, and powers.",
     category: "education",
     secondaryCategories: ["everyday"],
     keywords: ["trig calculator", "log calculator", "sin cos tan", "math calculator"],
@@ -168,7 +180,8 @@ export const EDUCATION_TOOLS: ToolDefinition[] = [
   {
     slug: "academic-planner",
     name: "Printable Academic Planner",
-    shortDescription: "Organize semester goals, key exams, holidays, and assignments into a printable sheet.",
+    shortDescription:
+      "Organize semester goals, key exams, holidays, and assignments into a printable sheet.",
     category: "education",
     keywords: ["semester planner", "term schedule", "teacher planner"],
     componentKey: "planner-tool",
