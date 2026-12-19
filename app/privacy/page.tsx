@@ -3,7 +3,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata = buildMetadata({
   title: "Privacy Policy & Cookie Information",
-  description: `Draft Privacy Policy for ${SITE_CONFIG.url} explaining no-login, browser-first data processing, optional local storage, and cookie information.`,
+  description: `Privacy Policy for ${SITE_CONFIG.url} explaining optional accounts, browser-first data processing, local storage, and cookie information.`,
   path: "/privacy",
 });
 
@@ -11,10 +11,6 @@ export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6 text-sm leading-relaxed text-[var(--fg-muted)]">
       <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">Privacy Policy & Cookie Information</h1>
-      <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
-        <strong>Initial Draft — Legal Review Required:</strong> Review and finalize this document with verified operator identity, jurisdiction, and contact details before publishing publicly.
-      </div>
-
       <section className="space-y-2">
         <h2 className="text-lg font-bold text-[var(--fg)]">1. Core Privacy Principle &amp; Optional Accounts</h2>
         <p>
