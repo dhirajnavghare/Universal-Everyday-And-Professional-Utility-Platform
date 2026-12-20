@@ -3,7 +3,13 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SearchBar } from "@/components/search/SearchBar";
 import { ToolLocalBar } from "@/components/tools/ToolLocalBar";
 import { ToolsDirectoryClient } from "@/components/tools/ToolsDirectoryClient";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { BackupAndDataSection } from "@/components/auth/AccountBenefitsSections";
+import {
+  BudgetPlannerTool,
+  ElectricityEstimatorTool,
+  ExpenseSplitterTool,
+} from "@/features/finance/FinanceTools";
 import {
   clearRecents,
   getRecents,
@@ -135,11 +141,68 @@ describe("ToolsDirectoryClient live filtering & sorting", () => {
     fireEvent.click(screen.getByRole("button", { name: /Show all 85 tools/i }));
     expect(screen.getByText(/Showing/i)).toHaveTextContent(/85 tools/i);
 
-    // Category filter & A-Z sort
+    // Category filter & A-Z sort updates URL query params
     fireEvent.click(screen.getByRole("button", { name: /Developer/i }));
     expect(screen.getByText(/in Developer/i)).toBeInTheDocument();
+    expect(window.location.search).toBe("?cat=developer");
     fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "az" } });
     expect(screen.getByLabelText("Sort")).toHaveValue("az");
+    expect(window.location.search).toBe("?cat=developer&sort=az");
+
+    // Live search syncs q param; popstate restores previous URL filter/sort
+    const liveInput = screen.getByRole("searchbox", { name: /Search free utility tools/i });
+    fireEvent.change(liveInput, { target: { value: "json" } });
+    expect(window.location.search).toBe("?q=json&cat=developer&sort=az");
+    window.history.replaceState(null, "", "/tools?cat=finance&sort=category");
+    fireEvent.popState(window);
+    expect(screen.getByText(/in Finance/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Sort")).toHaveValue("category");
+  });
+});
+
+describe("ThemeToggle light/dark switch", () => {
+  it("flips immediately between Light and Dark and persists choice", () => {
+    window.localStorage.removeItem("fut_theme_v1");
+    document.documentElement.classList.remove("dark");
+
+    render(<ThemeToggle />);
+    const btn = screen.getByRole("button", { name: /Switch to dark mode/i });
+
+    fireEvent.click(btn);
+    expect(window.localStorage.getItem("fut_theme_v1")).toBe("dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(btn).toHaveAttribute("aria-label", "Switch to light mode");
+
+    fireEvent.click(btn);
+    expect(window.localStorage.getItem("fut_theme_v1")).toBe("light");
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(btn).toHaveAttribute("aria-label", "Switch to dark mode");
+  });
+});
+
+describe("FinanceTools reset & labeled mobile rows", () => {
+  it("resets electricity, budget, and expense splitter workspaces cleanly", () => {
+    const { unmount: u1 } = render(<ElectricityEstimatorTool />);
+    const rate = screen.getByLabelText(/Tariff Rate/i);
+    fireEvent.change(rate, { target: { value: "12" } });
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(rate).toHaveValue(7.5);
+    u1();
+
+    const { unmount: u2 } = render(<BudgetPlannerTool />);
+    const income = screen.getByLabelText(/Monthly Income/i);
+    fireEvent.change(income, { target: { value: "95000" } });
+    expect(screen.getAllByLabelText("Expense item").length).toBeGreaterThanOrEqual(4);
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(income).toHaveValue(80000);
+    u2();
+
+    render(<ExpenseSplitterTool />);
+    expect(screen.getAllByLabelText("Person").length).toBe(3);
+    fireEvent.click(screen.getByRole("button", { name: /Add Person/i }));
+    expect(screen.getAllByLabelText("Person").length).toBe(4);
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getAllByLabelText("Person").length).toBe(3);
   });
 });
 

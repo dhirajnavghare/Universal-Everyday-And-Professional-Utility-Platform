@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Star, X } from "lucide-react";
 import { CATEGORIES, type CategorySlug } from "@/lib/constants/site";
 import { ALL_TOOLS, getToolsByCategory, searchTools } from "@/lib/tools/registry";
@@ -12,23 +12,97 @@ type FilterValue = "all" | "favorites" | CategorySlug;
 type SortValue = "default" | "az" | "category";
 
 const CATEGORY_ORDER = new Map<string, number>(CATEGORIES.map((c, idx) => [c.slug, idx]));
+const VALID_CATEGORIES = new Set<string>(CATEGORIES.map((c) => c.slug));
+const VALID_SORTS = new Set<SortValue>(["default", "az", "category"]);
 
-export function ToolsDirectoryClient({ initialQuery = "" }: { initialQuery?: string }) {
+function parseFilter(raw?: string): FilterValue {
+  if (!raw || raw === "all") return "all";
+  if (raw === "favorites") return "favorites";
+  if (VALID_CATEGORIES.has(raw)) return raw as CategorySlug;
+  return "all";
+}
+
+function parseSort(raw?: string): SortValue {
+  if (raw && VALID_SORTS.has(raw as SortValue)) return raw as SortValue;
+  return "default";
+}
+
+function buildDirectoryUrl(query: string, filter: FilterValue, sort: SortValue): string {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query.trim());
+  if (filter !== "all") params.set("cat", filter);
+  if (sort !== "default") params.set("sort", sort);
+  const qs = params.toString();
+  return qs ? `/tools?${qs}` : "/tools";
+}
+
+export function ToolsDirectoryClient({
+  initialQuery = "",
+  initialCategory = "",
+  initialSort = "",
+}: {
+  initialQuery?: string;
+  initialCategory?: string;
+  initialSort?: string;
+}) {
   const [query, setQuery] = useState(initialQuery);
-  const [filter, setFilter] = useState<FilterValue>("all");
-  const [sort, setSort] = useState<SortValue>("default");
+  const [filter, setFilter] = useState<FilterValue>(() => parseFilter(initialCategory));
+  const [sort, setSort] = useState<SortValue>(() => parseSort(initialSort));
+  const [searchResetKey, setSearchResetKey] = useState(0);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recents, setRecents] = useState<string[]>([]);
 
+  const syncUrl = useCallback(
+    (nextQuery: string, nextFilter: FilterValue, nextSort: SortValue, push: boolean) => {
+      if (typeof window === "undefined") return;
+      const target = buildDirectoryUrl(nextQuery, nextFilter, nextSort);
+      const current = `${window.location.pathname}${window.location.search}`;
+      if (current === target) return;
+      if (push) {
+        window.history.pushState(null, "", target);
+      } else {
+        window.history.replaceState(null, "", target);
+      }
+    },
+    []
+  );
+
   useEffect(() => {
-    const sync = () => {
+    const syncStorage = () => {
       setFavorites(getFavorites());
       setRecents(getRecents());
     };
-    sync();
-    window.addEventListener(STORAGE_SYNC_EVENT, sync);
-    return () => window.removeEventListener(STORAGE_SYNC_EVENT, sync);
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const nextQ = (params.get("q") ?? "").trim();
+      setQuery(nextQ);
+      setFilter(parseFilter(params.get("cat") ?? undefined));
+      setSort(parseSort(params.get("sort") ?? undefined));
+      setSearchResetKey((k) => k + 1);
+    };
+    syncStorage();
+    window.addEventListener(STORAGE_SYNC_EVENT, syncStorage);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener(STORAGE_SYNC_EVENT, syncStorage);
+      window.removeEventListener("popstate", onPopState);
+    };
   }, []);
+
+  const handleQueryChange = (nextQuery: string) => {
+    setQuery(nextQuery);
+    syncUrl(nextQuery, filter, sort, false);
+  };
+
+  const handleFilterChange = (nextFilter: FilterValue) => {
+    setFilter(nextFilter);
+    syncUrl(query, nextFilter, sort, true);
+  };
+
+  const handleSortChange = (nextSort: SortValue) => {
+    setSort(nextSort);
+    syncUrl(query, filter, nextSort, true);
+  };
 
   const favSet = useMemo(() => new Set(favorites), [favorites]);
 
@@ -71,6 +145,8 @@ export function ToolsDirectoryClient({ initialQuery = "" }: { initialQuery?: str
     setQuery("");
     setFilter("all");
     setSort("default");
+    setSearchResetKey((k) => k + 1);
+    syncUrl("", "all", "default", true);
   };
 
   return (
@@ -78,9 +154,9 @@ export function ToolsDirectoryClient({ initialQuery = "" }: { initialQuery?: str
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <div className="flex-1 max-w-2xl">
           <SearchBar
-            key={query === "" && initialQuery !== "" ? "cleared" : "live"}
+            key={searchResetKey}
             defaultQuery={query}
-            onQueryChange={setQuery}
+            onQueryChange={handleQueryChange}
             showResultsDropdown={false}
           />
         </div>
@@ -91,7 +167,7 @@ export function ToolsDirectoryClient({ initialQuery = "" }: { initialQuery?: str
           <select
             id="tools-sort"
             value={sort}
-            onChange={(e) => setSort(e.target.value as SortValue)}
+            onChange={(e) => handleSortChange(e.target.value as SortValue)}
             className="min-h-[44px] pr-8 text-sm"
           >
             <option value="default">Relevance / Default</option>
@@ -108,25 +184,25 @@ export function ToolsDirectoryClient({ initialQuery = "" }: { initialQuery?: str
       >
         <button
           type="button"
-          onClick={() => setFilter("all")}
+          onClick={() => handleFilterChange("all")}
           aria-pressed={filter === "all"}
           className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border px-3 py-1 text-xs sm:text-[13px] font-medium transition cursor-pointer ${
             filter === "all"
-              ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
               : "border-[var(--border-strong)] bg-white text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           }`}
         >
           All <span className="gk-tabular text-[11px] opacity-85">({ALL_TOOLS.length})</span>
         </button>
 
-        {favorites.length > 0 && (
+        {(favorites.length > 0 || filter === "favorites") && (
           <button
             type="button"
-            onClick={() => setFilter("favorites")}
+            onClick={() => handleFilterChange("favorites")}
             aria-pressed={filter === "favorites"}
             className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border px-3 py-1 text-xs sm:text-[13px] font-medium transition cursor-pointer ${
               filter === "favorites"
-                ? "border-amber-600 bg-amber-600 text-white"
+                ? "border-amber-700 bg-amber-700 text-white"
                 : "border-amber-300 bg-amber-50 text-amber-900 hover:border-amber-500"
             }`}
           >
@@ -146,11 +222,11 @@ export function ToolsDirectoryClient({ initialQuery = "" }: { initialQuery?: str
             <button
               key={c.slug}
               type="button"
-              onClick={() => setFilter(c.slug)}
+              onClick={() => handleFilterChange(c.slug)}
               aria-pressed={active}
               className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border px-3 py-1 text-xs sm:text-[13px] font-medium transition cursor-pointer ${
                 active
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
                   : "border-[var(--border-strong)] bg-white text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
               }`}
             >

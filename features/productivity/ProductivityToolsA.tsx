@@ -65,7 +65,7 @@ export function WorkingDaysTool({ mode = "working" }: { mode?: string }) {
               aria-pressed={weekendDays.includes(idx)}
               className={`rounded-full border px-3 py-1.5 text-sm font-semibold cursor-pointer ${
                 weekendDays.includes(idx)
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
                   : "border-[var(--border-strong)] bg-white text-[var(--fg)]"
               }`}
             >
