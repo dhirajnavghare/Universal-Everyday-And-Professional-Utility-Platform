@@ -59,7 +59,10 @@ export function AgeCalculatorTool() {
       </div>
 
       {!result ? (
-        <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
           Please enter valid dates with Date of Birth on or before the target date.
         </p>
       ) : (
@@ -151,7 +154,12 @@ export function DateDifferenceTool() {
           <ResultStat label="Total Hours" value={formatNumber(res.totalHours, 0)} />
         </div>
       ) : (
-        <p className="text-sm text-red-700">Enter two valid calendar dates.</p>
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
+          Enter two valid calendar dates.
+        </p>
       )}
       <div className="flex flex-wrap gap-2">
         <CopyButton text={copyText} />
@@ -535,7 +543,10 @@ export function DiscountCalculatorTool() {
           />
         </div>
       ) : (
-        <p className="text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
           Enter a non-negative price and a discount between 0% and 100%.
         </p>
       )}

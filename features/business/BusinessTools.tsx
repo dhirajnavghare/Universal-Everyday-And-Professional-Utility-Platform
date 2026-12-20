@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { formatNumber, localTodayISO, parseNum } from "@/lib/utils/format";
-import { CopyButton, PrintButton, ResultStat } from "@/components/tools/ActionButtons";
+import { CopyButton, PrintButton, ResetButton, ResultStat } from "@/components/tools/ActionButtons";
 
 interface EstimateLine {
   label: string;
@@ -39,17 +39,31 @@ const ESTIMATOR_PRESETS: Record<string, { label: string; rows: EstimateLine[] }>
 };
 
 export function LineItemEstimatorTool({ preset = "freelance" }: { preset?: string }) {
-  const [activePreset, setActivePreset] = useState(
-    preset in ESTIMATOR_PRESETS ? preset : "freelance"
-  );
+  const initialKey = preset in ESTIMATOR_PRESETS ? preset : "freelance";
+  const [activePreset, setActivePreset] = useState(initialKey);
   const [items, setItems] = useState<EstimateLine[]>(
-    ESTIMATOR_PRESETS[activePreset]?.rows ?? ESTIMATOR_PRESETS.freelance!.rows
+    () => ESTIMATOR_PRESETS[initialKey]?.rows.map((r) => ({ ...r })) ?? []
   );
   const [buffer, setBuffer] = useState("10");
 
   const subtotal = items.reduce((s, i) => s + parseNum(i.qty) * parseNum(i.unitCost), 0);
   const contingency = (subtotal * parseNum(buffer)) / 100;
   const total = subtotal + contingency;
+
+  const summaryText = [
+    ...items.map(
+      (i) =>
+        `${i.label}: ${i.qty} × ${i.unitCost} = ${formatNumber(parseNum(i.qty) * parseNum(i.unitCost), 2)}`
+    ),
+    `Subtotal: ${formatNumber(subtotal, 2)}`,
+    `Buffer (${buffer}%): ${formatNumber(contingency, 2)}`,
+    `Total Estimate: ${formatNumber(total, 2)}`,
+  ].join("\n");
+
+  const resetPreset = () => {
+    setItems(ESTIMATOR_PRESETS[activePreset]?.rows.map((r) => ({ ...r })) ?? []);
+    setBuffer("10");
+  };
 
   return (
     <div className="space-y-5">
@@ -66,8 +80,8 @@ export function LineItemEstimatorTool({ preset = "freelance" }: { preset?: strin
             }}
             className={
               activePreset === id
-                ? "gk-btn-primary min-h-[36px] text-xs px-3"
-                : "gk-btn-secondary min-h-[36px] text-xs px-3"
+                ? "gk-btn-primary min-h-[38px] text-xs px-3"
+                : "gk-btn-secondary min-h-[38px] text-xs px-3"
             }
           >
             {def.label}
@@ -75,57 +89,83 @@ export function LineItemEstimatorTool({ preset = "freelance" }: { preset?: strin
         ))}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {items.map((it, i) => (
           <div
             key={i}
-            className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] items-center rounded-xl border border-[var(--border)] p-3"
+            className="grid grid-cols-2 gap-2.5 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] sm:items-end rounded-xl border border-[var(--border)] bg-[var(--surface-tint)] p-3"
           >
-            <input
-              type="text"
-              aria-label={`Estimate item ${i + 1} label`}
-              value={it.label}
-              onChange={(e) =>
-                setItems(items.map((x, idx) => (idx === i ? { ...x, label: e.target.value } : x)))
-              }
-            />
-            <input
-              type="number"
-              inputMode="decimal"
-              aria-label={`Estimate item ${i + 1} quantity`}
-              min="0"
-              step="any"
-              value={it.qty}
-              onChange={(e) =>
-                setItems(items.map((x, idx) => (idx === i ? { ...x, qty: e.target.value } : x)))
-              }
-              placeholder="Qty"
-            />
-            <input
-              type="number"
-              inputMode="decimal"
-              aria-label={`Estimate item ${i + 1} unit cost`}
-              min="0"
-              step="any"
-              value={it.unitCost}
-              onChange={(e) =>
-                setItems(
-                  items.map((x, idx) => (idx === i ? { ...x, unitCost: e.target.value } : x))
-                )
-              }
-              placeholder="Unit Cost"
-            />
-            <span className="font-mono font-semibold text-sm text-right">
-              {formatNumber(parseNum(it.qty) * parseNum(it.unitCost), 2)}
-            </span>
-            <button
-              type="button"
-              onClick={() => setItems(items.filter((_, idx) => idx !== i))}
-              className="gk-btn-secondary px-2.5"
-              aria-label="Remove"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <div className="col-span-2 sm:col-span-1">
+              <label className="gk-label text-xs" htmlFor={`lie-label-${i}`}>
+                Item description
+              </label>
+              <input
+                id={`lie-label-${i}`}
+                type="text"
+                value={it.label}
+                onChange={(e) =>
+                  setItems(items.map((x, idx) => (idx === i ? { ...x, label: e.target.value } : x)))
+                }
+                className="w-full"
+              />
+            </div>
+            <div>
+              <label className="gk-label text-xs" htmlFor={`lie-qty-${i}`}>
+                Qty
+              </label>
+              <input
+                id={`lie-qty-${i}`}
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="any"
+                value={it.qty}
+                onChange={(e) =>
+                  setItems(items.map((x, idx) => (idx === i ? { ...x, qty: e.target.value } : x)))
+                }
+                placeholder="Qty"
+                className="w-full"
+              />
+            </div>
+            <div>
+              <label className="gk-label text-xs" htmlFor={`lie-cost-${i}`}>
+                Unit cost
+              </label>
+              <input
+                id={`lie-cost-${i}`}
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="any"
+                value={it.unitCost}
+                onChange={(e) =>
+                  setItems(
+                    items.map((x, idx) => (idx === i ? { ...x, unitCost: e.target.value } : x))
+                  )
+                }
+                placeholder="Unit Cost"
+                className="w-full"
+              />
+            </div>
+            <div className="col-span-2 sm:col-span-1 flex items-center justify-between gap-2 pt-1 sm:block sm:pt-0 sm:pb-2.5">
+              <span className="text-xs font-semibold text-[var(--fg-subtle)] sm:hidden">
+                Line total
+              </span>
+              <span className="gk-tabular font-mono font-semibold text-sm sm:block sm:text-right">
+                {formatNumber(parseNum(it.qty) * parseNum(it.unitCost), 2)}
+              </span>
+            </div>
+            <div className="col-span-2 flex justify-end sm:col-span-1 sm:block">
+              <button
+                type="button"
+                onClick={() => setItems(items.filter((_, idx) => idx !== i))}
+                className="gk-btn-secondary w-full sm:w-auto px-2.5 min-h-[40px] sm:min-h-[44px]"
+                aria-label={`Remove item ${i + 1}`}
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                <span className="text-xs sm:hidden">Remove item</span>
+              </button>
+            </div>
           </div>
         ))}
         <button
@@ -133,7 +173,7 @@ export function LineItemEstimatorTool({ preset = "freelance" }: { preset?: strin
           onClick={() => setItems([...items, { label: "New Item", qty: "1", unitCost: "0" }])}
           className="gk-btn-secondary"
         >
-          <Plus className="h-4 w-4" /> Add Item
+          <Plus className="h-4 w-4" aria-hidden="true" /> Add Item
         </button>
       </div>
       <div className="max-w-xs">
@@ -156,7 +196,11 @@ export function LineItemEstimatorTool({ preset = "freelance" }: { preset?: strin
         <ResultStat label={`Buffer (${buffer}%)`} value={formatNumber(contingency, 2)} />
         <ResultStat label="Total Estimate" value={formatNumber(total, 2)} highlight />
       </div>
-      <PrintButton />
+      <div className="no-print flex flex-wrap gap-2">
+        <CopyButton text={summaryText} label="Copy estimate" />
+        <PrintButton />
+        <ResetButton onClick={resetPreset} label="Reset preset" />
+      </div>
     </div>
   );
 }
@@ -167,9 +211,17 @@ export function PaymentDueDateTool() {
 
   const d = new Date(`${invoiceDate}T00:00:00Z`);
   let due = "Invalid date";
+  let readable: string | undefined;
   if (!Number.isNaN(d.getTime())) {
     d.setUTCDate(d.getUTCDate() + Math.max(0, Math.trunc(parseNum(terms))));
     due = d.toISOString().slice(0, 10);
+    readable = d.toLocaleDateString(undefined, {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "UTC",
+    });
   }
 
   return (
@@ -214,8 +266,16 @@ export function PaymentDueDateTool() {
           />
         </div>
       </div>
-      <ResultStat label={`Due Date (Net ${terms})`} value={due} highlight />
-      <CopyButton text={due} />
+      <ResultStat label={`Due Date (Net ${terms})`} value={due} sub={readable} highlight />
+      <div className="flex flex-wrap gap-2">
+        <CopyButton text={readable ? `${due} (${readable})` : due} label="Copy due date" />
+        <ResetButton
+          onClick={() => {
+            setInvoiceDate(localTodayISO());
+            setTerms("30");
+          }}
+        />
+      </div>
     </div>
   );
 }

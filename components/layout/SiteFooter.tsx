@@ -43,7 +43,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="mb-3 text-sm font-bold text-[var(--fg)]">By Profession</h2>
+            <h2 className="mb-3 text-sm font-bold text-[var(--fg)]">By Role</h2>
             <ul className="space-y-2 text-sm text-[var(--fg-muted)]">
               {PROFESSIONS.map((prof) => (
                 <li key={prof.slug}>

@@ -4,8 +4,10 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Clock, CornerDownLeft, Search, Star, X } from "lucide-react";
 import { POPULAR_TOOL_SLUGS, getCategoryBySlug } from "@/lib/constants/site";
-import { getToolBySlug, searchTools } from "@/lib/tools/registry";
+import { ALL_TOOLS, getToolBySlug, searchTools } from "@/lib/tools/registry";
 import { STORAGE_SYNC_EVENT, getFavorites, getRecents } from "@/lib/utils/storage";
+
+const DEFAULT_PLACEHOLDER = `Search ${ALL_TOOLS.length} tools — e.g. "Calculate my age", "merge PDF", "format JSON"…`;
 
 const EXAMPLE_QUERIES = [
   "Calculate my age",
@@ -20,19 +22,25 @@ export function SearchBar({
   autoFocus = false,
   onNavigate,
   onEscapeEmpty,
-  placeholder = 'Search 85 tools — e.g. "Calculate my age", "merge PDF", "format JSON"…',
+  defaultQuery = "",
+  onQueryChange,
+  showResultsDropdown = true,
+  placeholder = DEFAULT_PLACEHOLDER,
   large = false,
 }: {
   autoFocus?: boolean;
   onNavigate?: () => void;
   onEscapeEmpty?: () => void;
+  defaultQuery?: string;
+  onQueryChange?: (query: string) => void;
+  showResultsDropdown?: boolean;
   placeholder?: string;
   large?: boolean;
 }) {
   const router = useRouter();
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(defaultQuery);
   const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -81,7 +89,20 @@ export function SearchBar({
     router.push(`/tools/${slug}`);
   };
 
+  const updateQuery = (next: string) => {
+    setQuery(next);
+    setActiveIndex(0);
+    onQueryChange?.(next);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!showResultsDropdown) {
+      if (e.key === "Escape" && query.trim()) {
+        e.preventDefault();
+        updateQuery("");
+      }
+      return;
+    }
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
@@ -97,8 +118,7 @@ export function SearchBar({
       if (query.trim()) {
         e.preventDefault();
         e.stopPropagation();
-        setQuery("");
-        setActiveIndex(0);
+        updateQuery("");
       } else {
         setOpen(false);
         onEscapeEmpty?.();
@@ -127,21 +147,22 @@ export function SearchBar({
           type="search"
           autoFocus={autoFocus}
           value={query}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            if (showResultsDropdown) setOpen(true);
+          }}
           onBlur={() => setTimeout(() => setOpen(false), 180)}
           onChange={(e) => {
-            setQuery(e.target.value);
-            setActiveIndex(0);
-            setOpen(true);
+            updateQuery(e.target.value);
+            if (showResultsDropdown) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           aria-label="Search free utility tools"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listboxId}
-          aria-autocomplete="list"
-          aria-activedescendant={activeOptionId}
+          role={showResultsDropdown ? "combobox" : "searchbox"}
+          aria-expanded={showResultsDropdown ? open : undefined}
+          aria-controls={showResultsDropdown ? listboxId : undefined}
+          aria-autocomplete={showResultsDropdown ? "list" : undefined}
+          aria-activedescendant={showResultsDropdown ? activeOptionId : undefined}
           className={`w-full rounded-2xl border border-[var(--border-strong)] bg-white pl-12 pr-12 shadow-sm transition focus:border-[var(--ring)] focus:ring-4 focus:ring-blue-500/15 ${
             large ? "min-h-[56px] text-base sm:text-lg" : "min-h-[48px] text-sm sm:text-base"
           }`}
@@ -150,8 +171,7 @@ export function SearchBar({
           <button
             type="button"
             onClick={() => {
-              setQuery("");
-              setActiveIndex(0);
+              updateQuery("");
               inputRef.current?.focus();
             }}
             className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[var(--fg-subtle)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)] cursor-pointer"
@@ -162,15 +182,17 @@ export function SearchBar({
         )}
       </div>
 
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {open
-          ? results.length === 0
-            ? `No tools found for ${query}`
-            : `${results.length} ${results.length === 1 ? "tool" : "tools"} available`
-          : ""}
-      </div>
+      {showResultsDropdown && (
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {open
+            ? results.length === 0
+              ? `No tools found for ${query}`
+              : `${results.length} ${results.length === 1 ? "tool" : "tools"} available`
+            : ""}
+        </div>
+      )}
 
-      {open && (
+      {showResultsDropdown && open && (
         <div
           id={listboxId}
           role="listbox"

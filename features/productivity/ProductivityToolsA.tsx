@@ -468,7 +468,10 @@ export function AttendanceCalculatorTool() {
           />
         </div>
       ) : (
-        <p className="text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
           Attended cannot exceed total classes. Target must be between 1% and 99%.
         </p>
       )}

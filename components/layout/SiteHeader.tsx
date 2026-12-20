@@ -1,14 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, Search, ShieldCheck, User, Wrench, X } from "lucide-react";
 import { CATEGORIES, SITE_CONFIG } from "@/lib/constants/site";
 import { SearchDialog } from "@/components/search/SearchDialog";
 import { useAuth } from "@/components/auth/AuthProvider";
 
+const NAV_ITEMS = [
+  { href: "/tools", label: "All Tools" },
+  { href: "/categories", label: "Categories" },
+  { href: "/professions", label: "By Role" },
+  { href: "/about", label: "About" },
+] as const;
+
 export function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath === pathname;
   const [searchOpen, setSearchOpen] = useState(false);
   const { user, loading } = useAuth();
 
@@ -21,15 +31,21 @@ export function SiteHeader() {
         e.key === "/" &&
         !(e.target instanceof HTMLInputElement) &&
         !(e.target instanceof HTMLTextAreaElement) &&
-        !(e.target instanceof HTMLSelectElement)
+        !(e.target instanceof HTMLSelectElement) &&
+        !(e.target instanceof HTMLElement && e.target.isContentEditable)
       ) {
         e.preventDefault();
         setSearchOpen(true);
+      } else if (e.key === "Escape") {
+        setMenuPath(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <>
@@ -50,42 +66,36 @@ export function SiteHeader() {
                 {SITE_CONFIG.name}
               </span>
               <span className="hidden text-[11px] font-medium text-[var(--fg-subtle)] sm:block">
-                Free · Optional Login
+                Free · No signup required
               </span>
             </span>
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
-            <Link
-              href="/tools"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)]"
-            >
-              All Tools
-            </Link>
-            <Link
-              href="/categories"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)]"
-            >
-              Categories
-            </Link>
-            <Link
-              href="/professions"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)]"
-            >
-              By Role
-            </Link>
-            <Link
-              href="/about"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)]"
-            >
-              About
-            </Link>
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                    active
+                      ? "bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
+                      : "text-[var(--fg-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
+              title="Search tools (Ctrl+K, Cmd+K, or /)"
               className="inline-flex min-h-[40px] min-w-[38px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-muted)] px-2 text-sm text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--fg)] sm:px-3 cursor-pointer"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -117,7 +127,7 @@ export function SiteHeader() {
 
             <button
               type="button"
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={() => setMenuPath((prev) => (prev === pathname ? null : pathname))}
               className="inline-flex h-10 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--fg)] sm:w-10 lg:hidden cursor-pointer"
               aria-expanded={menuOpen}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -130,7 +140,7 @@ export function SiteHeader() {
         {menuOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="border-t border-[var(--border)] bg-white px-4 py-4 lg:hidden"
+            className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[var(--border)] bg-white px-4 py-4 shadow-lg lg:hidden"
           >
             <div className="flex flex-col gap-1">
               {[
@@ -143,16 +153,24 @@ export function SiteHeader() {
                   href: user ? "/account" : "/login",
                   label: user ? "My Account" : "Sign in (Optional)",
                 },
-              ].map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-base font-medium text-[var(--fg)] hover:bg-[var(--surface-muted)]"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              ].map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setMenuPath(null)}
+                    className={`flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-base font-medium ${
+                      active
+                        ? "bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
+                        : "text-[var(--fg)] hover:bg-[var(--surface-muted)]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </div>
             <div className="mt-4 border-t border-[var(--border)] pt-3">
               <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
@@ -163,8 +181,12 @@ export function SiteHeader() {
                   <Link
                     key={cat.slug}
                     href={`/categories/${cat.slug}`}
-                    onClick={() => setMenuOpen(false)}
-                    className="rounded-lg px-3 py-2 text-sm text-[var(--fg-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)]"
+                    onClick={() => setMenuPath(null)}
+                    className={`flex min-h-[42px] items-center rounded-lg px-3 py-2 text-sm ${
+                      isActive(`/categories/${cat.slug}`)
+                        ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
+                        : "text-[var(--fg-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)]"
+                    }`}
                   >
                     {cat.shortName}
                   </Link>

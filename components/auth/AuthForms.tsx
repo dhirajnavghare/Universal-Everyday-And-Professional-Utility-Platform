@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   Clock,
   Cloud,
+  Eye,
+  EyeOff,
   LogOut,
   Pencil,
   Smartphone,
@@ -53,6 +55,57 @@ function SuccessBanner({ message }: { message: string }) {
     >
       <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
       <span>{message}</span>
+    </div>
+  );
+}
+
+function PasswordInput({
+  id,
+  value,
+  onChange,
+  autoComplete,
+  required,
+  minLength,
+  maxLength,
+  className = "",
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete?: string;
+  required?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  className?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className={`relative ${className}`}>
+      <input
+        id={id}
+        type={visible ? "text" : "password"}
+        autoComplete={autoComplete}
+        required={required}
+        minLength={minLength}
+        maxLength={maxLength}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full pr-11"
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--fg-subtle)] hover:bg-[var(--surface-muted)] hover:text-[var(--fg)] cursor-pointer"
+      >
+        {visible ? (
+          <EyeOff className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <Eye className="h-4 w-4" aria-hidden="true" />
+        )}
+      </button>
     </div>
   );
 }
@@ -122,14 +175,13 @@ export function LoginForm() {
             Forgot password?
           </Link>
         </div>
-        <input
+        <PasswordInput
           id="login-password"
-          type="password"
           autoComplete="current-password"
           required
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mt-1.5 w-full"
+          onChange={setPassword}
+          className="mt-1.5"
         />
       </div>
       <button type="submit" disabled={busy} className="gk-btn-primary w-full">
@@ -225,16 +277,14 @@ export function RegisterForm() {
         <label className="gk-label" htmlFor="reg-password">
           Password (min 8 characters)
         </label>
-        <input
+        <PasswordInput
           id="reg-password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}
           maxLength={128}
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full"
+          onChange={setPassword}
         />
       </div>
       <button type="submit" disabled={busy} className="gk-btn-primary w-full">
@@ -377,32 +427,28 @@ export function ResetPasswordForm() {
             <label className="gk-label" htmlFor="reset-password">
               New password (min 8 characters)
             </label>
-            <input
+            <PasswordInput
               id="reset-password"
-              type="password"
               autoComplete="new-password"
               required
               minLength={8}
               maxLength={128}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full"
+              onChange={setPassword}
             />
           </div>
           <div>
             <label className="gk-label" htmlFor="reset-confirm">
               Confirm new password
             </label>
-            <input
+            <PasswordInput
               id="reset-confirm"
-              type="password"
               autoComplete="new-password"
               required
               minLength={8}
               maxLength={128}
               value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              className="w-full"
+              onChange={setConfirm}
             />
           </div>
           <button type="submit" disabled={busy || !token} className="gk-btn-primary w-full">
@@ -680,7 +726,7 @@ export function AccountDashboard() {
               key={stat.label}
               className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3"
             >
-              <p className="text-2xl font-extrabold text-[var(--fg)]">{stat.value}</p>
+              <p className="gk-tabular text-2xl font-extrabold text-[var(--fg)]">{stat.value}</p>
               <p className="text-xs font-medium text-[var(--fg-muted)]">{stat.label}</p>
             </div>
           ))}
@@ -826,13 +872,12 @@ export function AccountDashboard() {
               <label className="gk-label" htmlFor="del-pw">
                 Confirm current password
               </label>
-              <input
+              <PasswordInput
                 id="del-pw"
-                type="password"
+                autoComplete="current-password"
                 required
                 value={deletePassword}
-                onChange={(e) => setDeletePassword(e.target.value)}
-                className="w-full"
+                onChange={setDeletePassword}
               />
             </div>
             <div className="flex flex-wrap gap-2">

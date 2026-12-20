@@ -190,7 +190,12 @@ export function UnitConverterTool({
         <ResetButton onClick={() => setValue("1")} />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+      <div
+        role="region"
+        aria-label="Unit conversion results table"
+        tabIndex={0}
+        className="overflow-x-auto rounded-xl border border-[var(--border)]"
+      >
         <table className="w-full text-sm">
           <thead className="bg-[var(--surface-muted)] text-left text-xs uppercase text-[var(--fg-subtle)]">
             <tr>

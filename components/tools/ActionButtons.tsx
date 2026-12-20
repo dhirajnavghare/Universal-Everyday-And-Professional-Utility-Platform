@@ -13,15 +13,13 @@ export function CopyButton({
   label?: string;
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   const handleCopy = async () => {
     if (!text) return;
     const ok = await copyToClipboard(text);
-    if (ok) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
+    setState(ok ? "copied" : "failed");
+    setTimeout(() => setState("idle"), 2000);
   };
 
   return (
@@ -32,10 +30,15 @@ export function CopyButton({
       className={`gk-btn-secondary ${className}`}
       aria-live="polite"
     >
-      {copied ? (
+      {state === "copied" ? (
         <>
           <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
           Copied
+        </>
+      ) : state === "failed" ? (
+        <>
+          <Copy className="h-4 w-4 text-red-700" aria-hidden="true" />
+          Copy failed
         </>
       ) : (
         <>
@@ -107,7 +110,7 @@ export function ResultStat({
         {label}
       </p>
       <p
-        className={`mt-1 text-xl font-extrabold sm:text-2xl break-words ${highlight ? "text-[var(--accent)]" : "text-[var(--fg)]"}`}
+        className={`mt-1 text-xl font-extrabold sm:text-2xl break-words gk-tabular ${highlight ? "text-[var(--accent)]" : "text-[var(--fg)]"}`}
       >
         {value}
       </p>

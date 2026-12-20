@@ -15,7 +15,7 @@ export function ToolCard({
   return (
     <Link
       href={`/tools/${tool.slug}`}
-      className="gk-card group flex flex-col justify-between p-4 transition hover:border-[var(--accent)] hover:shadow-md focus-visible:ring-2"
+      className="gk-card-interactive group flex flex-col justify-between p-4 focus-visible:ring-2"
     >
       <div>
         <div className="flex items-start justify-between gap-2">

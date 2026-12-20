@@ -7,6 +7,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { downloadTextFile } from "@/lib/utils/format";
 import {
   STORAGE_SYNC_EVENT,
+  clearRecents,
   collectLocalSyncItems,
   getFavorites,
   getRecents,
@@ -133,10 +134,19 @@ export function PersonalShortcuts() {
             )}
             {recents.length > 0 && (
               <div>
-                <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
-                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  Recently used
-                </p>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    Recently used
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearRecents}
+                    className="text-xs font-medium text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:underline cursor-pointer"
+                  >
+                    Clear recent
+                  </button>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {recents.map((t) => (
                     <Link
@@ -156,8 +166,9 @@ export function PersonalShortcuts() {
         {!user && localItemCount >= 2 && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-xs text-sky-950">
             <span>
-              You have <strong>{localItemCount} saved items</strong> stored only in this browser.
-              Clearing browser data removes them unless you export or sync.
+              You have <strong className="gk-tabular">{localItemCount} saved items</strong> stored
+              only in this browser. Clearing browser data removes them unless you download a backup
+              or sync.
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -166,7 +177,7 @@ export function PersonalShortcuts() {
                 className="inline-flex items-center gap-1 rounded-lg border border-sky-300 bg-white px-2.5 py-1 font-semibold text-sky-900 hover:border-[var(--accent)] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Export JSON
+                Download backup
               </button>
               <Link href="/register" className="font-semibold text-[var(--accent)] hover:underline">
                 Sync free →

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ChevronRight, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { getCategoryBySlug } from "@/lib/constants/site";
 import {
   buildBreadcrumbJsonLd,
@@ -167,7 +167,10 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
             <details key={i} className="py-3 group" open={i === 0}>
               <summary className="cursor-pointer list-none font-semibold text-sm sm:text-base text-[var(--fg)] flex items-center justify-between gap-2">
                 <span>{faq.question}</span>
-                <span className="text-[var(--fg-subtle)] group-open:rotate-45 transition-transform text-lg leading-none">
+                <span
+                  aria-hidden="true"
+                  className="text-[var(--fg-subtle)] group-open:rotate-45 transition-transform text-lg leading-none"
+                >
                   +
                 </span>
               </summary>
@@ -179,7 +182,18 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
 
       {related.length > 0 && (
         <section className="no-print mt-12">
-          <h2 className="mb-4 text-xl font-bold text-[var(--fg)]">Related tools</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-bold text-[var(--fg)]">Related tools</h2>
+            {category && (
+              <Link
+                href={`/categories/${category.slug}`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                More {category.shortName} tools
+              </Link>
+            )}
+          </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((rel) => (
               <ToolCard key={rel.slug} tool={rel} showCategory />

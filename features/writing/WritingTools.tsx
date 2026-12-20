@@ -2,7 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { downloadTextFile, localTodayISO } from "@/lib/utils/format";
-import { CopyButton, DownloadButton, PrintButton } from "@/components/tools/ActionButtons";
+import {
+  CopyButton,
+  DownloadButton,
+  PrintButton,
+  ResetButton,
+} from "@/components/tools/ActionButtons";
 
 interface TemplateDef {
   id: string;
@@ -256,6 +261,20 @@ export function TemplateGeneratorTool() {
           onClick={() => downloadTextFile(`${active.id}.txt`, output)}
         />
         <PrintButton />
+        <ResetButton
+          label="Clear fields"
+          onClick={() => {
+            setManualOverride(null);
+            setFields({
+              name: "",
+              recipient: "",
+              role: "",
+              organization: "",
+              topic: "",
+              date: localTodayISO(),
+            });
+          }}
+        />
       </div>
     </div>
   );

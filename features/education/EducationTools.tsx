@@ -504,7 +504,12 @@ export function TimetableBuilderTool({ mode = "study" }: { mode?: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+      <div
+        role="region"
+        aria-label="Editable study timetable"
+        tabIndex={0}
+        className="overflow-x-auto rounded-xl border border-[var(--border)]"
+      >
         <table className="w-full text-sm">
           <thead className="bg-[var(--surface-muted)]">
             <tr>

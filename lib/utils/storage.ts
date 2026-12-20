@@ -308,6 +308,10 @@ export function recordRecent(slug: string): string[] {
   return next;
 }
 
+export function clearRecents(): void {
+  writeLocalJSON(RECENTS_KEY, []);
+}
+
 export function getSavedNotes(): SavedNote[] {
   return normalizeSavedNotes(readLocalJSON<unknown>(SAVED_NOTES_KEY, []));
 }
