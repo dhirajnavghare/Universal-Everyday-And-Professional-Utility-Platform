@@ -14,8 +14,14 @@ const VIEWPORTS = [
 const PAGES = [
   "/",
   "/categories/finance",
+  "/tools/age-calculator",
+  "/tools/time-duration-calculator",
+  "/tools/timezone-converter",
   "/tools/working-days-calculator",
+  "/tools/unix-timestamp-converter",
   "/tools/monthly-budget-planner",
+  "/tools/electricity-bill-estimator",
+  "/tools/writing-templates",
   "/tools/pdf-merge",
 ];
 
@@ -25,10 +31,31 @@ test.describe("Responsive layout checks (zero horizontal overflow)", () => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       for (const path of PAGES) {
         await page.goto(path);
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
-        );
-        expect(overflow, `Horizontal overflow on ${path} at ${vp.width}px`).toBe(false);
+        const result = await page.evaluate(() => {
+          const docOverflow =
+            document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;
+          const clippedFields: string[] = [];
+          for (const card of document.querySelectorAll(".gk-card")) {
+            const cardRect = card.getBoundingClientRect();
+            for (const el of card.querySelectorAll("input, select, textarea")) {
+              const style = window.getComputedStyle(el);
+              if (style.display === "none" || style.visibility === "hidden") continue;
+              const rect = el.getBoundingClientRect();
+              if (rect.width === 0 || rect.height === 0) continue;
+              if (rect.right > cardRect.right + 1.5 || rect.left < cardRect.left - 1.5) {
+                clippedFields.push(
+                  `${el.tagName}[type=${el.getAttribute("type") || ""}]#${el.id} (${rect.left.toFixed(1)}..${rect.right.toFixed(1)} vs card ${cardRect.left.toFixed(1)}..${cardRect.right.toFixed(1)})`
+                );
+              }
+            }
+          }
+          return { docOverflow, clippedFields };
+        });
+        expect(result.docOverflow, `Horizontal overflow on ${path} at ${vp.width}px`).toBe(false);
+        expect(
+          result.clippedFields,
+          `Fields overflow card box on ${path} at ${vp.width}px: ${result.clippedFields.join("; ")}`
+        ).toEqual([]);
       }
     });
   }
