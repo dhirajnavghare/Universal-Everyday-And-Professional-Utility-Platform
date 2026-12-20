@@ -10,7 +10,13 @@ import {
   calculateSalaryIncrement,
   calculateWorkingDays,
 } from "@/lib/engines/productivity";
-import { downloadTextFile, formatNumber, parseNum } from "@/lib/utils/format";
+import {
+  downloadTextFile,
+  formatNumber,
+  localTodayISO,
+  offsetLocalISO,
+  parseNum,
+} from "@/lib/utils/format";
 import {
   CopyButton,
   DownloadButton,
@@ -19,13 +25,11 @@ import {
   ResultStat,
 } from "@/components/tools/ActionButtons";
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => localTodayISO();
 
 export function WorkingDaysTool({ mode = "working" }: { mode?: string }) {
   const [start, setStart] = useState(todayISO);
-  const [end, setEnd] = useState(() =>
-    new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
-  );
+  const [end, setEnd] = useState(() => offsetLocalISO(30));
   const [daysToAdd, setDaysToAdd] = useState("15");
   const [weekendDays, setWeekendDays] = useState<number[]>([0, 6]);
   const [holidaysRaw, setHolidaysRaw] = useState("");
@@ -119,6 +123,7 @@ export function WorkingDaysTool({ mode = "working" }: { mode?: string }) {
             <input
               id="wd-add"
               type="number"
+              inputMode="decimal"
               value={daysToAdd}
               onChange={(e) => setDaysToAdd(e.target.value)}
               className="w-full"
@@ -213,6 +218,7 @@ export function WorkingHoursTool() {
           <input
             id="wh-brk"
             type="number"
+            inputMode="decimal"
             min="0"
             value={breakMin}
             onChange={(e) => setBreakMin(e.target.value)}
@@ -263,6 +269,7 @@ export function TimesheetTool() {
         <input
           id="ts-rate"
           type="number"
+          inputMode="decimal"
           min="0"
           value={rate}
           onChange={(e) => setRate(e.target.value)}
@@ -275,6 +282,7 @@ export function TimesheetTool() {
             <span className="font-semibold text-sm">{r.day}</span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.25"
               value={r.hours}
@@ -330,6 +338,7 @@ export function OvertimeTool() {
           <input
             id="ot-rate"
             type="number"
+            inputMode="decimal"
             min="0"
             value={rate}
             onChange={(e) => setRate(e.target.value)}
@@ -343,6 +352,7 @@ export function OvertimeTool() {
           <input
             id="ot-reg"
             type="number"
+            inputMode="decimal"
             min="0"
             value={regularHrs}
             onChange={(e) => setRegularHrs(e.target.value)}
@@ -356,6 +366,7 @@ export function OvertimeTool() {
           <input
             id="ot-hrs"
             type="number"
+            inputMode="decimal"
             min="0"
             value={otHrs}
             onChange={(e) => setOtHrs(e.target.value)}
@@ -369,6 +380,7 @@ export function OvertimeTool() {
           <input
             id="ot-mul"
             type="number"
+            inputMode="decimal"
             min="1"
             step="0.25"
             value={multiplier}
@@ -405,6 +417,7 @@ export function AttendanceCalculatorTool() {
           <input
             id="att-tot"
             type="number"
+            inputMode="decimal"
             min="0"
             value={total}
             onChange={(e) => setTotal(e.target.value)}
@@ -418,6 +431,7 @@ export function AttendanceCalculatorTool() {
           <input
             id="att-att"
             type="number"
+            inputMode="decimal"
             min="0"
             value={attended}
             onChange={(e) => setAttended(e.target.value)}
@@ -431,6 +445,7 @@ export function AttendanceCalculatorTool() {
           <input
             id="att-tgt"
             type="number"
+            inputMode="decimal"
             min="1"
             max="99"
             value={target}
@@ -485,6 +500,7 @@ export function LeaveBalanceTool() {
           <input
             id="lb-open"
             type="number"
+            inputMode="decimal"
             step="0.5"
             value={opening}
             onChange={(e) => setOpening(e.target.value)}
@@ -498,6 +514,7 @@ export function LeaveBalanceTool() {
           <input
             id="lb-pm"
             type="number"
+            inputMode="decimal"
             step="0.25"
             value={perMonth}
             onChange={(e) => setPerMonth(e.target.value)}
@@ -511,6 +528,7 @@ export function LeaveBalanceTool() {
           <input
             id="lb-mo"
             type="number"
+            inputMode="decimal"
             min="0"
             value={months}
             onChange={(e) => setMonths(e.target.value)}
@@ -524,6 +542,7 @@ export function LeaveBalanceTool() {
           <input
             id="lb-tkn"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.5"
             value={taken}
@@ -538,6 +557,7 @@ export function LeaveBalanceTool() {
           <input
             id="lb-cap"
             type="number"
+            inputMode="decimal"
             min="0"
             value={cap}
             onChange={(e) => setCap(e.target.value)}
@@ -686,6 +706,7 @@ export function NoticePeriodTool() {
           <input
             id="np-days"
             type="number"
+            inputMode="decimal"
             min="0"
             value={noticeDays}
             onChange={(e) => setNoticeDays(e.target.value)}
@@ -741,6 +762,7 @@ export function SalaryIncrementTool() {
           <input
             id="si-cur"
             type="number"
+            inputMode="decimal"
             min="0"
             value={current}
             onChange={(e) => setCurrent(e.target.value)}
@@ -768,6 +790,7 @@ export function SalaryIncrementTool() {
           <input
             id="si-val"
             type="number"
+            inputMode="decimal"
             step="any"
             value={val}
             onChange={(e) => setVal(e.target.value)}
@@ -829,6 +852,7 @@ export function SalaryComparisonTool() {
                 <input
                   id={`sc-base-${idx}`}
                   type="number"
+                  inputMode="decimal"
                   value={s.base}
                   onChange={(e) => setter({ ...s, base: e.target.value })}
                   className="w-full"
@@ -841,6 +865,7 @@ export function SalaryComparisonTool() {
                 <input
                   id={`sc-bon-${idx}`}
                   type="number"
+                  inputMode="decimal"
                   value={s.bonus}
                   onChange={(e) => setter({ ...s, bonus: e.target.value })}
                   className="w-full"
@@ -853,6 +878,7 @@ export function SalaryComparisonTool() {
                 <input
                   id={`sc-prk-${idx}`}
                   type="number"
+                  inputMode="decimal"
                   value={s.perks}
                   onChange={(e) => setter({ ...s, perks: e.target.value })}
                   className="w-full"

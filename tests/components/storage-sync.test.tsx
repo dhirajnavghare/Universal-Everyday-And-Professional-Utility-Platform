@@ -5,12 +5,15 @@ import {
   collectLocalSyncItems,
   deleteAccountCachedKey,
   deleteSavedNote,
+  flushPendingRemoteSaves,
   getAccountCachedKeys,
   getAccountDataSnapshot,
   getFavorites,
   getRecents,
   getSavedNotes,
+  getSyncStatusSnapshot,
   getUserPreferences,
+  hasPendingRemoteSaves,
   isSyncAllowedKey,
   isUsingAccountStorage,
   readLocalJSON,
@@ -126,9 +129,9 @@ describe("storage utility (guest localStorage & signed-in account sync)", () => 
     expect(updated).toHaveLength(1);
     expect(updated[0]?.title).toBe("SIP target updated");
 
-    const prefs = saveUserPreferences({ currency: "USD", gstRate: 12 });
+    const prefs = saveUserPreferences({ currency: "USD", temperatureUnit: "F" });
     expect(prefs.currency).toBe("USD");
-    expect(getUserPreferences().gstRate).toBe(12);
+    expect(getUserPreferences().temperatureUnit).toBe("F");
 
     const snapshot = getAccountDataSnapshot();
     expect("gk_saved_notes_v1" in snapshot).toBe(true);
@@ -139,6 +142,29 @@ describe("storage utility (guest localStorage & signed-in account sync)", () => 
 
     deleteAccountCachedKey("gk_preferences_v1");
     expect(getAccountCachedKeys()).not.toContain("gk_preferences_v1");
+  });
+
+  it("retains pending remote saves on failure and flushes cleanly on retry", async () => {
+    vi.useFakeTimers();
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValueOnce(new Error("Offline"))
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+
+    setAccountStorageState(true, {});
+    writeLocalJSON("gk_favorites_v1", ["pdf-merge"]);
+    expect(hasPendingRemoteSaves()).toBe(true);
+    expect(getSyncStatusSnapshot().state).toBe("saving");
+
+    await vi.advanceTimersByTimeAsync(300);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(getSyncStatusSnapshot().state).toBe("error");
+    expect(hasPendingRemoteSaves()).toBe(true);
+
+    await flushPendingRemoteSaves();
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(getSyncStatusSnapshot().state).toBe("synced");
+    expect(hasPendingRemoteSaves()).toBe(false);
   });
 
   it("handles copyToClipboard (modern + fallback) and file download helpers", async () => {

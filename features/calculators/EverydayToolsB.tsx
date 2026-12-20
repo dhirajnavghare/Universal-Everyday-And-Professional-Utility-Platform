@@ -11,22 +11,57 @@ import {
   type UnitCategory,
 } from "@/lib/engines/everyday";
 import { formatNumber, parseNum } from "@/lib/utils/format";
+import { useUserPreferences } from "@/lib/utils/usePreferences";
 import { CopyButton, ResetButton, ResultStat } from "@/components/tools/ActionButtons";
 
 export function UnitConverterTool({
   unitCategory = "length",
   defaultFrom = "km",
   defaultTo = "mi",
+  showTabs = false,
 }: {
   unitCategory?: string;
   defaultFrom?: string;
   defaultTo?: string;
+  showTabs?: boolean;
 }) {
-  const cat = (unitCategory in UNIT_DEFINITIONS ? unitCategory : "length") as UnitCategory;
+  const prefs = useUserPreferences();
+  const [selectedCat, setSelectedCat] = useState<UnitCategory>(
+    (unitCategory in UNIT_DEFINITIONS ? unitCategory : "length") as UnitCategory
+  );
+  const cat = showTabs
+    ? selectedCat
+    : ((unitCategory in UNIT_DEFINITIONS ? unitCategory : "length") as UnitCategory);
   const units = UNIT_DEFINITIONS[cat];
   const [value, setValue] = useState("1");
-  const [fromId, setFromId] = useState(defaultFrom || units[0]?.id || "");
-  const [toId, setToId] = useState(defaultTo || units[1]?.id || "");
+  const [overrideFrom, setOverrideFrom] = useState<string | null>(null);
+  const [overrideTo, setOverrideTo] = useState<string | null>(null);
+
+  const prefFrom =
+    cat === "temperature" && prefs.temperatureUnit === "F"
+      ? "f"
+      : cat === "length" && prefs.measurementSystem === "imperial"
+        ? "mi"
+        : cat === "weight" && prefs.measurementSystem === "imperial"
+          ? "lb"
+          : showTabs
+            ? units[0]?.id || ""
+            : defaultFrom || units[0]?.id || "";
+  const prefTo =
+    cat === "temperature" && prefs.temperatureUnit === "F"
+      ? "c"
+      : cat === "length" && prefs.measurementSystem === "imperial"
+        ? "km"
+        : cat === "weight" && prefs.measurementSystem === "imperial"
+          ? "kg"
+          : showTabs
+            ? units[1]?.id || units[0]?.id || ""
+            : defaultTo || units[1]?.id || "";
+
+  const fromId = overrideFrom && units.some((u) => u.id === overrideFrom) ? overrideFrom : prefFrom;
+  const toId = overrideTo && units.some((u) => u.id === overrideTo) ? overrideTo : prefTo;
+  const setFromId = (id: string) => setOverrideFrom(id);
+  const setToId = (id: string) => setOverrideTo(id);
 
   const result = useMemo(
     () => convertUnit(cat, parseNum(value), fromId, toId),
@@ -46,6 +81,40 @@ export function UnitConverterTool({
 
   return (
     <div className="space-y-6">
+      {showTabs && (
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Unit categories">
+          {(
+            [
+              ["length", "Length"],
+              ["weight", "Weight"],
+              ["temperature", "Temperature"],
+              ["volume", "Volume"],
+              ["speed", "Speed"],
+              ["storage", "Digital Storage"],
+              ["cooking", "Cooking"],
+            ] as Array<[UnitCategory, string]>
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={cat === id}
+              onClick={() => {
+                setSelectedCat(id);
+                setOverrideFrom(null);
+                setOverrideTo(null);
+              }}
+              className={
+                cat === id
+                  ? "gk-btn-primary min-h-[36px] text-xs px-3"
+                  : "gk-btn-secondary min-h-[36px] text-xs px-3"
+              }
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto_1fr] items-end">
         <div>
           <label className="gk-label" htmlFor="uc-val">
@@ -54,6 +123,7 @@ export function UnitConverterTool({
           <input
             id="uc-val"
             type="number"
+            inputMode="decimal"
             step="any"
             value={value}
             onChange={(e) => setValue(e.target.value)}
@@ -189,6 +259,7 @@ export function UnitPriceComparisonTool() {
               <input
                 id={`up-price-${i}`}
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={item.price}
@@ -205,6 +276,7 @@ export function UnitPriceComparisonTool() {
               <input
                 id={`up-qty-${i}`}
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={item.qty}
@@ -265,6 +337,7 @@ export function NumberToWordsTool() {
           <input
             id="ntw-num"
             type="number"
+            inputMode="decimal"
             step="any"
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -310,6 +383,7 @@ export function RomanNumeralTool() {
         <input
           id="rn-num"
           type="number"
+          inputMode="decimal"
           min="1"
           max="3999"
           value={num}

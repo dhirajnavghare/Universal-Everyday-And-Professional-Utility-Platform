@@ -1,120 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import {
-  GIT_COMMANDS,
-  HTTP_STATUS_CODES,
-  MIME_TYPES,
-  PROGRAMMING_REFERENCE,
-  decodeJwtUnverified,
-  explainCron,
-  generateSecurePassword,
-  generateUuidV4,
-  hexToRgb,
-  rgbToHex,
-  rgbToHsl,
-} from "@/lib/engines/developer";
+import { useEffect, useMemo, useState } from "react";
+import { explainCron, generateUuidV4, hexToRgb, rgbToHex, rgbToHsl } from "@/lib/engines/developer";
 import {
   CopyButton,
   DownloadButton,
   ResetButton,
   ResultStat,
 } from "@/components/tools/ActionButtons";
-
-export function PasswordGeneratorTool() {
-  const [length, setLength] = useState(16);
-  const [uppercase, setUppercase] = useState(true);
-  const [lowercase, setLowercase] = useState(true);
-  const [numbers, setNumbers] = useState(true);
-  const [symbols, setSymbols] = useState(true);
-  const [excludeSimilar, setExcludeSimilar] = useState(false);
-  const [nonce, setNonce] = useState(0);
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  );
-
-  const generated = useMemo(() => {
-    void nonce;
-    if (!mounted) {
-      return { password: "", entropyBits: 0, error: null };
-    }
-    return generateSecurePassword({
-      length,
-      uppercase,
-      lowercase,
-      numbers,
-      symbols,
-      excludeSimilar,
-    });
-  }, [mounted, length, uppercase, lowercase, numbers, symbols, excludeSimilar, nonce]);
-
-  const strength =
-    generated.entropyBits >= 80 ? "Strong" : generated.entropyBits >= 56 ? "Good" : "Fair";
-
-  return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-          Generated Password{" "}
-          {mounted ? `(${strength} · ~${generated.entropyBits} bits entropy)` : ""}
-        </p>
-        <p
-          className="mt-2 break-all font-mono text-2xl font-extrabold text-[var(--fg)]"
-          aria-live="polite"
-        >
-          {!mounted ? "Generating securely…" : generated.error || generated.password}
-        </p>
-      </div>
-
-      <div>
-        <label className="gk-label" htmlFor="pw-len">
-          Length: {length} characters
-        </label>
-        <input
-          id="pw-len"
-          type="range"
-          min={8}
-          max={64}
-          value={length}
-          onChange={(e) => setLength(Number(e.target.value))}
-          className="w-full"
-        />
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-sm">
-        {[
-          ["Uppercase (A–Z)", uppercase, setUppercase],
-          ["Lowercase (a–z)", lowercase, setLowercase],
-          ["Numbers (0–9)", numbers, setNumbers],
-          ["Symbols (!@#$…)", symbols, setSymbols],
-          ["Exclude similar (0/O, 1/l/I)", excludeSimilar, setExcludeSimilar],
-        ].map(([label, val, setter]) => (
-          <label
-            key={String(label)}
-            className="flex items-center gap-2.5 rounded-xl border border-[var(--border)] p-3 cursor-pointer"
-          >
-            <input
-              type="checkbox"
-              checked={Boolean(val)}
-              onChange={(e) => (setter as (v: boolean) => void)(e.target.checked)}
-              className="h-4 w-4"
-            />
-            <span className="font-medium text-[var(--fg)]">{label as string}</span>
-          </label>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setNonce((n) => n + 1)} className="gk-btn-primary">
-          Generate New
-        </button>
-        <CopyButton text={generated.password} label="Copy Password" />
-      </div>
-    </div>
-  );
-}
 
 export function UuidGeneratorTool() {
   const [count, setCount] = useState(5);
@@ -145,6 +38,7 @@ export function UuidGeneratorTool() {
           <input
             id="uuid-cnt"
             type="number"
+            inputMode="decimal"
             min={1}
             max={100}
             value={count}
@@ -342,55 +236,6 @@ export function RegexTesterTool() {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-export function JwtDecoderTool() {
-  const [token, setToken] = useState(
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkRlbW8gVXNlciIsImlhdCI6MTc0MDAwMDAwMH0.signature-not-verified"
-  );
-  const decoded = useMemo(() => (token.trim() ? decodeJwtUnverified(token) : null), [token]);
-
-  return (
-    <div className="space-y-5">
-      <div>
-        <label className="gk-label" htmlFor="jwt-in">
-          JWT Token (Unverified Decode Only)
-        </label>
-        <textarea
-          id="jwt-in"
-          value={token}
-          onChange={(e) => setToken(e.target.value)}
-          rows={4}
-          className="w-full font-mono text-xs sm:text-sm"
-        />
-      </div>
-      {decoded?.error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
-        >
-          {decoded.error}
-        </p>
-      )}
-      {decoded && !decoded.error && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <p className="gk-label">Header (Not verified)</p>
-            <pre className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4 font-mono text-xs overflow-x-auto">
-              {JSON.stringify(decoded.header, null, 2)}
-            </pre>
-          </div>
-          <div>
-            <p className="gk-label">Payload (Not verified)</p>
-            <pre className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4 font-mono text-xs overflow-x-auto">
-              {JSON.stringify(decoded.payload, null, 2)}
-            </pre>
-          </div>
-        </div>
-      )}
-      <ResetButton onClick={() => setToken("")} />
     </div>
   );
 }
@@ -601,49 +446,6 @@ export function ColorTool() {
   );
 }
 
-const LOREM_BASE = [
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-  "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-  "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-  "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-  "Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra.",
-];
-
-export function LoremGeneratorTool() {
-  const [paragraphs, setParagraphs] = useState(3);
-  const text = useMemo(() => {
-    const n = Math.max(1, Math.min(20, paragraphs));
-    return Array.from({ length: n }, (_, i) => LOREM_BASE[i % LOREM_BASE.length]).join("\n\n");
-  }, [paragraphs]);
-
-  return (
-    <div className="space-y-4">
-      <div>
-        <label className="gk-label" htmlFor="lor-n">
-          Paragraphs (1–20)
-        </label>
-        <input
-          id="lor-n"
-          type="number"
-          min={1}
-          max={20}
-          value={paragraphs}
-          onChange={(e) => setParagraphs(Number(e.target.value))}
-          className="w-28"
-        />
-      </div>
-      <textarea
-        aria-label="Generated Lorem Ipsum text"
-        readOnly
-        value={text}
-        rows={10}
-        className="w-full bg-[var(--surface-muted)] text-sm"
-      />
-      <CopyButton text={text} />
-    </div>
-  );
-}
-
 export function QrGeneratorTool() {
   const [text, setText] = useState("https://dhiraj.app");
   const [size, setSize] = useState(320);
@@ -692,6 +494,7 @@ export function QrGeneratorTool() {
           <input
             id="qr-size"
             type="number"
+            inputMode="decimal"
             min={128}
             max={1024}
             step={32}
@@ -740,178 +543,6 @@ export function QrGeneratorTool() {
           <img src={pngUrl} alt="Generated QR code" className="max-w-full h-auto" />
         </div>
       )}
-    </div>
-  );
-}
-
-export function ReferenceTableTool({ dataset = "http-status" }: { dataset?: string }) {
-  const [filter, setFilter] = useState("");
-  const q = filter.trim().toLowerCase();
-
-  if (dataset === "http-status") {
-    const rows = HTTP_STATUS_CODES.filter(
-      (r) =>
-        !q ||
-        String(r.code).includes(q) ||
-        r.title.toLowerCase().includes(q) ||
-        r.description.toLowerCase().includes(q)
-    );
-    return (
-      <div className="space-y-4">
-        <input
-          type="search"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          placeholder="Filter by code (e.g. 404) or text…"
-          className="w-full"
-        />
-        <div
-          role="region"
-          aria-label="HTTP status codes table"
-          tabIndex={0}
-          className="overflow-x-auto rounded-xl border border-[var(--border)]"
-        >
-          <table className="w-full text-sm">
-            <thead className="bg-[var(--surface-muted)] text-left text-xs uppercase text-[var(--fg-subtle)]">
-              <tr>
-                <th className="px-4 py-2.5">Code</th>
-                <th className="px-4 py-2.5">Title</th>
-                <th className="px-4 py-2.5">Description</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)]">
-              {rows.map((r) => (
-                <tr key={r.code}>
-                  <td className="px-4 py-2.5 font-mono font-bold text-[var(--accent)]">{r.code}</td>
-                  <td className="px-4 py-2.5 font-semibold">{r.title}</td>
-                  <td className="px-4 py-2.5 text-[var(--fg-muted)]">{r.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    );
-  }
-
-  if (dataset === "mime-types") {
-    const rows = MIME_TYPES.filter(
-      (r) =>
-        !q ||
-        r.extension.toLowerCase().includes(q) ||
-        r.mime.toLowerCase().includes(q) ||
-        r.note.toLowerCase().includes(q)
-    );
-    return (
-      <div className="space-y-4">
-        <input
-          type="search"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          placeholder="Filter by extension (.pdf) or MIME…"
-          className="w-full"
-        />
-        <div
-          role="region"
-          aria-label="MIME types reference table"
-          tabIndex={0}
-          className="overflow-x-auto rounded-xl border border-[var(--border)]"
-        >
-          <table className="w-full text-sm">
-            <thead className="bg-[var(--surface-muted)] text-left text-xs uppercase text-[var(--fg-subtle)]">
-              <tr>
-                <th className="px-4 py-2.5">Ext</th>
-                <th className="px-4 py-2.5">MIME Type</th>
-                <th className="px-4 py-2.5">Note</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)]">
-              {rows.map((r) => (
-                <tr key={r.extension}>
-                  <td className="px-4 py-2.5 font-mono font-bold">{r.extension}</td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-[var(--accent)]">{r.mime}</td>
-                  <td className="px-4 py-2.5 text-[var(--fg-muted)]">{r.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    );
-  }
-
-  if (dataset === "git") {
-    const rows = GIT_COMMANDS.filter(
-      (r) =>
-        !q ||
-        r.command.toLowerCase().includes(q) ||
-        r.description.toLowerCase().includes(q) ||
-        r.group.toLowerCase().includes(q)
-    );
-    return (
-      <div className="space-y-4">
-        <input
-          type="search"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          placeholder="Search Git commands (e.g. undo, branch, stash)…"
-          className="w-full"
-        />
-        <div className="space-y-2">
-          {rows.map((r, i) => (
-            <div
-              key={i}
-              className="flex flex-col gap-2 rounded-xl border border-[var(--border)] p-3 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div>
-                <span className="text-[11px] font-semibold uppercase text-[var(--fg-subtle)]">
-                  {r.group}
-                </span>
-                <p className="font-mono text-sm font-bold text-[var(--accent)]">{r.command}</p>
-                <p className="text-xs text-[var(--fg-muted)]">{r.description}</p>
-              </div>
-              <CopyButton
-                text={r.command}
-                label="Copy"
-                className="min-h-[36px] text-xs px-3 shrink-0"
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  const rows = PROGRAMMING_REFERENCE.filter(
-    (r) =>
-      !q ||
-      r.topic.toLowerCase().includes(q) ||
-      r.snippet.toLowerCase().includes(q) ||
-      r.note.toLowerCase().includes(q)
-  );
-  return (
-    <div className="space-y-4">
-      <input
-        type="search"
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-        placeholder="Search regex, ASCII, Big-O, CIDR…"
-        className="w-full"
-      />
-      <div className="space-y-2">
-        {rows.map((r, i) => (
-          <div key={i} className="rounded-xl border border-[var(--border)] p-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="font-bold text-sm text-[var(--fg)]">{r.topic}</p>
-              <CopyButton text={r.snippet} label="Copy" className="min-h-[34px] text-xs px-2.5" />
-            </div>
-            <p className="mt-1 font-mono text-xs sm:text-sm text-[var(--accent)] break-all">
-              {r.snippet}
-            </p>
-            <p className="mt-1 text-xs text-[var(--fg-muted)]">{r.note}</p>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

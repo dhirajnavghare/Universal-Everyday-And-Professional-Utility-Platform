@@ -93,3 +93,19 @@ export function parseNum(value: string, fallback = 0): number {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
 }
+
+/**
+ * Returns YYYY-MM-DD in the user's local calendar timezone (avoids UTC off-by-one
+ * dates in IST/positive-offset zones between midnight and UTC midnight).
+ */
+export function localTodayISO(now: Date = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function offsetLocalISO(days: number, from: Date = new Date()): string {
+  const copy = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+  return localTodayISO(copy);
+}

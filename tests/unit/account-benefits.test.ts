@@ -75,7 +75,6 @@ describe("account benefits helpers", () => {
       })
     ).toEqual({
       currency: "USD",
-      gstRate: 12,
       temperatureUnit: "F",
       measurementSystem: "imperial",
       dateFormat: "YYYY-MM-DD",
@@ -83,7 +82,6 @@ describe("account benefits helpers", () => {
     expect(
       normalizeUserPreferences({
         currency: "XYZ",
-        gstRate: 99,
         temperatureUnit: "K",
         measurementSystem: "nautical",
         dateFormat: "YY-DD-MM",

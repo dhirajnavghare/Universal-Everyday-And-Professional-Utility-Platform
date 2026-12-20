@@ -15,7 +15,7 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
     ],
     componentKey: "code-formatter",
     config: { mode: "json" },
-    relatedSlugs: ["yaml-formatter", "csv-to-json-converter", "json-to-csv-converter"],
+    relatedSlugs: ["yaml-formatter", "csv-to-json-converter"],
     privacyNote: "Processed 100% locally in your browser. Never sent to any server.",
     featured: true,
   },
@@ -58,7 +58,7 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
     keywords: ["format css", "css beautifier", "pretty css"],
     componentKey: "code-formatter",
     config: { mode: "css" },
-    relatedSlugs: ["html-formatter", "javascript-formatter", "color-converter"],
+    relatedSlugs: ["html-formatter", "javascript-formatter", "color-picker"],
   },
   {
     slug: "javascript-formatter",
@@ -109,7 +109,7 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
     keywords: ["urlencode", "urldecode", "percent encoding", "query string"],
     componentKey: "encoder-decoder",
     config: { mode: "url" },
-    relatedSlugs: ["base64-encoder-decoder", "http-status-reference", "regex-tester"],
+    relatedSlugs: ["base64-encoder-decoder", "regex-tester"],
   },
   {
     slug: "uuid-generator",
@@ -140,7 +140,7 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
     category: "developer",
     keywords: ["regular expression", "regex match", "test regex", "capture groups"],
     componentKey: "regex-tester",
-    relatedSlugs: ["text-diff-tool", "programming-reference", "text-cleanup"],
+    relatedSlugs: ["text-diff-tool", "text-cleanup"],
   },
   {
     slug: "cron-expression-builder",
@@ -163,58 +163,15 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
     relatedSlugs: ["timezone-converter", "cron-expression-builder", "date-difference-calculator"],
   },
   {
-    slug: "http-status-reference",
-    name: "HTTP Status Reference",
-    shortDescription:
-      "Searchable reference of HTTP status codes (1xx–5xx) with clear explanations.",
-    category: "developer",
-    keywords: ["404", "500", "401 vs 403", "status codes", "rest api"],
-    componentKey: "reference-table",
-    config: { dataset: "http-status" },
-    relatedSlugs: ["mime-type-reference", "url-encoder-decoder", "programming-reference"],
-  },
-  {
-    slug: "mime-type-reference",
-    name: "MIME Type Reference",
-    shortDescription:
-      "Quick lookup for common file extensions and their standard Content-Type MIME headers.",
-    category: "developer",
-    keywords: ["content-type", "media types", "application/json", "file mime"],
-    componentKey: "reference-table",
-    config: { dataset: "mime-types" },
-    relatedSlugs: ["http-status-reference", "git-command-reference", "programming-reference"],
-  },
-  {
     slug: "color-picker",
-    name: "Color Picker",
+    name: "Color Picker & Converter",
     shortDescription:
       "Pick colors visually, inspect HEX/RGB/HSL values, and check WCAG text contrast ratio.",
     category: "developer",
     keywords: ["hex picker", "contrast checker", "color palette", "wcag contrast"],
     componentKey: "color-tool",
     config: { mode: "picker" },
-    relatedSlugs: ["color-converter", "css-formatter", "qr-code-generator"],
-  },
-  {
-    slug: "color-converter",
-    name: "HEX / RGB / HSL Converter",
-    shortDescription:
-      "Convert colors cleanly between HEX, RGB, and HSL formats with instant preview.",
-    category: "developer",
-    keywords: ["hex to rgb", "rgb to hsl", "hsl to hex", "color format"],
-    componentKey: "color-tool",
-    config: { mode: "converter" },
-    relatedSlugs: ["color-picker", "css-formatter", "html-formatter"],
-  },
-  {
-    slug: "lorem-ipsum-generator",
-    name: "Lorem Ipsum Generator",
-    shortDescription:
-      "Generate placeholder paragraphs, sentences, or words for UI mockups and layouts.",
-    category: "developer",
-    keywords: ["dummy text", "placeholder text", "lorem ipsum"],
-    componentKey: "lorem-generator",
-    relatedSlugs: ["word-counter", "character-counter", "markdown-editor"],
+    relatedSlugs: ["css-formatter", "qr-code-generator"],
   },
   {
     slug: "qr-code-generator",
@@ -230,7 +187,7 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
   },
   {
     slug: "csv-to-json-converter",
-    name: "CSV to JSON Converter",
+    name: "CSV ↔ JSON Converter",
     shortDescription:
       "Parse CSV text or files into clean formatted JSON arrays inside your browser.",
     category: "developer",
@@ -238,18 +195,7 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
     keywords: ["convert csv to json", "parse csv", "spreadsheet to json"],
     componentKey: "csv-json-tool",
     config: { direction: "csv-to-json" },
-    relatedSlugs: ["json-to-csv-converter", "json-formatter", "text-diff-tool"],
-  },
-  {
-    slug: "json-to-csv-converter",
-    name: "JSON to CSV Converter",
-    shortDescription: "Convert JSON arrays of objects into CSV with instant file download.",
-    category: "developer",
-    secondaryCategories: ["documents"],
-    keywords: ["convert json to csv", "json export", "spreadsheet export"],
-    componentKey: "csv-json-tool",
-    config: { direction: "json-to-csv" },
-    relatedSlugs: ["csv-to-json-converter", "json-formatter", "sql-formatter"],
+    relatedSlugs: ["json-formatter", "text-diff-tool"],
   },
   {
     slug: "text-diff-tool",
@@ -261,26 +207,5 @@ export const DEVELOPER_TOOLS: ToolDefinition[] = [
     keywords: ["compare text", "diff checker", "code diff", "find differences"],
     componentKey: "text-diff",
     relatedSlugs: ["duplicate-line-remover", "text-cleanup", "json-formatter"],
-  },
-  {
-    slug: "git-command-reference",
-    name: "Git Command Reference",
-    shortDescription: "Searchable everyday Git cheat sheet with one-click copy for each command.",
-    category: "developer",
-    keywords: ["git cheat sheet", "git commands", "git undo", "git stash", "git branch"],
-    componentKey: "reference-table",
-    config: { dataset: "git" },
-    relatedSlugs: ["programming-reference", "text-diff-tool", "http-status-reference"],
-  },
-  {
-    slug: "programming-reference",
-    name: "Programming Reference Utilities",
-    shortDescription:
-      "Quick reference for common regex patterns, ASCII ranges, Big-O, CIDR, and HTTP methods.",
-    category: "developer",
-    keywords: ["ascii table", "regex cheat sheet", "big o", "cidr subnet", "developer reference"],
-    componentKey: "reference-table",
-    config: { dataset: "programming" },
-    relatedSlugs: ["git-command-reference", "http-status-reference", "mime-type-reference"],
   },
 ];

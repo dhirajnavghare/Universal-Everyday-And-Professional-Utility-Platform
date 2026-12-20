@@ -57,6 +57,7 @@ export function MarksCalculatorTool({ showStats = false }: { showStats?: boolean
             />
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               value={s.obtained}
               onChange={(e) =>
@@ -68,6 +69,7 @@ export function MarksCalculatorTool({ showStats = false }: { showStats?: boolean
             />
             <input
               type="number"
+              inputMode="decimal"
               min="1"
               value={s.total}
               onChange={(e) =>
@@ -146,6 +148,7 @@ export function GradeCalculatorTool() {
         <input
           id="grd-score"
           type="number"
+          inputMode="decimal"
           min="0"
           max="100"
           step="any"
@@ -173,6 +176,7 @@ export function GradeCalculatorTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               value={b.minPercent}
               onChange={(e) =>
                 setBands(
@@ -187,6 +191,7 @@ export function GradeCalculatorTool() {
             <span className="text-xs text-[var(--fg-subtle)]">% min</span>
             <input
               type="number"
+              inputMode="decimal"
               step="0.1"
               value={b.points}
               onChange={(e) =>
@@ -267,6 +272,7 @@ export function GpaCalculatorTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.5"
               value={c.credits}
@@ -279,6 +285,7 @@ export function GpaCalculatorTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.1"
               value={c.points}
@@ -336,6 +343,7 @@ export function CgpaCalculatorTool() {
           <input
             id="cgpa-val"
             type="number"
+            inputMode="decimal"
             min="0"
             max="10"
             step="0.01"
@@ -351,6 +359,7 @@ export function CgpaCalculatorTool() {
           <input
             id="cgpa-mul"
             type="number"
+            inputMode="decimal"
             step="0.1"
             value={multiplier}
             onChange={(e) => setMultiplier(e.target.value)}
@@ -364,6 +373,7 @@ export function CgpaCalculatorTool() {
           <input
             id="cgpa-off"
             type="number"
+            inputMode="decimal"
             step="0.1"
             value={offset}
             onChange={(e) => setOffset(e.target.value)}
@@ -469,118 +479,6 @@ export function ScientificCalculatorTool() {
         </button>
       </div>
       <CopyButton text={res.value !== null ? String(res.value) : ""} />
-    </div>
-  );
-}
-
-export function RandomPickerTool() {
-  const [raw, setRaw] = useState("Aarav\nDiya\nKabir\nMeera\nRohan\nSana\nVihaan");
-  const [picked, setPicked] = useState<string | null>(null);
-  const [used, setUsed] = useState<string[]>([]);
-
-  const all = raw
-    .split(/\r?\n/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const remaining = all.filter((n) => !used.includes(n));
-
-  const pickOne = () => {
-    const pool = remaining.length > 0 ? remaining : all;
-    if (pool.length === 0) return;
-    const buf = new Uint32Array(1);
-    crypto.getRandomValues(buf);
-    const chosen = pool[(buf[0] ?? 0) % pool.length]!;
-    setPicked(chosen);
-    setUsed((prev) => (remaining.length > 0 ? [...prev, chosen] : [chosen]));
-  };
-
-  return (
-    <div className="space-y-5">
-      <div>
-        <label className="gk-label" htmlFor="rp-names">
-          Student / Participant Names (one per line)
-        </label>
-        <textarea
-          id="rp-names"
-          rows={7}
-          value={raw}
-          onChange={(e) => {
-            setRaw(e.target.value);
-            setUsed([]);
-          }}
-          className="w-full text-sm"
-        />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={pickOne} className="gk-btn-primary">
-          Pick Random Student
-        </button>
-        <ResetButton
-          onClick={() => {
-            setPicked(null);
-            setUsed([]);
-          }}
-          label="Reset Pool"
-        />
-      </div>
-      {picked && (
-        <ResultStat
-          label={`Selected (${remaining.length} left without repeat)`}
-          value={picked}
-          highlight
-        />
-      )}
-    </div>
-  );
-}
-
-export function MultiplicationTablesTool() {
-  const [num, setNum] = useState(12);
-  const [limit, setLimit] = useState(12);
-  const n = Math.max(1, Math.min(1000, Math.trunc(num)));
-  const lim = Math.max(1, Math.min(100, Math.trunc(limit)));
-
-  return (
-    <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2 max-w-md no-print">
-        <div>
-          <label className="gk-label" htmlFor="mt-num">
-            Number
-          </label>
-          <input
-            id="mt-num"
-            type="number"
-            value={num}
-            onChange={(e) => setNum(Number(e.target.value))}
-            className="w-full"
-          />
-        </div>
-        <div>
-          <label className="gk-label" htmlFor="mt-lim">
-            Up to
-          </label>
-          <input
-            id="mt-lim"
-            type="number"
-            min={1}
-            max={100}
-            value={limit}
-            onChange={(e) => setLimit(Number(e.target.value))}
-            className="w-full"
-          />
-        </div>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
-        {Array.from({ length: lim }, (_, i) => i + 1).map((i) => (
-          <div
-            key={i}
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 font-mono text-base font-bold"
-          >
-            {n} × {i} = {n * i}
-          </div>
-        ))}
-      </div>
-      <PrintButton />
     </div>
   );
 }

@@ -45,13 +45,17 @@ export default function PrivacyPage() {
           worksheets are stored solely in your browser&apos;s <code>localStorage</code>.
         </p>
         <p>
-          When you <strong>optionally create an account and sign in</strong>, we store your email
-          address, optional display name, a salted <code>scrypt</code> password hash, a SHA-256 hash
-          of your session token (sent in an <code>HttpOnly</code>, <code>SameSite=Lax</code> cookie
-          for up to 30 days), and the synced tool items listed above in the website&apos;s database
-          (MySQL on Hostinger in production). We never store plaintext passwords or raw
-          session/reset tokens. You can permanently delete your account and all server-stored items
-          at any time from <code>/account</code> after confirming your password.
+          When you <strong>optionally create an account and sign in</strong>, we collect only an
+          itemized minimal set of data: your email address, optional display name, a salted{" "}
+          <code>scrypt</code> password hash, a SHA-256 hash of your session token (sent in an{" "}
+          <code>HttpOnly</code>, <code>SameSite=Lax</code> cookie for up to 30 days), and your
+          synced tool items (favourites, recents, saved notes/snippets, workspace preferences,
+          planners, checklists, habits, timetables, priority matrix, inventory, and expense tracker)
+          stored in the website&apos;s database (MySQL on Hostinger in production). We never store
+          plaintext passwords or raw session/reset tokens. From <code>/account</code>, you can
+          export a JSON backup, remove individual synced items, sign out of all devices, or
+          permanently delete your account and all server-stored items at any time after confirming
+          your password.
         </p>
       </section>
 
@@ -78,9 +82,9 @@ export default function PrivacyPage() {
           do not send verification, newsletter, or marketing emails. Password reset tokens are
           single-use, stored hashed, and expire after 30 minutes. Only one strictly necessary
           session cookie (<code>fut_session</code>) is set when you sign in. Third-party analytics
-          and advertising remain disabled by default (<code>NEXT_PUBLIC_ADSENSE_ENABLED=false</code>
-          ). If advertising or affiliate links are enabled later, this policy will be updated
-          beforehand to disclose cookie usage and opt-out controls.
+          and advertising are not active on this site. If advertising or affiliate links are ever
+          enabled in the future, this policy will be updated beforehand to disclose cookie usage and
+          opt-out controls.
         </p>
       </section>
 
@@ -93,10 +97,12 @@ export default function PrivacyPage() {
           phase in substantive Data Fiduciary obligations with a full compliance deadline of May 13,
           2027. Because optional accounts collect an email address and user-saved tool items, this
           site minimizes data to only what is needed for sign-in, sync, and password reset, provides
-          self-service account deletion on <code>/account</code>, and processes core
-          calculations/files locally in the browser. Once operator contact details are configured,
-          privacy inquiries and applicable data-principal requests can be sent via the contact
-          address below.
+          self-service JSON export, individual item removal, multi-device sign-out, and permanent
+          account deletion on <code>/account</code>, and processes core calculations/files locally
+          in the browser. Optional accounts are intended for adults (18+) or minors with verifiable
+          parental/guardian permission where required by law; guests do not need an account to use
+          any tool. Once operator contact details are configured, privacy inquiries and applicable
+          data-principal requests can be sent via the contact address below.
         </p>
       </section>
 

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Pause, Play, Plus, Trash2 } from "lucide-react";
 import { addWorkingDays } from "@/lib/engines/productivity";
 import { STORAGE_SYNC_EVENT, readLocalJSON, writeLocalJSON } from "@/lib/utils/storage";
-import { downloadTextFile, parseNum } from "@/lib/utils/format";
+import { downloadTextFile, localTodayISO, parseNum } from "@/lib/utils/format";
 import {
   CopyButton,
   DownloadButton,
@@ -84,7 +84,7 @@ export function MeetingTimezoneTool() {
 }
 
 export function ProjectDurationTool() {
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate] = useState(localTodayISO);
   const [bufferPct, setBufferPct] = useState("15");
   const [tasks, setTasks] = useState([
     { name: "Discovery & Requirements", days: "4" },
@@ -119,6 +119,7 @@ export function ProjectDurationTool() {
           <input
             id="pd-buf"
             type="number"
+            inputMode="decimal"
             min="0"
             value={bufferPct}
             onChange={(e) => setBufferPct(e.target.value)}
@@ -139,6 +140,7 @@ export function ProjectDurationTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               aria-label={`Phase ${i + 1} working days`}
               min="0"
               value={t.days}
@@ -326,6 +328,7 @@ export function PomodoroTimerTool() {
           <input
             id="pom-focus"
             type="number"
+            inputMode="decimal"
             min={1}
             max={120}
             value={focusMin}
@@ -344,6 +347,7 @@ export function PomodoroTimerTool() {
           <input
             id="pom-break"
             type="number"
+            inputMode="decimal"
             min={1}
             max={60}
             value={breakMin}
@@ -576,121 +580,6 @@ export function TimelineGeneratorTool({ preset = "work" }: { preset?: string }) 
         </ol>
       </div>
       <PrintButton />
-    </div>
-  );
-}
-
-export function ShiftPlannerTool() {
-  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const shifts = ["Off", "Morning", "Afternoon", "Night"];
-  const [staff, setStaff] = useState([
-    {
-      name: "Team Member 1",
-      schedule: ["Morning", "Morning", "Morning", "Morning", "Morning", "Off", "Off"],
-    },
-    {
-      name: "Team Member 2",
-      schedule: ["Afternoon", "Afternoon", "Afternoon", "Afternoon", "Off", "Morning", "Off"],
-    },
-  ]);
-
-  const exportCsv = () => {
-    const csv = [
-      ["Name", ...days].join(","),
-      ...staff.map((s) => [s.name, ...s.schedule].join(",")),
-    ].join("\n");
-    downloadTextFile("shift-schedule.csv", csv, "text/csv");
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
-        <table className="w-full text-sm">
-          <thead className="bg-[var(--surface-muted)]">
-            <tr>
-              <th className="px-3 py-2 text-left">Staff</th>
-              {days.map((d) => (
-                <th key={d} className="px-2 py-2 text-center">
-                  {d}
-                </th>
-              ))}
-              <th className="no-print px-2 py-2"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border)]">
-            {staff.map((s, si) => (
-              <tr key={si}>
-                <td className="p-2">
-                  <input
-                    type="text"
-                    aria-label={`Staff member ${si + 1} name`}
-                    value={s.name}
-                    onChange={(e) =>
-                      setStaff(
-                        staff.map((x, idx) => (idx === si ? { ...x, name: e.target.value } : x))
-                      )
-                    }
-                    className="min-w-[140px] min-h-[38px]"
-                  />
-                </td>
-                {s.schedule.map((val, di) => (
-                  <td key={di} className="p-1">
-                    <select
-                      aria-label={`${s.name} ${days[di]} shift`}
-                      value={val}
-                      onChange={(e) =>
-                        setStaff(
-                          staff.map((x, idx) =>
-                            idx === si
-                              ? {
-                                  ...x,
-                                  schedule: x.schedule.map((sv, dIdx) =>
-                                    dIdx === di ? e.target.value : sv
-                                  ),
-                                }
-                              : x
-                          )
-                        )
-                      }
-                      className="min-h-[38px] text-xs px-2"
-                    >
-                      {shifts.map((sh) => (
-                        <option key={sh}>{sh}</option>
-                      ))}
-                    </select>
-                  </td>
-                ))}
-                <td className="no-print p-2">
-                  <button
-                    type="button"
-                    onClick={() => setStaff(staff.filter((_, idx) => idx !== si))}
-                    aria-label="Remove staff"
-                    className="text-[var(--fg-subtle)] hover:text-red-700 cursor-pointer"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="no-print flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() =>
-            setStaff([
-              ...staff,
-              { name: `Member ${staff.length + 1}`, schedule: Array(7).fill("Morning") },
-            ])
-          }
-          className="gk-btn-secondary"
-        >
-          <Plus className="h-4 w-4" /> Add Staff
-        </button>
-        <DownloadButton label="Export CSV" onClick={exportCsv} />
-        <PrintButton />
-      </div>
     </div>
   );
 }

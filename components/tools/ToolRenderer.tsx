@@ -34,10 +34,6 @@ const EverydayA = {
     () => import("@/features/calculators/EverydayToolsA").then((m) => m.DiscountCalculatorTool),
     { loading: Loading }
   ),
-  GstCalculatorTool: dynamic(
-    () => import("@/features/calculators/EverydayToolsA").then((m) => m.GstCalculatorTool),
-    { loading: Loading }
-  ),
   SimpleInterestTool: dynamic(
     () => import("@/features/calculators/EverydayToolsA").then((m) => m.SimpleInterestTool),
     { loading: Loading }
@@ -157,10 +153,6 @@ const Productivity = {
     () => import("@/features/productivity/ProductivityToolsB").then((m) => m.TimelineGeneratorTool),
     { loading: Loading }
   ),
-  ShiftPlannerTool: dynamic(
-    () => import("@/features/productivity/ProductivityToolsB").then((m) => m.ShiftPlannerTool),
-    { loading: Loading }
-  ),
 };
 
 const Developer = {
@@ -184,10 +176,6 @@ const Developer = {
     () => import("@/features/developer/FormattersAndCode").then((m) => m.TextDiffTool),
     { loading: Loading }
   ),
-  PasswordGeneratorTool: dynamic(
-    () => import("@/features/developer/SecurityAndRef").then((m) => m.PasswordGeneratorTool),
-    { loading: Loading }
-  ),
   UuidGeneratorTool: dynamic(
     () => import("@/features/developer/SecurityAndRef").then((m) => m.UuidGeneratorTool),
     { loading: Loading }
@@ -198,10 +186,6 @@ const Developer = {
   ),
   RegexTesterTool: dynamic(
     () => import("@/features/developer/SecurityAndRef").then((m) => m.RegexTesterTool),
-    { loading: Loading }
-  ),
-  JwtDecoderTool: dynamic(
-    () => import("@/features/developer/SecurityAndRef").then((m) => m.JwtDecoderTool),
     { loading: Loading }
   ),
   CronBuilderTool: dynamic(
@@ -215,16 +199,8 @@ const Developer = {
   ColorTool: dynamic(() => import("@/features/developer/SecurityAndRef").then((m) => m.ColorTool), {
     loading: Loading,
   }),
-  LoremGeneratorTool: dynamic(
-    () => import("@/features/developer/SecurityAndRef").then((m) => m.LoremGeneratorTool),
-    { loading: Loading }
-  ),
   QrGeneratorTool: dynamic(
     () => import("@/features/developer/SecurityAndRef").then((m) => m.QrGeneratorTool),
-    { loading: Loading }
-  ),
-  ReferenceTableTool: dynamic(
-    () => import("@/features/developer/SecurityAndRef").then((m) => m.ReferenceTableTool),
     { loading: Loading }
   ),
 };
@@ -250,14 +226,6 @@ const Education = {
     () => import("@/features/education/EducationTools").then((m) => m.ScientificCalculatorTool),
     { loading: Loading }
   ),
-  RandomPickerTool: dynamic(
-    () => import("@/features/education/EducationTools").then((m) => m.RandomPickerTool),
-    { loading: Loading }
-  ),
-  MultiplicationTablesTool: dynamic(
-    () => import("@/features/education/EducationTools").then((m) => m.MultiplicationTablesTool),
-    { loading: Loading }
-  ),
   TimetableBuilderTool: dynamic(
     () => import("@/features/education/EducationTools").then((m) => m.TimetableBuilderTool),
     { loading: Loading }
@@ -265,34 +233,6 @@ const Education = {
 };
 
 const Finance = {
-  EmiCalculatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.EmiCalculatorTool),
-    { loading: Loading }
-  ),
-  LoanComparisonTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.LoanComparisonTool),
-    { loading: Loading }
-  ),
-  SipCalculatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.SipCalculatorTool),
-    { loading: Loading }
-  ),
-  InflationCalculatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.InflationCalculatorTool),
-    { loading: Loading }
-  ),
-  SavingsGoalTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.SavingsGoalTool),
-    { loading: Loading }
-  ),
-  SalaryCalculatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.SalaryCalculatorTool),
-    { loading: Loading }
-  ),
-  TaxEstimatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.TaxEstimatorTool),
-    { loading: Loading }
-  ),
   MarginMarkupTool: dynamic(
     () => import("@/features/finance/FinanceTools").then((m) => m.MarginMarkupTool),
     { loading: Loading }
@@ -350,58 +290,18 @@ const Writing = {
     () => import("@/features/writing/WritingTools").then((m) => m.TemplateGeneratorTool),
     { loading: Loading }
   ),
-  ReadabilityCheckerTool: dynamic(
-    () => import("@/features/writing/WritingTools").then((m) => m.ReadabilityCheckerTool),
-    { loading: Loading }
-  ),
 };
 
 const Lifestyle = {
-  BirthdayCalculatorTool: dynamic(
-    () => import("@/features/lifestyle/LifestyleTools").then((m) => m.BirthdayCalculatorTool),
-    { loading: Loading }
-  ),
-  BmiCalculatorTool: dynamic(
-    () => import("@/features/lifestyle/LifestyleTools").then((m) => m.BmiCalculatorTool),
-    { loading: Loading }
-  ),
-  CalorieCalculatorTool: dynamic(
-    () => import("@/features/lifestyle/LifestyleTools").then((m) => m.CalorieCalculatorTool),
-    { loading: Loading }
-  ),
-  WaterIntakeTool: dynamic(
-    () => import("@/features/lifestyle/LifestyleTools").then((m) => m.WaterIntakeTool),
-    { loading: Loading }
-  ),
   ChecklistPlannerTool: dynamic(
     () => import("@/features/lifestyle/LifestyleTools").then((m) => m.ChecklistPlannerTool),
-    { loading: Loading }
-  ),
-  HabitTrackerTool: dynamic(
-    () => import("@/features/lifestyle/LifestyleTools").then((m) => m.HabitTrackerTool),
     { loading: Loading }
   ),
 };
 
 const Business = {
-  BusinessDocGeneratorTool: dynamic(
-    () => import("@/features/business/BusinessTools").then((m) => m.BusinessDocGeneratorTool),
-    { loading: Loading }
-  ),
   LineItemEstimatorTool: dynamic(
     () => import("@/features/business/BusinessTools").then((m) => m.LineItemEstimatorTool),
-    { loading: Loading }
-  ),
-  InventoryWorksheetTool: dynamic(
-    () => import("@/features/business/BusinessTools").then((m) => m.InventoryWorksheetTool),
-    { loading: Loading }
-  ),
-  ExpenseTrackerTool: dynamic(
-    () => import("@/features/business/BusinessTools").then((m) => m.ExpenseTrackerTool),
-    { loading: Loading }
-  ),
-  CashFlowPlannerTool: dynamic(
-    () => import("@/features/business/BusinessTools").then((m) => m.CashFlowPlannerTool),
     { loading: Loading }
   ),
   PaymentDueDateTool: dynamic(
@@ -440,6 +340,7 @@ export function ToolRenderer({ tool }: { tool: ToolDefinition }) {
           unitCategory={String(c.unitCategory ?? "length")}
           defaultFrom={String(c.defaultFrom ?? "km")}
           defaultTo={String(c.defaultTo ?? "mi")}
+          showTabs={Boolean(c.showTabs)}
         />
       );
     case "unit-price":
@@ -489,8 +390,6 @@ export function ToolRenderer({ tool }: { tool: ToolDefinition }) {
       return <Productivity.PlannerTool plannerType={String(c.plannerType ?? "daily")} />;
     case "timeline-generator":
       return <Productivity.TimelineGeneratorTool preset={String(c.preset ?? "work")} />;
-    case "shift-planner":
-      return <Productivity.ShiftPlannerTool />;
 
     case "code-formatter":
       return <Developer.CodeFormatterTool mode={String(c.mode ?? "json")} />;
@@ -514,12 +413,8 @@ export function ToolRenderer({ tool }: { tool: ToolDefinition }) {
       return <Developer.UnixTimestampTool />;
     case "color-tool":
       return <Developer.ColorTool />;
-    case "lorem-generator":
-      return <Developer.LoremGeneratorTool />;
     case "qr-generator":
       return <Developer.QrGeneratorTool />;
-    case "reference-table":
-      return <Developer.ReferenceTableTool dataset={String(c.dataset ?? "http-status")} />;
 
     case "marks-calculator":
       return <Education.MarksCalculatorTool showStats={Boolean(c.showStats)} />;
@@ -531,10 +426,6 @@ export function ToolRenderer({ tool }: { tool: ToolDefinition }) {
       return <Education.CgpaCalculatorTool />;
     case "scientific-calculator":
       return <Education.ScientificCalculatorTool />;
-    case "random-picker":
-      return <Education.RandomPickerTool />;
-    case "multiplication-tables":
-      return <Education.MultiplicationTablesTool />;
     case "timetable-builder":
       return <Education.TimetableBuilderTool mode={String(c.mode ?? "study")} />;
 
@@ -565,25 +456,13 @@ export function ToolRenderer({ tool }: { tool: ToolDefinition }) {
       return <Documents.TextTransformTool mode={String(c.mode ?? "case")} />;
 
     case "template-generator":
-      return <Writing.TemplateGeneratorTool pack={String(c.pack ?? "professional-email")} />;
-    case "readability-checker":
-      return <Writing.ReadabilityCheckerTool />;
+      return <Writing.TemplateGeneratorTool />;
 
-    case "birthday-calculator":
-      return <Lifestyle.BirthdayCalculatorTool />;
     case "checklist-planner":
-      return <Lifestyle.ChecklistPlannerTool preset={String(c.preset ?? "shopping")} />;
-    case "habit-tracker":
-      return <Lifestyle.HabitTrackerTool />;
+      return <Lifestyle.ChecklistPlannerTool preset={String(c.preset ?? "packing")} />;
 
     case "line-item-estimator":
       return <Business.LineItemEstimatorTool preset={String(c.preset ?? "freelance")} />;
-    case "inventory-worksheet":
-      return <Business.InventoryWorksheetTool />;
-    case "expense-tracker":
-      return <Business.ExpenseTrackerTool />;
-    case "cash-flow-planner":
-      return <Business.CashFlowPlannerTool />;
     case "payment-due-date":
       return <Business.PaymentDueDateTool />;
 

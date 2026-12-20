@@ -31,7 +31,7 @@ export function MemberBenefitsCard({ compact = false }: { compact?: boolean }) {
         </span>
         <h2 className="mt-2.5 text-lg font-bold text-[var(--fg)]">What you get when you sign in</h2>
         <p className="mt-1 text-xs text-[var(--fg-muted)]">
-          All 144 tools remain open without an account. Sign in only if you want these extras:
+          All tools remain open without an account. Sign in only if you want these extras:
         </p>
       </div>
 

@@ -26,10 +26,12 @@ test.describe("Optional Accounts, Guest Local Storage & Security", () => {
     // 3. Import local browser data into account
     await page.getByRole("button", { name: /Import local browser data/i }).click();
     await expect(page.getByText(/Imported \d+ browser item/i)).toBeVisible();
-    await expect(page.getByRole("link", { name: "Age Calculator" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Age & Birthday Calculator" }).first()
+    ).toBeVisible();
 
     // 4. Sign out
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
 
     // 5. Sign back in (clear localStorage first to prove favourite came from server account!)
@@ -40,7 +42,9 @@ test.describe("Optional Accounts, Guest Local Storage & Security", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page).toHaveURL(/\/account$/);
-    await expect(page.getByRole("link", { name: "Age Calculator" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Age & Birthday Calculator" }).first()
+    ).toBeVisible();
 
     // 6. Delete account permanently with password confirmation
     await page.getByRole("button", { name: /Delete my account/i }).click();

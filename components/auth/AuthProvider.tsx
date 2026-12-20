@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { collectLocalSyncItems, setAccountStorageState } from "@/lib/utils/storage";
+import { SyncStatusBanner } from "./SyncStatusBanner";
 
 export interface ClientUser {
   id: string;
@@ -197,6 +198,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+      <SyncStatusBanner />
     </AuthContext.Provider>
   );
 }

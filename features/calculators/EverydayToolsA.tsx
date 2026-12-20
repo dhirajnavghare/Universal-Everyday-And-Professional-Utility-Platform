@@ -7,25 +7,26 @@ import {
   calculateCompoundInterest,
   calculateDateDifference,
   calculateDiscount,
-  calculateGst,
   calculatePercentageSuite,
   calculateRatio,
   calculateSimpleInterest,
   calculateTimeDuration,
   calculateTipAndSplit,
 } from "@/lib/engines/everyday";
-import { formatCurrency, formatNumber, parseNum } from "@/lib/utils/format";
+import { formatCurrency, formatNumber, localTodayISO, parseNum } from "@/lib/utils/format";
+import { formatIsoDateByPreference, useUserPreferences } from "@/lib/utils/usePreferences";
 import { CopyButton, ResetButton, ResultStat } from "@/components/tools/ActionButtons";
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => localTodayISO();
 
 export function AgeCalculatorTool() {
+  const prefs = useUserPreferences();
   const [dob, setDob] = useState("1995-08-15");
   const [asOf, setAsOf] = useState(todayISO);
 
   const result = useMemo(() => calculateAge(dob, asOf), [dob, asOf]);
   const copyText = result
-    ? `Age: ${result.years} years, ${result.months} months, ${result.days} days (Total: ${result.totalDays} days). Born on ${result.weekdayBorn}. Next birthday in ${result.nextBirthdayDays} days (${result.nextBirthdayDate}).`
+    ? `Age: ${result.years} years, ${result.months} months, ${result.days} days (Total: ${result.totalDays} days). Born on ${result.weekdayBorn}. Next birthday in ${result.nextBirthdayDays} days (${formatIsoDateByPreference(result.nextBirthdayDate, prefs.dateFormat)}).`
     : "";
 
   return (
@@ -81,7 +82,7 @@ export function AgeCalculatorTool() {
           <ResultStat
             label="Next Birthday"
             value={`${result.nextBirthdayDays} days`}
-            sub={`${result.nextBirthdayDate} · Born on ${result.weekdayBorn}`}
+            sub={`${formatIsoDateByPreference(result.nextBirthdayDate, prefs.dateFormat)} · Born on ${result.weekdayBorn}`}
           />
         </div>
       )}
@@ -224,6 +225,7 @@ export function DateAddSubtractTool() {
           <input
             id="das-y"
             type="number"
+            inputMode="decimal"
             min="0"
             value={years}
             onChange={(e) => setYears(e.target.value)}
@@ -237,6 +239,7 @@ export function DateAddSubtractTool() {
           <input
             id="das-m"
             type="number"
+            inputMode="decimal"
             min="0"
             value={months}
             onChange={(e) => setMonths(e.target.value)}
@@ -250,6 +253,7 @@ export function DateAddSubtractTool() {
           <input
             id="das-w"
             type="number"
+            inputMode="decimal"
             min="0"
             value={weeks}
             onChange={(e) => setWeeks(e.target.value)}
@@ -263,6 +267,7 @@ export function DateAddSubtractTool() {
           <input
             id="das-d"
             type="number"
+            inputMode="decimal"
             min="0"
             value={days}
             onChange={(e) => setDays(e.target.value)}
@@ -307,6 +312,7 @@ export function PercentageCalculatorTool() {
           <input
             id="pct-x"
             type="number"
+            inputMode="decimal"
             step="any"
             value={x}
             onChange={(e) => setX(e.target.value)}
@@ -320,6 +326,7 @@ export function PercentageCalculatorTool() {
           <input
             id="pct-y"
             type="number"
+            inputMode="decimal"
             step="any"
             value={y}
             onChange={(e) => setY(e.target.value)}
@@ -385,6 +392,7 @@ export function RatioCalculatorTool() {
           <input
             id="rat-a"
             type="number"
+            inputMode="decimal"
             step="any"
             value={a}
             onChange={(e) => setA(e.target.value)}
@@ -398,6 +406,7 @@ export function RatioCalculatorTool() {
           <input
             id="rat-b"
             type="number"
+            inputMode="decimal"
             step="any"
             value={b}
             onChange={(e) => setB(e.target.value)}
@@ -411,6 +420,7 @@ export function RatioCalculatorTool() {
           <input
             id="rat-c"
             type="number"
+            inputMode="decimal"
             step="any"
             value={c}
             onChange={(e) => setC(e.target.value)}
@@ -470,6 +480,7 @@ export function DiscountCalculatorTool() {
           <input
             id="disc-price"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={price}
@@ -484,6 +495,7 @@ export function DiscountCalculatorTool() {
           <input
             id="disc-pct"
             type="number"
+            inputMode="decimal"
             min="0"
             max="100"
             step="any"
@@ -499,6 +511,7 @@ export function DiscountCalculatorTool() {
           <input
             id="disc-tax"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={tax}
@@ -540,132 +553,8 @@ export function DiscountCalculatorTool() {
   );
 }
 
-export function GstCalculatorTool() {
-  const [amount, setAmount] = useState("10000");
-  const [rate, setRate] = useState("18");
-  const [mode, setMode] = useState<"exclusive" | "inclusive">("exclusive");
-  const [currency, setCurrency] = useState<"INR" | "USD" | "EUR" | "GBP">("INR");
-
-  const res = useMemo(
-    () => calculateGst(parseNum(amount), parseNum(rate), mode),
-    [amount, rate, mode]
-  );
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
-        {[0, 5, 12, 18, 28].map((r) => (
-          <button
-            key={r}
-            type="button"
-            onClick={() => setRate(String(r))}
-            className={`rounded-full border px-3 py-1.5 text-sm font-semibold cursor-pointer ${
-              rate === String(r)
-                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                : "border-[var(--border-strong)] bg-white text-[var(--fg)]"
-            }`}
-          >
-            {r}% GST
-          </button>
-        ))}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <label className="gk-label" htmlFor="gst-amt">
-            Amount
-          </label>
-          <input
-            id="gst-amt"
-            type="number"
-            min="0"
-            step="any"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="w-full"
-          />
-        </div>
-        <div>
-          <label className="gk-label" htmlFor="gst-rate">
-            Tax Rate (%)
-          </label>
-          <input
-            id="gst-rate"
-            type="number"
-            min="0"
-            step="any"
-            value={rate}
-            onChange={(e) => setRate(e.target.value)}
-            className="w-full"
-          />
-        </div>
-        <div>
-          <label className="gk-label" htmlFor="gst-mode">
-            Calculation Mode
-          </label>
-          <select
-            id="gst-mode"
-            value={mode}
-            onChange={(e) => setMode(e.target.value as "exclusive" | "inclusive")}
-            className="w-full"
-          >
-            <option value="exclusive">Add GST (Exclusive)</option>
-            <option value="inclusive">Remove GST (Inclusive)</option>
-          </select>
-        </div>
-        <div>
-          <label className="gk-label" htmlFor="gst-cur">
-            Currency
-          </label>
-          <select
-            id="gst-cur"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value as "INR" | "USD" | "EUR" | "GBP")}
-            className="w-full"
-          >
-            <option value="INR">INR (₹)</option>
-            <option value="USD">USD ($)</option>
-            <option value="EUR">EUR (€)</option>
-            <option value="GBP">GBP (£)</option>
-          </select>
-        </div>
-      </div>
-
-      {res && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <ResultStat label="Base Amount" value={formatCurrency(res.baseAmount, currency)} />
-          <ResultStat label="Total GST / IGST" value={formatCurrency(res.gstAmount, currency)} />
-          <ResultStat
-            label="CGST / SGST (50/50)"
-            value={`${formatCurrency(res.cgst, currency)} each`}
-          />
-          <ResultStat
-            label="Gross Total"
-            value={formatCurrency(res.totalAmount, currency)}
-            highlight
-          />
-        </div>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <CopyButton
-          text={
-            res
-              ? `Base: ${formatCurrency(res.baseAmount, currency)}, GST (${rate}%): ${formatCurrency(res.gstAmount, currency)}, Total: ${formatCurrency(res.totalAmount, currency)}`
-              : ""
-          }
-        />
-        <ResetButton
-          onClick={() => {
-            setAmount("10000");
-            setRate("18");
-            setMode("exclusive");
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
 export function SimpleInterestTool() {
+  const prefs = useUserPreferences();
   const [principal, setPrincipal] = useState("100000");
   const [rate, setRate] = useState("7.5");
   const [years, setYears] = useState("5");
@@ -684,6 +573,7 @@ export function SimpleInterestTool() {
           <input
             id="si-p"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={principal}
@@ -698,6 +588,7 @@ export function SimpleInterestTool() {
           <input
             id="si-r"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={rate}
@@ -712,6 +603,7 @@ export function SimpleInterestTool() {
           <input
             id="si-t"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={years}
@@ -721,14 +613,23 @@ export function SimpleInterestTool() {
         </div>
       </div>
       {res && (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <ResultStat label="Principal" value={formatNumber(res.principal, 2)} />
-          <ResultStat label="Interest Earned" value={formatNumber(res.interest, 2)} />
-          <ResultStat
-            label="Total Maturity Value"
-            value={formatNumber(res.totalAmount, 2)}
-            highlight
-          />
+        <div className="space-y-3">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <ResultStat label="Principal" value={formatCurrency(res.principal, prefs.currency)} />
+            <ResultStat
+              label="Interest Earned"
+              value={formatCurrency(res.interest, prefs.currency)}
+            />
+            <ResultStat
+              label="Total Maturity Value"
+              value={formatCurrency(res.totalAmount, prefs.currency)}
+              highlight
+            />
+          </div>
+          <p className="text-xs text-[var(--fg-subtle)]">
+            Formula: SI = (P × R × T) / 100 · Display currency follows your workspace preference (
+            {prefs.currency}).
+          </p>
         </div>
       )}
       <div className="flex flex-wrap gap-2">
@@ -777,6 +678,7 @@ export function CompoundInterestTool() {
           <input
             id="ci-p"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={principal}
@@ -791,6 +693,7 @@ export function CompoundInterestTool() {
           <input
             id="ci-r"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={rate}
@@ -805,6 +708,7 @@ export function CompoundInterestTool() {
           <input
             id="ci-t"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={years}
@@ -883,6 +787,7 @@ export function TipBillSplitterTool({ mode = "bill" }: { mode?: string }) {
           <input
             id="tb-bill"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={bill}
@@ -897,6 +802,7 @@ export function TipBillSplitterTool({ mode = "bill" }: { mode?: string }) {
           <input
             id="tb-tip"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={tip}
@@ -911,6 +817,7 @@ export function TipBillSplitterTool({ mode = "bill" }: { mode?: string }) {
           <input
             id="tb-ppl"
             type="number"
+            inputMode="decimal"
             min="1"
             step="1"
             value={people}

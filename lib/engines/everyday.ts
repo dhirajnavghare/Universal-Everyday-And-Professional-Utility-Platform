@@ -1,4 +1,4 @@
-import { roundTo } from "@/lib/utils/format";
+import { localTodayISO, roundTo } from "@/lib/utils/format";
 
 export interface AgeResult {
   years: number;
@@ -81,9 +81,7 @@ export function calculateDateDifference(
 
 export function calculateAge(dobISO: string, asOfISO?: string): AgeResult | null {
   const dob = parseISODateUTC(dobISO);
-  const asOf = asOfISO
-    ? parseISODateUTC(asOfISO)
-    : parseISODateUTC(new Date().toISOString().slice(0, 10));
+  const asOf = asOfISO ? parseISODateUTC(asOfISO) : parseISODateUTC(localTodayISO());
   if (!dob || !asOf || dob.getTime() > asOf.getTime()) return null;
 
   const diff = calculateDateDifference(toISODateUTC(dob), toISODateUTC(asOf));
