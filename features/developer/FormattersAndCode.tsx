@@ -17,7 +17,7 @@ import { CopyButton, DownloadButton, ResetButton } from "@/components/tools/Acti
 const LARGE_INPUT_BYTES = 1024 * 1024; // 1 MB warning threshold
 
 const SAMPLES: Record<string, string> = {
-  json: '{"platform":"Free Utility Tools","free":true,"categories":["everyday","developer","productivity"],"count":144}',
+  json: '{"platform":"Free Utility Tools","free":true,"categories":["everyday","developer","productivity"],"count":85}',
   xml: '<platform name="Free Utility Tools"><feature>No Login</feature><feature>Browser-first</feature></platform>',
   yaml: "platform: Free Utility Tools\nprivacy: browser-first\nfeatures:\n  - no-login\n  - free\n  - accessible\n",
   html: '<div class="card"><h1>Free Utility Tools</h1><p>Everything you need.</p></div>',

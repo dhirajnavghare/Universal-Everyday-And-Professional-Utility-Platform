@@ -145,7 +145,7 @@ describe("site constants and registry helpers", () => {
 
   it("returns category tools, related tools, slugs, and ranked search results", () => {
     const devTools = getToolsByCategory("developer");
-    expect(devTools.length).toBeGreaterThan(20);
+    expect(devTools.length).toBeGreaterThanOrEqual(19);
     expect(getAllToolSlugs().length).toBe(ALL_TOOLS.length);
 
     const age = getToolBySlug("age-calculator")!;

@@ -66,7 +66,7 @@ export default function OpenGraphImage() {
           {SITE_CONFIG.tagline}
         </div>
         <div style={{ fontSize: 28, color: "#cbd5e1", lineHeight: 1.35 }}>
-          144+ free browser-first calculators, PDF &amp; image utilities, developer formatters,
+          85 free browser-first calculators, PDF &amp; image utilities, developer formatters,
           finance estimators, and productivity planners.
         </div>
       </div>

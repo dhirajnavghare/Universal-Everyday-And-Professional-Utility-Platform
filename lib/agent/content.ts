@@ -107,8 +107,7 @@ export function buildMcpServerCard() {
     name: "free-utility-tools",
     title: SITE_CONFIG.name,
     version: "1.0.0",
-    description:
-      "Read-only MCP server exposing search, category listing, and metadata lookup across 144 free browser-first everyday and professional utility tools.",
+    description: `Read-only MCP server exposing search, category listing, and metadata lookup across ${ALL_TOOLS.length} free browser-first everyday and professional utility tools.`,
     endpoint: `${SITE_CONFIG.url}/api/mcp`,
     url: `${SITE_CONFIG.url}/api/mcp`,
     transport: {
@@ -128,8 +127,7 @@ export function buildMcpServerCard() {
     tools: [
       {
         name: "search_tools",
-        description:
-          "Search the 144 free utility tools by name, synonym, category, or natural-language task.",
+        description: `Search the ${ALL_TOOLS.length} free utility tools by name, synonym, category, or natural-language task.`,
       },
       {
         name: "list_categories",

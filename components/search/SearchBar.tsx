@@ -20,7 +20,7 @@ export function SearchBar({
   autoFocus = false,
   onNavigate,
   onEscapeEmpty,
-  placeholder = 'Search 140+ tools — e.g. "Calculate my age", "merge PDF", "format JSON"…',
+  placeholder = 'Search 85 tools — e.g. "Calculate my age", "merge PDF", "format JSON"…',
   large = false,
 }: {
   autoFocus?: boolean;

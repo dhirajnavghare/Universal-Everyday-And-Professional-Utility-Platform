@@ -26,7 +26,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: "All Tools",
         short_name: "Tools",
-        description: "Browse and search all 144 free utility tools",
+        description: "Browse and search all 85 free utility tools",
         url: "/tools",
       },
       {

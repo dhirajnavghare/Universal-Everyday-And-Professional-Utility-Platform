@@ -20,7 +20,7 @@ describe("Tool Registry & Renderer Integrity", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
     const names = ALL_TOOLS.map((t) => t.name.toLowerCase());
     expect(new Set(names).size).toBe(names.length);
-    expect(ALL_TOOLS.length).toBe(144);
+    expect(ALL_TOOLS.length).toBe(85);
   });
 
   it("maps every tool to a valid category, existing related slugs, and a registered ToolRenderer case", () => {

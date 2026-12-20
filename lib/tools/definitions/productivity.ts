@@ -3,34 +3,15 @@ import type { ToolDefinition } from "../types";
 export const PRODUCTIVITY_TOOLS: ToolDefinition[] = [
   {
     slug: "working-days-calculator",
-    name: "Working Days Calculator",
+    name: "Working & Business Days Calculator",
     shortDescription:
       "Count working days between two dates with custom weekends and holiday exclusions.",
     category: "productivity",
     keywords: ["calculate working days", "weekdays count", "office days", "workdays"],
     componentKey: "working-days",
     config: { mode: "working" },
-    relatedSlugs: [
-      "business-days-calculator",
-      "deadline-calculator",
-      "project-duration-calculator",
-    ],
+    relatedSlugs: ["project-duration-calculator"],
     featured: true,
-  },
-  {
-    slug: "business-days-calculator",
-    name: "Business Days Calculator",
-    shortDescription:
-      "Add or subtract business days from a start date excluding weekends and holidays.",
-    category: "productivity",
-    keywords: ["add business days", "exclude weekends", "sla calculator", "delivery date"],
-    componentKey: "working-days",
-    config: { mode: "add" },
-    relatedSlugs: [
-      "working-days-calculator",
-      "payment-due-date-calculator",
-      "notice-period-calculator",
-    ],
   },
   {
     slug: "working-hours-calculator",
@@ -87,7 +68,7 @@ export const PRODUCTIVITY_TOOLS: ToolDefinition[] = [
     keywords: ["pto calculator", "paid leave", "earned leave", "carry forward leave"],
     componentKey: "leave-balance",
     relatedSlugs: [
-      "leave-application-templates",
+      "writing-templates",
       "working-days-calculator",
       "attendance-percentage-calculator",
     ],
@@ -100,11 +81,7 @@ export const PRODUCTIVITY_TOOLS: ToolDefinition[] = [
     category: "productivity",
     keywords: ["total experience", "job tenure", "years of experience", "resume experience"],
     componentKey: "work-experience",
-    relatedSlugs: [
-      "resume-content-builder",
-      "notice-period-calculator",
-      "date-difference-calculator",
-    ],
+    relatedSlugs: ["writing-templates", "notice-period-calculator", "date-difference-calculator"],
   },
   {
     slug: "notice-period-calculator",
@@ -156,7 +133,7 @@ export const PRODUCTIVITY_TOOLS: ToolDefinition[] = [
     category: "productivity",
     keywords: ["global meeting time", "timezone overlap", "schedule international call"],
     componentKey: "meeting-timezone",
-    relatedSlugs: ["timezone-converter", "world-clock", "meeting-agenda-generator"],
+    relatedSlugs: ["timezone-converter", "world-clock", "writing-templates"],
   },
   {
     slug: "project-duration-calculator",
@@ -166,22 +143,7 @@ export const PRODUCTIVITY_TOOLS: ToolDefinition[] = [
     category: "productivity",
     keywords: ["project schedule", "timeline duration", "milestone planning"],
     componentKey: "project-duration",
-    relatedSlugs: ["deadline-calculator", "work-timeline-generator", "working-days-calculator"],
-  },
-  {
-    slug: "deadline-calculator",
-    name: "Deadline Calculator",
-    shortDescription:
-      "Calculate target deadlines or reverse-plan start dates using calendar or working days.",
-    category: "productivity",
-    keywords: ["due date", "backward schedule", "submission deadline"],
-    componentKey: "working-days",
-    config: { mode: "deadline" },
-    relatedSlugs: [
-      "assignment-deadline-planner",
-      "business-days-calculator",
-      "project-duration-calculator",
-    ],
+    relatedSlugs: ["working-days-calculator", "work-timeline-generator"],
   },
   {
     slug: "task-priority-matrix",
@@ -191,7 +153,7 @@ export const PRODUCTIVITY_TOOLS: ToolDefinition[] = [
     category: "productivity",
     keywords: ["eisenhower matrix", "prioritize tasks", "do delegate schedule delete"],
     componentKey: "priority-matrix",
-    relatedSlugs: ["daily-planner", "goal-planner", "pomodoro-timer"],
+    relatedSlugs: ["daily-planner", "checklists", "pomodoro-timer"],
     privacyNote: "Tasks are saved only in your browser's local storage (never sent to a server).",
   },
   {
@@ -206,88 +168,16 @@ export const PRODUCTIVITY_TOOLS: ToolDefinition[] = [
   },
   {
     slug: "daily-planner",
-    name: "Daily Planner",
+    name: "Printable Planner (Daily / Weekly / Monthly)",
     shortDescription:
       "Simple printable daily planner with top priorities, time blocks, and notes stored locally.",
     category: "productivity",
     keywords: ["day planner", "to-do list", "schedule today"],
     componentKey: "planner-tool",
     config: { plannerType: "daily" },
-    relatedSlugs: ["weekly-planner", "monthly-planner", "task-priority-matrix"],
+    relatedSlugs: ["task-priority-matrix"],
     printable: true,
     privacyNote: "Saved only in your browser's local storage.",
-  },
-  {
-    slug: "weekly-planner",
-    name: "Weekly Planner",
-    shortDescription: "Plan Monday through Sunday tasks and print a clean sheet for your desk.",
-    category: "productivity",
-    keywords: ["week schedule", "weekly organizer", "printable planner"],
-    componentKey: "planner-tool",
-    config: { plannerType: "weekly" },
-    relatedSlugs: ["daily-planner", "monthly-planner", "study-timetable"],
-    printable: true,
-    privacyNote: "Saved only in your browser's local storage.",
-  },
-  {
-    slug: "monthly-planner",
-    name: "Monthly Planner",
-    shortDescription:
-      "Organize monthly goals, key dates, and deliverables in a clean printable grid.",
-    category: "productivity",
-    keywords: ["month plan", "monthly goals", "printable calendar plan"],
-    componentKey: "planner-tool",
-    config: { plannerType: "monthly" },
-    relatedSlugs: ["weekly-planner", "goal-planner", "academic-planner"],
-    printable: true,
-    privacyNote: "Saved only in your browser's local storage.",
-  },
-  {
-    slug: "meeting-agenda-generator",
-    name: "Meeting Agenda Generator",
-    shortDescription:
-      "Build a structured meeting agenda with time-boxed topics and copy or print it.",
-    category: "productivity",
-    keywords: ["agenda builder", "meeting plan", "team sync template"],
-    componentKey: "template-generator",
-    config: { pack: "meeting-agenda" },
-    relatedSlugs: [
-      "meeting-minutes-template",
-      "meeting-summary-templates",
-      "meeting-timezone-planner",
-    ],
-    printable: true,
-  },
-  {
-    slug: "meeting-minutes-template",
-    name: "Meeting Minutes Template",
-    shortDescription: "Document attendees, decisions, action items, owners, and due dates cleanly.",
-    category: "productivity",
-    keywords: ["mom template", "minutes of meeting", "action items"],
-    componentKey: "template-generator",
-    config: { pack: "meeting-minutes" },
-    relatedSlugs: [
-      "meeting-agenda-generator",
-      "meeting-summary-templates",
-      "professional-email-templates",
-    ],
-    printable: true,
-  },
-  {
-    slug: "professional-email-templates",
-    name: "Professional Email Templates",
-    shortDescription:
-      "Ready-to-customize email templates for follow-ups, introductions, updates, and requests.",
-    category: "productivity",
-    secondaryCategories: ["writing"],
-    keywords: ["work email", "business email template", "follow up email"],
-    componentKey: "template-generator",
-    config: { pack: "professional-email" },
-    relatedSlugs: [
-      "leave-application-templates",
-      "thank-you-note-templates",
-      "communication-templates",
-    ],
   },
   {
     slug: "work-timeline-generator",
@@ -297,18 +187,7 @@ export const PRODUCTIVITY_TOOLS: ToolDefinition[] = [
     category: "productivity",
     keywords: ["project roadmap", "gantt summary", "milestone chart"],
     componentKey: "timeline-generator",
-    relatedSlugs: ["client-project-timeline", "project-duration-calculator", "deadline-calculator"],
-    printable: true,
-  },
-  {
-    slug: "shift-schedule-planner",
-    name: "Shift Schedule Planner",
-    shortDescription:
-      "Assign Morning/Afternoon/Night/Off shifts across a weekly team roster and print or export CSV.",
-    category: "productivity",
-    keywords: ["duty roster", "staff schedule", "shift rotation"],
-    componentKey: "shift-planner",
-    relatedSlugs: ["working-hours-calculator", "timesheet-calculator", "weekly-planner"],
+    relatedSlugs: ["project-duration-calculator", "working-days-calculator"],
     printable: true,
   },
 ];

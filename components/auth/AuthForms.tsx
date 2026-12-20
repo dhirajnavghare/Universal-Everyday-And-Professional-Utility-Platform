@@ -489,8 +489,8 @@ export function AccountDashboard() {
         <div className="gk-card p-6 space-y-4">
           <h2 className="text-xl font-bold text-[var(--fg)]">You are browsing as a guest</h2>
           <p className="text-sm text-[var(--fg-muted)]">
-            All 144 tools work without signing in. Your favourites, checklists, planners, and
-            trackers are saved locally in this browser ({localCount} local{" "}
+            All tools work without signing in. Your favourites, checklists, planners, and trackers
+            are saved locally in this browser ({localCount} local{" "}
             {localCount === 1 ? "item" : "items"} found).
           </p>
           <div className="flex flex-wrap gap-3">

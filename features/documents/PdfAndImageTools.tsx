@@ -560,6 +560,9 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
             <p className="text-xs text-amber-800">
               Scan compression rasterizes pages to JPEG (up to 50 pages) for major size reduction on
               scanned documents, which removes selectable text.
+              {items[0] && items[0].file.size > 10 * 1024 * 1024
+                ? " Large file (>10 MB) — may use substantial RAM on older mobile browsers."
+                : ""}
             </p>
           )}
         </div>
@@ -902,6 +905,14 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
   const [lockAspect, setLockAspect] = useState(true);
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0, w: 800, h: 800 });
+  const cropContainerRef = useRef<HTMLDivElement>(null);
+  const cropDragRef = useRef<{
+    pointerId: number;
+    startClientX: number;
+    startClientY: number;
+    startX: number;
+    startY: number;
+  } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState("");
   const [warning, setWarning] = useState<string | null>(null);
@@ -1321,23 +1332,68 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
           </div>
 
           {origPreview && (
-            <div className="relative inline-block max-w-full overflow-hidden rounded-xl border border-[var(--border-strong)] bg-slate-900">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={origPreview}
-                alt="Crop preview"
-                className="block max-h-80 w-auto opacity-60"
-              />
+            <div className="space-y-1.5">
+              <p className="text-xs text-[var(--fg-muted)]">
+                Drag the highlighted box on the image (mouse or touch) or fine-tune offsets above.
+              </p>
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute border-2 border-amber-400 bg-transparent shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]"
-                style={{
-                  left: `${Math.max(0, Math.min(100, (crop.x / natural.w) * 100))}%`,
-                  top: `${Math.max(0, Math.min(100, (crop.y / natural.h) * 100))}%`,
-                  width: `${Math.max(0, Math.min(100, (crop.w / natural.w) * 100))}%`,
-                  height: `${Math.max(0, Math.min(100, (crop.h / natural.h) * 100))}%`,
-                }}
-              />
+                ref={cropContainerRef}
+                className="relative inline-block max-w-full overflow-hidden rounded-xl border border-[var(--border-strong)] bg-slate-900 select-none touch-none"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={origPreview}
+                  alt="Crop preview"
+                  draggable={false}
+                  className="block max-h-80 w-auto opacity-60"
+                />
+                <div
+                  role="application"
+                  aria-label="Draggable crop selection area"
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    cropDragRef.current = {
+                      pointerId: e.pointerId,
+                      startClientX: e.clientX,
+                      startClientY: e.clientY,
+                      startX: crop.x,
+                      startY: crop.y,
+                    };
+                  }}
+                  onPointerMove={(e) => {
+                    const drag = cropDragRef.current;
+                    const rect = cropContainerRef.current?.getBoundingClientRect();
+                    if (
+                      !drag ||
+                      drag.pointerId !== e.pointerId ||
+                      !rect ||
+                      !rect.width ||
+                      !rect.height
+                    )
+                      return;
+                    const dx = ((e.clientX - drag.startClientX) / rect.width) * natural.w;
+                    const dy = ((e.clientY - drag.startClientY) / rect.height) * natural.h;
+                    setCrop((prev) => ({
+                      ...prev,
+                      x: Math.round(Math.max(0, Math.min(natural.w - prev.w, drag.startX + dx))),
+                      y: Math.round(Math.max(0, Math.min(natural.h - prev.h, drag.startY + dy))),
+                    }));
+                  }}
+                  onPointerUp={() => {
+                    cropDragRef.current = null;
+                  }}
+                  onPointerCancel={() => {
+                    cropDragRef.current = null;
+                  }}
+                  className="absolute cursor-move border-2 border-amber-400 bg-transparent shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]"
+                  style={{
+                    left: `${Math.max(0, Math.min(100, (crop.x / natural.w) * 100))}%`,
+                    top: `${Math.max(0, Math.min(100, (crop.y / natural.h) * 100))}%`,
+                    width: `${Math.max(0, Math.min(100, (crop.w / natural.w) * 100))}%`,
+                    height: `${Math.max(0, Math.min(100, (crop.h / natural.h) * 100))}%`,
+                  }}
+                />
+              </div>
             </div>
           )}
         </div>

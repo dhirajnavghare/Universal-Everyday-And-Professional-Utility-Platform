@@ -18,13 +18,20 @@ export function UnitConverterTool({
   unitCategory = "length",
   defaultFrom = "km",
   defaultTo = "mi",
+  showTabs = false,
 }: {
   unitCategory?: string;
   defaultFrom?: string;
   defaultTo?: string;
+  showTabs?: boolean;
 }) {
   const prefs = useUserPreferences();
-  const cat = (unitCategory in UNIT_DEFINITIONS ? unitCategory : "length") as UnitCategory;
+  const [selectedCat, setSelectedCat] = useState<UnitCategory>(
+    (unitCategory in UNIT_DEFINITIONS ? unitCategory : "length") as UnitCategory
+  );
+  const cat = showTabs
+    ? selectedCat
+    : ((unitCategory in UNIT_DEFINITIONS ? unitCategory : "length") as UnitCategory);
   const units = UNIT_DEFINITIONS[cat];
   const [value, setValue] = useState("1");
   const [overrideFrom, setOverrideFrom] = useState<string | null>(null);
@@ -37,7 +44,9 @@ export function UnitConverterTool({
         ? "mi"
         : cat === "weight" && prefs.measurementSystem === "imperial"
           ? "lb"
-          : defaultFrom || units[0]?.id || "";
+          : showTabs
+            ? units[0]?.id || ""
+            : defaultFrom || units[0]?.id || "";
   const prefTo =
     cat === "temperature" && prefs.temperatureUnit === "F"
       ? "c"
@@ -45,10 +54,12 @@ export function UnitConverterTool({
         ? "km"
         : cat === "weight" && prefs.measurementSystem === "imperial"
           ? "kg"
-          : defaultTo || units[1]?.id || "";
+          : showTabs
+            ? units[1]?.id || units[0]?.id || ""
+            : defaultTo || units[1]?.id || "";
 
-  const fromId = overrideFrom ?? prefFrom;
-  const toId = overrideTo ?? prefTo;
+  const fromId = overrideFrom && units.some((u) => u.id === overrideFrom) ? overrideFrom : prefFrom;
+  const toId = overrideTo && units.some((u) => u.id === overrideTo) ? overrideTo : prefTo;
   const setFromId = (id: string) => setOverrideFrom(id);
   const setToId = (id: string) => setOverrideTo(id);
 
@@ -70,6 +81,40 @@ export function UnitConverterTool({
 
   return (
     <div className="space-y-6">
+      {showTabs && (
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Unit categories">
+          {(
+            [
+              ["length", "Length"],
+              ["weight", "Weight"],
+              ["temperature", "Temperature"],
+              ["volume", "Volume"],
+              ["speed", "Speed"],
+              ["storage", "Digital Storage"],
+              ["cooking", "Cooking"],
+            ] as Array<[UnitCategory, string]>
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={cat === id}
+              onClick={() => {
+                setSelectedCat(id);
+                setOverrideFrom(null);
+                setOverrideTo(null);
+              }}
+              className={
+                cat === id
+                  ? "gk-btn-primary min-h-[36px] text-xs px-3"
+                  : "gk-btn-secondary min-h-[36px] text-xs px-3"
+              }
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto_1fr] items-end">
         <div>
           <label className="gk-label" htmlFor="uc-val">

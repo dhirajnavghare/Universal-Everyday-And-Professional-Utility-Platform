@@ -82,9 +82,9 @@ export default function PrivacyPage() {
           do not send verification, newsletter, or marketing emails. Password reset tokens are
           single-use, stored hashed, and expire after 30 minutes. Only one strictly necessary
           session cookie (<code>fut_session</code>) is set when you sign in. Third-party analytics
-          and advertising remain disabled by default (<code>NEXT_PUBLIC_ADSENSE_ENABLED=false</code>
-          ). If advertising or affiliate links are enabled later, this policy will be updated
-          beforehand to disclose cookie usage and opt-out controls.
+          and advertising are not active on this site. If advertising or affiliate links are ever
+          enabled in the future, this policy will be updated beforehand to disclose cookie usage and
+          opt-out controls.
         </p>
       </section>
 

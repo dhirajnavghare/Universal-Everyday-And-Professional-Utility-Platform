@@ -33,7 +33,7 @@ const MCP_TOOLS = [
   {
     name: "search_tools",
     description:
-      "Search the 144 free browser-first utility tools by name, synonym, category, or natural-language task.",
+      "Search the 85 free browser-first utility tools by name, synonym, category, or natural-language task.",
     inputSchema: {
       type: "object",
       properties: {

@@ -21,10 +21,6 @@ export const SITE_CONFIG = {
   creatorUrl: "https://dhirajnavghare.com",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
   sameAs: parseSameAs(),
-  monetization: {
-    adsenseEnabled: process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true",
-    adsenseClientId: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "",
-  },
 } as const;
 
 export type CategorySlug =
@@ -107,7 +103,7 @@ export const CATEGORIES: CategoryMeta[] = [
     name: "Writing & Communication",
     shortName: "Writing",
     description:
-      "Resume content, cover letters, professional bios, leave applications, thank-you notes, and readability checks.",
+      "Interactive, live-filled templates for emails, leave requests, meeting agendas, cover letters, bios, lesson plans, and exam headers.",
     icon: "PenLine",
     accentClass: "bg-violet-50 text-violet-800 border-violet-200",
   },
@@ -116,7 +112,7 @@ export const CATEGORIES: CategoryMeta[] = [
     name: "Personal & Lifestyle",
     shortName: "Lifestyle",
     description:
-      "Birthdays, travel budgets, packing & shopping checklists, household maintenance, goal planner, and habit tracker.",
+      "Reusable interactive checklists with starter templates for packing, shopping, home maintenance, goals, and event planning.",
     icon: "HeartHandshake",
     accentClass: "bg-pink-50 text-pink-800 border-pink-200",
   },
@@ -125,7 +121,7 @@ export const CATEGORIES: CategoryMeta[] = [
     name: "Small Business & Freelancers",
     shortName: "Business",
     description:
-      "Profit & pricing calculators, inventory worksheets, expense tracker, cash-flow planner, hourly rates, and project timelines.",
+      "Hourly rates, itemized project & budget estimators, and invoice payment due date calculators.",
     icon: "Store",
     accentClass: "bg-orange-50 text-orange-800 border-orange-200",
   },
@@ -163,7 +159,7 @@ export const PROFESSIONS: ProfessionMeta[] = [
     slug: "employees",
     name: "Employees & Office Teams",
     description:
-      "Workday counts, timesheets, salary comparisons, leave tracking, meeting templates, and daily planners.",
+      "Workday counts, timesheets, salary comparisons, leave tracking, interactive templates, and printable planners.",
     categories: ["productivity", "writing", "finance"],
     featuredSlugs: [
       "working-days-calculator",
@@ -172,9 +168,7 @@ export const PROFESSIONS: ProfessionMeta[] = [
       "work-experience-calculator",
       "notice-period-calculator",
       "timesheet-calculator",
-      "meeting-agenda-generator",
-      "leave-application-templates",
-      "professional-email-templates",
+      "writing-templates",
       "pomodoro-timer",
     ],
   },
@@ -182,7 +176,7 @@ export const PROFESSIONS: ProfessionMeta[] = [
     slug: "teachers-students",
     name: "Teachers & Students",
     description:
-      "Configurable grading, GPA/CGPA, attendance tracking, timetables, lesson plans, and scientific calculation.",
+      "Configurable grading, GPA/CGPA, attendance tracking, study & class timetables, and scientific calculation.",
     categories: ["education", "everyday", "writing"],
     featuredSlugs: [
       "grade-calculator",
@@ -191,28 +185,23 @@ export const PROFESSIONS: ProfessionMeta[] = [
       "attendance-percentage-calculator",
       "marks-calculator",
       "scientific-calculator",
-      "random-student-selector",
       "study-timetable",
-      "lesson-planner",
-      "multiplication-tables",
+      "writing-templates",
     ],
   },
   {
     slug: "accountants-finance",
     name: "Accountants & Finance",
     description:
-      "Budgets, expense splitting, compound interest, profit margins, markups, break-even, and cash-flow planning.",
+      "Budgets, expense splitting, compound interest, profit margins, markups, and break-even calculations.",
     categories: ["finance", "business"],
     featuredSlugs: [
       "monthly-budget-planner",
       "expense-splitter",
       "profit-margin-calculator",
-      "markup-calculator",
       "break-even-calculator",
       "compound-interest-calculator",
       "simple-interest-calculator",
-      "cash-flow-planner",
-      "expense-tracker",
       "percentage-calculator",
     ],
   },
@@ -220,18 +209,14 @@ export const PROFESSIONS: ProfessionMeta[] = [
     slug: "business-freelancers",
     name: "Business Owners & Freelancers",
     description:
-      "Project estimates, hourly rates, pricing, inventory worksheets, expense trackers, and payment due dates.",
+      "Project estimates, hourly rates, profit margin/markup, work timelines, and invoice payment due dates.",
     categories: ["business", "finance", "documents"],
     featuredSlugs: [
       "hourly-rate-calculator",
       "freelance-project-estimator",
-      "pricing-calculator",
-      "profit-calculator",
+      "profit-margin-calculator",
       "payment-due-date-calculator",
-      "inventory-worksheet",
-      "expense-tracker",
-      "cash-flow-planner",
-      "client-project-timeline",
+      "work-timeline-generator",
       "break-even-calculator",
     ],
   },
@@ -239,17 +224,16 @@ export const PROFESSIONS: ProfessionMeta[] = [
     slug: "families-seniors",
     name: "Homemakers, Families & Seniors",
     description:
-      "Large, simple everyday helpers for bills, cooking units, household budgets, age, dates, and checklists.",
+      "Simple everyday helpers for bills, unit conversions, household budgets, age, dates, and reusable checklists.",
     categories: ["everyday", "lifestyle", "finance"],
     featuredSlugs: [
       "age-calculator",
-      "cooking-measurement-converter",
+      "unit-converter",
       "unit-price-comparison",
       "bill-splitter",
       "monthly-budget-planner",
       "electricity-bill-estimator",
-      "shopping-checklist",
-      "household-maintenance-checklist",
+      "checklists",
       "number-to-words-converter",
     ],
   },
@@ -267,21 +251,20 @@ export const TOOL_COLLECTIONS: CollectionMeta[] = [
     slug: "household-planning-kit",
     title: "Household & Budget Planning Kit",
     description:
-      "Plan monthly budgets, split shared expenses, estimate electricity & fuel costs, and organize shopping.",
+      "Plan monthly budgets, split shared expenses, estimate electricity & fuel costs, and keep reusable checklists.",
     toolSlugs: [
       "monthly-budget-planner",
-      "household-expense-planner",
       "expense-splitter",
       "electricity-bill-estimator",
       "fuel-cost-calculator",
-      "shopping-checklist",
+      "checklists",
     ],
   },
   {
     slug: "pdf-document-kit",
     title: "Local PDF & Image Toolkit",
     description:
-      "Merge, split, rotate, extract, compress, and convert files right inside your browser without uploads.",
+      "Merge, split (ZIP), rotate, extract, compress, and convert files right inside your browser without uploads.",
     toolSlugs: [
       "pdf-merge",
       "pdf-split",
@@ -297,28 +280,26 @@ export const TOOL_COLLECTIONS: CollectionMeta[] = [
     slug: "job-switch-kit",
     title: "Job Change & Career Toolkit",
     description:
-      "Estimate experience, notice period dates, salary comparisons, resume copy, and cover letters.",
+      "Estimate experience, notice period dates, salary comparisons, and live-filled career/leave templates.",
     toolSlugs: [
       "work-experience-calculator",
       "notice-period-calculator",
       "salary-comparison-calculator",
       "salary-increment-calculator",
-      "resume-content-builder",
-      "cover-letter-builder",
+      "writing-templates",
     ],
   },
   {
     slug: "freelancer-planning-kit",
     title: "Freelancer & Small Business Planning Kit",
     description:
-      "Estimate project scopes, calculate hourly rates, track expenses, manage stock, and plan payment due dates.",
+      "Estimate project scopes, calculate hourly rates, check margins/markup, and plan payment due dates.",
     toolSlugs: [
       "hourly-rate-calculator",
       "freelance-project-estimator",
-      "pricing-calculator",
-      "expense-tracker",
-      "inventory-worksheet",
+      "profit-margin-calculator",
       "payment-due-date-calculator",
+      "break-even-calculator",
     ],
   },
 ];

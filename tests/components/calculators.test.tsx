@@ -3,15 +3,16 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   AgeCalculatorTool,
-  GstCalculatorTool,
   PercentageCalculatorTool,
+  SimpleInterestTool,
 } from "@/features/calculators/EverydayToolsA";
-import { EmiCalculatorTool } from "@/features/finance/FinanceTools";
+import { UnitConverterTool } from "@/features/calculators/EverydayToolsB";
+import { MarginMarkupTool } from "@/features/finance/FinanceTools";
 import { WorkingDaysTool } from "@/features/productivity/ProductivityToolsA";
-import { JwtDecoderTool, PasswordGeneratorTool } from "@/features/developer/SecurityAndRef";
 import { TextCounterTool } from "@/features/documents/TextTools";
-import { BmiCalculatorTool } from "@/features/lifestyle/LifestyleTools";
-import { BusinessDocGeneratorTool } from "@/features/business/BusinessTools";
+import { TemplateGeneratorTool } from "@/features/writing/WritingTools";
+import { ChecklistPlannerTool } from "@/features/lifestyle/LifestyleTools";
+import { LineItemEstimatorTool, PaymentDueDateTool } from "@/features/business/BusinessTools";
 import { CopyButton } from "@/components/tools/ActionButtons";
 
 describe("Interactive Tool Components (React Testing Library)", () => {
@@ -27,30 +28,29 @@ describe("Interactive Tool Components (React Testing Library)", () => {
     await user.type(asOf, "2025-01-01");
     expect(screen.getByText("25y 0m 0d")).toBeInTheDocument();
 
-    // Invalid: DOB after asOf
     await user.clear(dob);
     await user.type(dob, "2030-01-01");
     expect(screen.getByText(/on or before the target date/i)).toBeInTheDocument();
 
-    // Reset restores valid default
     await user.click(screen.getByRole("button", { name: /Reset/i }));
     expect(screen.queryByText(/on or before the target date/i)).not.toBeInTheDocument();
   });
 
-  it("GstCalculatorTool switches rate presets and inclusive/exclusive modes", async () => {
+  it("SimpleInterestTool updates maturity value and shows formula", async () => {
     const user = userEvent.setup();
-    render(<GstCalculatorTool />);
+    render(<SimpleInterestTool />);
+    const p = screen.getByLabelText("Principal Amount");
+    const r = screen.getByLabelText("Annual Rate (%)");
+    const t = screen.getByLabelText("Time Period (Years)");
 
-    const amt = screen.getByLabelText("Amount");
-    await user.clear(amt);
-    await user.type(amt, "1000");
-    await user.click(screen.getByRole("button", { name: "18% GST" }));
-    expect(screen.getByText(/₹1,180\.00/)).toBeInTheDocument();
-
-    await user.selectOptions(screen.getByLabelText("Calculation Mode"), "inclusive");
-    await user.clear(amt);
-    await user.type(amt, "1180");
-    expect(screen.getByText(/₹1,000\.00/)).toBeInTheDocument();
+    await user.clear(p);
+    await user.type(p, "10000");
+    await user.clear(r);
+    await user.type(r, "10");
+    await user.clear(t);
+    await user.type(t, "2");
+    expect(screen.getByText(/12,000\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/Formula: SI =/i)).toBeInTheDocument();
   });
 
   it("PercentageCalculatorTool handles zero division safely", async () => {
@@ -62,24 +62,22 @@ describe("Interactive Tool Components (React Testing Library)", () => {
     expect(screen.getAllByText(/Cannot divide by 0/i).length).toBeGreaterThanOrEqual(1);
   });
 
-  it("EmiCalculatorTool updates live EMI when inputs change and rejects zero principal", async () => {
+  it("UnitConverterTool switches category tabs cleanly", async () => {
     const user = userEvent.setup();
-    render(<EmiCalculatorTool />);
-    const p = screen.getByLabelText("Loan Amount");
-    const r = screen.getByLabelText("Interest Rate (% / yr)");
-    const y = screen.getByLabelText("Tenure (Years)");
+    render(<UnitConverterTool showTabs />);
+    await user.click(screen.getByRole("tab", { name: "Temperature" }));
+    expect(screen.getByRole("tab", { name: "Temperature" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(screen.getByLabelText("From")).toBeInTheDocument();
+  });
 
-    await user.clear(p);
-    await user.type(p, "100000");
-    await user.clear(r);
-    await user.type(r, "12");
-    await user.clear(y);
-    await user.type(y, "1");
-    expect(screen.getByText(/8,884\.88/)).toBeInTheDocument();
-
-    await user.clear(p);
-    await user.type(p, "0");
-    expect(screen.getByText(/positive loan amount/i)).toBeInTheDocument();
+  it("MarginMarkupTool computes profit and margin", () => {
+    render(<MarginMarkupTool mode="margin" />);
+    expect(screen.getByText("400")).toBeInTheDocument();
+    expect(screen.getByText("33.33%")).toBeInTheDocument();
+    expect(screen.getByText("50%")).toBeInTheDocument();
   });
 
   it("WorkingDaysTool toggles weekend days interactively", async () => {
@@ -89,23 +87,6 @@ describe("Interactive Tool Components (React Testing Library)", () => {
     expect(satBtn).toHaveAttribute("aria-pressed", "true");
     await user.click(satBtn);
     expect(satBtn).toHaveAttribute("aria-pressed", "false");
-  });
-
-  it("JwtDecoderTool explicitly marks header and payload as not verified", () => {
-    render(<JwtDecoderTool />);
-    expect(screen.getByText(/Header \(Not verified\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Payload \(Not verified\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Unverified Decode Only/i)).toBeInTheDocument();
-  });
-
-  it("PasswordGeneratorTool shows error when all character sets are disabled", async () => {
-    const user = userEvent.setup();
-    render(<PasswordGeneratorTool />);
-    const checkboxes = screen.getAllByRole("checkbox");
-    for (const cb of checkboxes) {
-      if ((cb as HTMLInputElement).checked) await user.click(cb);
-    }
-    expect(screen.getByText(/Select at least one character set/i)).toBeInTheDocument();
   });
 
   it("TextCounterTool updates live word count and clears on Reset", async () => {
@@ -119,27 +100,36 @@ describe("Interactive Tool Components (React Testing Library)", () => {
     expect(ta).toHaveValue("");
   });
 
-  it("BmiCalculatorTool calculates BMI and category cleanly", async () => {
+  it("TemplateGeneratorTool live-fills placeholders from structured fields", async () => {
     const user = userEvent.setup();
-    render(<BmiCalculatorTool />);
-    expect(screen.getByText("Normal weight")).toBeInTheDocument();
-    const weight = screen.getByDisplayValue("70");
-    await user.clear(weight);
-    await user.type(weight, "80");
-    // 80 / (1.72^2) = 27.0 -> Overweight
-    expect(screen.getByText("Overweight")).toBeInTheDocument();
-    await user.clear(weight);
-    await user.type(weight, "90");
-    // 90 / (1.72^2) = 30.4 -> Obese range
-    expect(screen.getByText("Obese range")).toBeInTheDocument();
+    render(<TemplateGeneratorTool />);
+    await user.type(screen.getByLabelText("Your Name"), "Asha Kulkarni");
+    await user.type(screen.getByLabelText("Recipient / Class"), "Rohan Mehta");
+    const output = screen.getByLabelText(/Ready-to-use output/i) as HTMLTextAreaElement;
+    expect(output.value).toContain("Asha Kulkarni");
+    expect(output.value).toContain("Rohan Mehta");
   });
 
-  it("BusinessDocGeneratorTool adds line items and recomputes total", async () => {
+  it("ChecklistPlannerTool switches starter preset tabs and adds items", async () => {
     const user = userEvent.setup();
-    render(<BusinessDocGeneratorTool docType="Invoice" />);
-    expect(screen.getByText("INVOICE")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Add Line Item/i }));
-    expect(screen.getAllByLabelText("Remove line item")).toHaveLength(3);
+    render(<ChecklistPlannerTool preset="packing" />);
+    await user.click(screen.getByRole("tab", { name: "Shopping" }));
+    expect(screen.getByText(/Fruits & vegetables/i)).toBeInTheDocument();
+    await user.type(screen.getByLabelText("New checklist item"), "Tea leaves{Enter}");
+    expect(screen.getByText("Tea leaves")).toBeInTheDocument();
+  });
+
+  it("LineItemEstimatorTool switches presets and PaymentDueDateTool computes Net 30", async () => {
+    const user = userEvent.setup();
+    render(<LineItemEstimatorTool />);
+    await user.click(screen.getByRole("tab", { name: "Travel Budget" }));
+    expect(screen.getByDisplayValue("Flights / Train")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Add Item/i }));
+    expect(screen.getByDisplayValue("New Item")).toBeInTheDocument();
+
+    render(<PaymentDueDateTool />);
+    await user.click(screen.getByRole("button", { name: "Net 15" }));
+    expect(screen.getByText(/Due Date \(Net 15\)/i)).toBeInTheDocument();
   });
 
   it("CopyButton handles clipboard success cleanly", async () => {

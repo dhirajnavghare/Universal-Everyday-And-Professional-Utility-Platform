@@ -58,7 +58,7 @@ test.describe("Complete User Journeys (zero login, zero console errors)", () => 
     // Natural-language query + keyboard Enter
     await search.fill("Calculate working days");
     await expect(
-      page.getByRole("option", { name: /Working Days Calculator/i }).first()
+      page.getByRole("option", { name: /Working & Business Days Calculator/i }).first()
     ).toBeVisible();
     await search.press("Enter");
     await expect(page).toHaveURL(/\/tools\/working-days-calculator$/);
@@ -73,13 +73,17 @@ test.describe("Complete User Journeys (zero login, zero console errors)", () => 
     request,
   }) => {
     await page.goto("/tools/age-calculator");
-    await expect(page).toHaveTitle(/Age Calculator/i);
+    await expect(page).toHaveTitle(/Age & Birthday Calculator/i);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     expect(canonical).toContain("/tools/age-calculator");
     const desc = await page.locator('meta[name="description"]').getAttribute("content");
     expect(desc?.length).toBeGreaterThan(30);
-    const ldCount = await page.locator('script[type="application/ld+json"]').count();
-    expect(ldCount).toBeGreaterThanOrEqual(2);
+    const ldRaw = await page.locator('script[type="application/ld+json"]').first().textContent();
+    const ldParsed = JSON.parse(ldRaw ?? "{}") as { "@graph"?: Array<{ "@type"?: string }> };
+    const ldTypes = (ldParsed["@graph"] ?? []).map((n) => n["@type"]);
+    expect(ldTypes).toContain("WebApplication");
+    expect(ldTypes).toContain("BreadcrumbList");
+    expect(ldTypes).toContain("FAQPage");
 
     // Legal pages
     for (const p of ["/privacy", "/terms", "/disclaimer", "/contact", "/about"]) {

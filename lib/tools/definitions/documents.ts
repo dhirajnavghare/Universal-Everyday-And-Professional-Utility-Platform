@@ -157,7 +157,7 @@ export const DOCUMENT_TOOLS: ToolDefinition[] = [
   },
   {
     slug: "word-counter",
-    name: "Word Counter",
+    name: "Word & Character Counter",
     shortDescription:
       "Count words, sentences, paragraphs, lines, reading time, and speaking time live.",
     category: "documents",
@@ -165,19 +165,7 @@ export const DOCUMENT_TOOLS: ToolDefinition[] = [
     keywords: ["count words", "essay word count", "reading time"],
     componentKey: "text-counter",
     config: { focus: "words" },
-    relatedSlugs: ["character-counter", "readability-checker", "text-cleanup"],
-  },
-  {
-    slug: "character-counter",
-    name: "Character Counter",
-    shortDescription:
-      "Track characters with and without spaces alongside common social/SEO character limits.",
-    category: "documents",
-    secondaryCategories: ["writing"],
-    keywords: ["char count", "letter count", "meta description length"],
-    componentKey: "text-counter",
-    config: { focus: "chars" },
-    relatedSlugs: ["word-counter", "text-case-converter", "text-cleanup"],
+    relatedSlugs: ["text-cleanup"],
   },
   {
     slug: "duplicate-line-remover",
@@ -199,7 +187,7 @@ export const DOCUMENT_TOOLS: ToolDefinition[] = [
     keywords: ["clean text", "remove extra spaces", "strip blank lines", "normalize text"],
     componentKey: "text-transform",
     config: { mode: "cleanup" },
-    relatedSlugs: ["duplicate-line-remover", "text-formatter", "text-case-converter"],
+    relatedSlugs: ["duplicate-line-remover", "text-case-converter"],
   },
   {
     slug: "text-case-converter",
@@ -210,6 +198,6 @@ export const DOCUMENT_TOOLS: ToolDefinition[] = [
     keywords: ["uppercase", "lowercase", "title case", "camelcase", "snake_case"],
     componentKey: "text-transform",
     config: { mode: "case" },
-    relatedSlugs: ["text-cleanup", "word-counter", "text-formatter"],
+    relatedSlugs: ["text-cleanup", "word-counter"],
   },
 ];
