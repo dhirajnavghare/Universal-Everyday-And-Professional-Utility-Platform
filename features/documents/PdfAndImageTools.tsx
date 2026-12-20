@@ -89,6 +89,36 @@ function makeId(): string {
     : `f-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
 }
 
+const ALLOWED_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+async function hasSupportedImageSignature(file: File): Promise<boolean> {
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (bytes.length < 4) return false;
+  // PNG: 89 50 4E 47
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    return true;
+  }
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return true;
+  }
+  // WebP: RIFF....WEBP
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return true;
+  }
+  return false;
+}
+
 async function encodeCanvasBlob(
   canvas: HTMLCanvasElement,
   mime: "image/jpeg" | "image/png" | "image/webp",
@@ -174,8 +204,8 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
         return;
       }
       if (action === "images-to-pdf") {
-        if (!f.type.startsWith("image/")) {
-          setError(`"${f.name}" is not a supported image file (PNG, JPEG, WebP).`);
+        if (!ALLOWED_IMAGE_MIMES.has(f.type) || !(await hasSupportedImageSignature(f))) {
+          setError(`"${f.name}" is not a supported PNG, JPEG, or WebP image file.`);
           return;
         }
         added.push({ id: makeId(), file: f });
@@ -882,12 +912,34 @@ export function PdfToImageTool() {
   );
 }
 
+function BitmapPreviewCanvas({
+  bitmap,
+  label,
+  className,
+}: {
+  bitmap: ImageBitmap;
+  label: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ratio = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+    canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+    const ctx = canvas.getContext("2d");
+    if (ctx) ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  }, [bitmap]);
+  return <canvas ref={ref} role="img" aria-label={label} className={className} />;
+}
+
 export function ImageTool({ action = "compress" }: { action?: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const origUrlRef = useRef<string | null>(null);
+  const origBitmapRef = useRef<ImageBitmap | null>(null);
   const outUrlRef = useRef<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [origPreview, setOrigPreview] = useState<string | null>(null);
+  const [origBitmap, setOrigBitmap] = useState<ImageBitmap | null>(null);
   const [outPreview, setOutPreview] = useState<{
     url: string;
     size: number;
@@ -919,15 +971,15 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
   const [error, setError] = useState<string | null>(null);
 
   const revokePreviews = () => {
-    if (origUrlRef.current) {
-      URL.revokeObjectURL(origUrlRef.current);
-      origUrlRef.current = null;
+    if (origBitmapRef.current) {
+      origBitmapRef.current.close();
+      origBitmapRef.current = null;
     }
     if (outUrlRef.current) {
       URL.revokeObjectURL(outUrlRef.current);
       outUrlRef.current = null;
     }
-    setOrigPreview(null);
+    setOrigBitmap(null);
     setOutPreview(null);
   };
 
@@ -977,7 +1029,7 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
       setError("Selected file is empty (0 bytes).");
       return;
     }
-    if (!f.type.startsWith("image/")) {
+    if (!ALLOWED_IMAGE_MIMES.has(f.type)) {
       setError("Please select a valid image file (PNG, JPEG, WebP).");
       return;
     }
@@ -985,11 +1037,14 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
       setError("Image exceeds 25 MB browser safety limit.");
       return;
     }
+    if (!(await hasSupportedImageSignature(f))) {
+      setError("File content does not match a supported PNG, JPEG, or WebP image.");
+      return;
+    }
     try {
       const bmp = await createImageBitmap(f);
       const nw = bmp.width;
       const nh = bmp.height;
-      bmp.close();
       setFile(f);
       setNatural({ w: nw, h: nh });
       if (activePreset.id === "custom") {
@@ -1003,9 +1058,8 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
         w: side,
         h: side,
       });
-      const url = URL.createObjectURL(f);
-      origUrlRef.current = url;
-      setOrigPreview(url);
+      origBitmapRef.current = bmp;
+      setOrigBitmap(bmp);
     } catch {
       setFile(null);
       setNatural(null);
@@ -1331,7 +1385,7 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
             </div>
           </div>
 
-          {origPreview && (
+          {origBitmap && (
             <div className="space-y-1.5">
               <p className="text-xs text-[var(--fg-muted)]">
                 Drag the highlighted box on the image (mouse or touch) or fine-tune offsets above.
@@ -1340,12 +1394,10 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
                 ref={cropContainerRef}
                 className="relative inline-block max-w-full overflow-hidden rounded-xl border border-[var(--border-strong)] bg-slate-900 select-none touch-none"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={origPreview}
-                  alt="Crop preview"
-                  draggable={false}
-                  className="block max-h-80 w-auto opacity-60"
+                <BitmapPreviewCanvas
+                  bitmap={origBitmap}
+                  label="Crop preview"
+                  className="block max-h-80 max-w-full h-auto w-auto opacity-60"
                 />
                 <div
                   role="application"
@@ -1399,19 +1451,18 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
         </div>
       )}
 
-      {action !== "crop" && (origPreview || outPreview) && (
+      {action !== "crop" && (origBitmap || outPreview) && (
         <div className="grid gap-4 sm:grid-cols-2">
-          {origPreview && file && (
+          {origBitmap && file && (
             <figure className="rounded-xl border border-[var(--border)] p-3 space-y-2">
               <figcaption className="text-xs font-semibold text-[var(--fg-muted)]">
                 Original · {formatBytes(file.size)}
                 {natural ? ` · ${natural.w}×${natural.h}px` : ""}
               </figcaption>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={origPreview}
-                alt="Original upload preview"
-                className="max-h-56 w-auto mx-auto rounded"
+              <BitmapPreviewCanvas
+                bitmap={origBitmap}
+                label="Original upload preview"
+                className="max-h-56 max-w-full h-auto w-auto mx-auto rounded"
               />
             </figure>
           )}
