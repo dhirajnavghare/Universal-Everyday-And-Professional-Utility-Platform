@@ -126,13 +126,13 @@ Under Indian law, **no statute requires incorporating a company or LLP merely to
 | --- | --- | --- | --- | --- |
 | **Core Calculators, Converters, Dev Tools, Writing Templates** | User inputs (numbers, text, code, regex) | **User's browser only** (zero `fetch()` calls in tool code) | Compute outputs locally | Not stored remotely; cleared on tab close |
 | **PDF & Image Tools (`pdf-lib`, `pdfjs-dist`, Canvas)** | Selected local files (`≤ 25 MB`) | **User's browser only** (self-hosted `/pdf.worker.min.mjs`) | Merge, split, compress, extract, rotate, convert | Not uploaded; object URLs revoked after use |
-| **Favourites, Recents, Planners, Checklists, Habits, Priority Matrix, Inventory, Expense Tracker** | Optional user entries & preferences | **Browser `localStorage`** (guests) or **Hostinger MySQL** (`user_data`, signed-in users) | Convenience & optional cross-device sync | Local until cleared, or deleted with account via `/account` |
+| **Favourites, Recents, Saved Notes, Preferences, Planners, Checklists, Timetables, Priority Matrix** _(plus any legacy synced items)_ | Optional user entries & preferences | **Browser `localStorage`** (guests) or **Hostinger MySQL** (`user_data`, signed-in users) | Convenience & optional cross-device sync | Local until cleared, or deleted with account via `/account` |
 | **Optional User Accounts (`/login`, `/register`, `/account`)** | Email address, optional display name, salted `scrypt` password hash, SHA-256 hashed session token (`fut_session` `HttpOnly` cookie, 30 days) & single-use reset token (30 min) | Next.js runtime + Hostinger MySQL (`mysql2`; local `.auth-data/` fallback in dev/tests) | Optional sign-in & password reset | Retained until user deletes account via `/account` (cascades all rows) |
 | **Password Reset Email (Hostinger SMTP)** | Account holder's email + single-use reset URL | Hostinger SMTP (`nodemailer`) | **Password reset only** (no verification, marketing, or newsletter emails) | Per mail-provider delivery logs |
 | **Hostinger Web Hosting / HTTP Requests** | IP address, request URL, timestamp, HTTP status, user agent | Hostinger (hosting provider) | Serving pages, security, reliability | Per Hostinger server log retention (verify exact period in hPanel) |
 | **Optional Cloudflare DNS/CDN (if enabled later)** | Request metadata / IP | Cloudflare | CDN / DDoS protection | Per Cloudflare policy |
 | **Contact Email (`NEXT_PUBLIC_CONTACT_EMAIL`, not yet set)** | Whatever sender emails directly | Owner's email provider | Responding to bug reports / privacy requests | Retain only as needed to resolve inquiry |
-| **Analytics / Advertising / External AI** | **None currently** (`NEXT_PUBLIC_ADSENSE_ENABLED=false`; zero analytics scripts; zero AI APIs) | N/A | Disabled in v1 | N/A |
+| **Analytics / Advertising / External AI** | **None currently** (zero ad flags/scripts, zero analytics scripts, zero AI APIs) | N/A | Disabled in v1 | N/A |
 
 ---
 
@@ -180,28 +180,28 @@ Under Indian law, **no statute requires incorporating a company or LLP merely to
 
 ---
 
-## H. Feature-Level Legal Risk Assessment (Post-Pruning: 144 Safe Tools Retained)
+## H. Feature-Level Legal Risk Assessment (Post-Pruning & Consolidation: 85 Safe Tools Retained)
 
-Following online legal-risk research (SEBI Investment Advisers Regulations, Advocates Act 1961, CA Act 1949, CGST Act 2017 invoicing/IRN rules, NMC medical-advice risks, Income-tax Act 2025 churn, and credential-paste liability), **20 higher-risk tools were removed** from the registry, renderer, navigation, and sitemap (returning HTTP `404`):
+Following online legal-risk research (SEBI Investment Advisers Regulations, Advocates Act 1961, CA Act 1949, CGST Act 2017 invoicing/IRN rules, NMC medical-advice risks, Income-tax Act 2025 churn, and credential-paste liability), **20 higher-risk tools were removed** from the registry, renderer, navigation, and sitemap (returning HTTP `404`), and later clutter/duplicate utilities were pruned or consolidated into unified workspaces (with **49 permanent `301` redirects** in `next.config.ts` preserving old URLs):
 - **Tax / Statutory Billing (8):** `tax-estimator`, `gst-calculator`, `salary-calculator`, `gross-net-salary-estimator`, `invoice-generator`, `quotation-generator`, `estimate-generator`, `purchase-order-template`
 - **Loan / Investment Projections (6):** `sip-calculator`, `emi-calculator`, `loan-amortization-calculator`, `loan-comparison-calculator`, `savings-goal-calculator`, `inflation-calculator`
 - **Health / Medical-Adjacent (3):** `bmi-calculator`, `calorie-calculator`, `water-intake-calculator`
 - **Legal/Regulatory Letters & Credential/Security (3):** `formal-letter-templates`, `jwt-decoder`, `password-generator`
 
 > [!NOTE]
-> Unused legacy React exports and calculation helpers for the removed 20 tools still sit unreachable inside `features/` and `lib/engines/` (covered by unit/component tests, never routed or rendered by `ToolRenderer.tsx`).
+> Unused legacy React exports and calculation helpers for the removed higher-risk tools and pruned clutter utilities have been deleted from `features/` and `lib/engines/`. Consolidated slugs (`49` pairs) return permanent `301` redirects in `next.config.ts`.
 
 | Category | Key Tools Retained | Legal Risk | Required Safeguards (Verified in App) |
 | --- | --- | --- | --- |
-| Everyday (`25`) | Age, Dates, Units, Percentage, Ratio, Discount, SI/CI | Low | Pure math/date/unit conversions |
-| Productivity (`24`) | Working Days, Leave, Notice, Salary Hike, Planners | Low | Configurable weekends/holidays; local-only storage note |
-| Developer (`26`) | Formatters, Base64, URL, UUID, Hash, Regex, Cron, Diff, QR | Low-Med | Zero server upload; `DOMPurify`-sanitized Markdown |
-| Education (`17`) | Marks, Grades, GPA, CGPA, Timetables, Templates | Low | Editable grading scale & CGPA multiplier disclaimer |
-| Finance (`9`) | Monthly Budget, Expense Splitter, Margin, Markup, Break-Even, Fuel, Electricity, Renovation | Low | Basic arithmetic/budgeting only; non-advice disclaimers |
-| Documents (`16`) | PDF Merge/Split/Compress/Extract/Rotate/To-Img, Image Tools | Low-Med (privacy/files) | Local browser processing, `%PDF-` magic-byte check, 0-byte & 25 MB limits, zero server retention |
-| Writing (`9`) | Resume, Cover Letter, Bio, Email/Leave/Meeting Templates, Readability | Low | Templates flagged as starting points; offline rule-based readability (no external AI) |
-| Lifestyle (`9`) | Birthday, Cooking, Travel Budget, Packing/Shopping/Maintenance Checklists, Habits | Low | Non-medical everyday checklists & converters; local-only data |
-| Business (`9`) | Profit, Pricing, Inventory, Expense Tracker, Cash Flow, Hourly Rate, Timeline, Due Date | Low | Internal planning worksheets only (no statutory tax invoicing) |
+| Everyday (`18`) | Age & Birthday, Dates, Unified Unit Converter, Percentage, Ratio, Discount, SI/CI, Timers, Clocks | Low | Pure math/date/unit conversions |
+| Productivity (`16`) | Working/Business Days, Timesheet, Overtime, Leave, Notice, Salary Hike/Compare, Priority Matrix, Pomodoro, Planner | Low | Configurable weekends/holidays; local-only storage note |
+| Developer (`19`) | JSON/XML/YAML/HTML/CSS/JS/SQL Formatters, Base64, URL, UUID, Hash, Regex, Cron, Timestamp, Color, Diff, CSV↔JSON, QR | Low-Med | Zero server upload; `DOMPurify`-sanitized Markdown |
+| Education (`6`) | Marks & Average, Grades, GPA, CGPA, Study Timetable, Scientific Calculator | Low | Editable grading scale & CGPA multiplier disclaimer |
+| Finance (`6`) | Monthly Budget, Expense Splitter, Margin/Markup, Break-Even, Fuel, Electricity | Low | Basic arithmetic/budgeting only; non-advice disclaimers |
+| Documents (`15`) | PDF Merge/Split/Compress/Extract/Rotate/Metadata/Watermark/To-Img, Image Compress/Resize/Crop/Convert, Word Counter, Case/Text Cleanup | Low-Med (privacy/files) | Local browser processing, `%PDF-` / PNG / JPEG / WebP magic-byte checks, 0-byte & 25 MB limits, zero server retention |
+| Writing (`1`) | Unified Live-Filled Templates (emails, leave requests, agendas, cover letters, bios, lesson plans, worksheets, exam headers) | Low | Templates flagged as starting points; local-only fill & copy |
+| Lifestyle (`1`) | Unified Reusable Checklists (packing, shopping, maintenance, goals, assignments, date plan) | Low | Non-medical everyday checklists; local-only / optional sync |
+| Business (`3`) | Hourly Rate, Itemized Project/Budget Estimator (freelance, renovation, travel), Payment Due Date | Low | Internal planning worksheets only (no statutory tax invoicing) |
 
 **Features Intentionally Kept Out of Scope (Minimize Legal Risk):**
 Mandatory registration/paywalls, tutor-student matching, job recruitment/placement, buyer-seller marketplace, payment collection, holding customer funds, lending, investment execution or projections, statutory tax/GST invoicing, medical/health estimates or diagnoses, formal legal letter templates/advice, credential/password/JWT handling, marketing/verification email blasts, cloud storage of sensitive documents, KYC/identity verification, unmoderated public uploads, public UGC/comments, and GPS/location tracking.
@@ -217,7 +217,7 @@ Mandatory registration/paywalls, tutor-student matching, job recruitment/placeme
 - `/contact` — Operator & Grievance/Privacy contact placeholder driven by `NEXT_PUBLIC_CONTACT_EMAIL` (`app/contact/page.tsx`)
 
 > [!CAUTION]
-> All legal pages carry explicit **"Initial Draft — Legal Review Required"** notices and intentionally contain **no fabricated addresses, registrations, PANs, phone numbers, or certifications**.
+> Legal pages intentionally contain **no fabricated addresses, registrations, PANs, phone numbers, or certifications**. Have `/privacy`, `/terms`, and `/disclaimer` reviewed by qualified counsel before commercial monetization.
 
 ---
 

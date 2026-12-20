@@ -6,14 +6,15 @@ Free Utility Tools is a privacy-first, accessible, browser-first utility platfor
 
 ## Architecture
 
-- **Framework:** Next.js 16 App Router (Turbopack, Server Components by default, Client Components only for interactive workspaces; **full runtime**, NOT static export)
+- **Framework:** Next.js 16 App Router (`next build --webpack`, Server Components by default, Client Components only for interactive workspaces; **full runtime**, NOT static export)
 - **Language:** TypeScript (strict + `noUncheckedIndexedAccess`)
 - **Styling:** Tailwind CSS v4 with WCAG 2.2 AA accessible design tokens, high-contrast focus rings, large touch targets, reduced-motion support, and print stylesheets
-- **Central Tool Registry:** `lib/tools/registry.ts` (combining 9 modular definitions under `lib/tools/definitions/`) powers homepage, directory, category pages, profession pages, related tools, search, and `sitemap.xml`
+- **Central Tool Registry:** `lib/tools/registry.ts` (combining 9 modular definitions under `lib/tools/definitions/`, **85** active tools + **49** permanent `301` redirects in `next.config.ts`) powers homepage, directory, category pages, profession pages, related tools, search, `sitemap.xml`, `llms.txt`, and the read-only MCP endpoint (`/api/mcp`)
 - **Pure Calculation Engines:** `lib/engines/` (everyday, finance, productivity, education, developer, text-lifestyle) — unit-tested via Vitest
 - **Local-First Document Processing:** `pdf-lib`, `pdfjs-dist` (with self-hosted `/public/pdf.worker.min.mjs`), and HTML5 Canvas API — zero server uploads
-- **Optional Accounts & Sync:** Visitors can use every tool without logging in (guest saves stay in `localStorage`). Optional sign-in/registration syncs favourites, recents, planners, checklists, habits, timetables, priority matrix, inventory, and expense tracker using `scrypt` password hashes, hashed `HttpOnly` sessions, **Hostinger MySQL** in production (`mysql2`), and automatic local file fallback (`.auth-data/`) in dev/tests. **Hostinger SMTP (`nodemailer`) is used strictly for single-use password reset links** — no verification or marketing emails are sent.
-- **Monetization:** Disabled by default (`NEXT_PUBLIC_ADSENSE_ENABLED=false`)
+- **Agent Readiness & Discovery:** `/.well-known/mcp/server-card.json`, `/api/mcp`, `/llms.txt`, `/api/markdown` (via `Accept: text/markdown` on `/`), RFC 8288 `Link` headers, `Content-Signal` in `robots.txt`, and structured JSON-LD
+- **Optional Accounts & Sync:** Visitors can use every tool without logging in (guest saves stay in `localStorage`). Optional sign-in/registration syncs favourites, recents, saved notes, workspace preferences, planners, checklists, timetables, and priority matrix (plus any legacy synced items) using `scrypt` password hashes, hashed `HttpOnly` sessions, **Hostinger MySQL** in production (`mysql2`), and automatic local file fallback (`.auth-data/`) in dev/tests. **Hostinger SMTP (`nodemailer`) is used strictly for single-use password reset links** — no verification or marketing emails are sent.
+- **Advertising / Analytics:** None active in this deployment (zero ad scripts, analytics trackers, or external AI APIs)
 
 ## Environment Variables
 
@@ -21,12 +22,13 @@ Copy `.env.example` to `.env.local` for local development:
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Yes (prod) | `https://dhiraj.app` | Canonical URLs, Open Graph, `sitemap.xml`, `robots.txt` |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | Recommended | _(empty)_ | Displayed on `/contact` and `/privacy` once verified |
-| `NEXT_PUBLIC_ADSENSE_ENABLED` | No | `false` | Feature flag for future approved advertising |
-| `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | No | _(empty)_ | Future approved AdSense client ID |
-| `MYSQL_HOST` / `MYSQL_PORT` / `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | Yes (prod accounts) | _(empty)_ | Hostinger MySQL for persistent accounts & synced data (falls back to `.auth-data/` JSON locally) |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | Yes (password reset) | `smtp.hostinger.com:465` | Hostinger SMTP used **only** for password reset emails |
+| `NEXT_PUBLIC_SITE_URL` | Yes (prod) | `https://dhiraj.app` | Canonical URLs, Open Graph, `sitemap.xml`, `robots.txt`, `llms.txt` |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Recommended | _(empty)_ | Displayed on `/contact`, `/privacy`, footer, and JSON-LD once verified |
+| `NEXT_PUBLIC_SAME_AS` | No | _(empty)_ | Comma-separated HTTPS profile URLs added to Organization `sameAs` JSON-LD (GitHub repo & creator site included automatically) |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No | _(empty)_ | Optional Google Search Console HTML meta verification token |
+| `MYSQL_HOST` / `MYSQL_PORT` / `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` / `MYSQL_SSL` | Yes (prod accounts) | port `3306`, SSL `false` | Hostinger MySQL for persistent accounts & synced data (tables auto-create on first request; falls back to `.auth-data/` JSON locally) |
+| `AUTH_DATA_DIR` / `AUTH_STORE_MODE` | No | `.auth-data` / auto | Optional local dev/test fallback overrides when `MYSQL_*` vars are unset |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | Yes (password reset) | `smtp.hostinger.com:465` (`true`) | Hostinger SMTP used **only** for password reset emails (`SMTP_FROM` defaults to `Free Utility Tools <SMTP_USER>`) |
 
 ## Local Development & Verification
 
@@ -42,6 +44,7 @@ npm run build        # Production Next.js 16 build
 npm run check:budget # Client JS bundle budget check
 npm run verify       # Full local gate (same as CI quality-and-build job)
 npm run prepush      # Executed automatically by Husky pre-push hook
+npm run test:matrix  # Regenerate docs/TEST_COVERAGE_MATRIX.md from registry
 npm run test:e2e     # Playwright end-to-end tests (requires built app)
 npm run test:a11y    # axe-core WCAG 2.2 AA accessibility suite
 npm run validate     # verify + test:e2e + test:a11y
@@ -60,7 +63,7 @@ npm run validate     # verify + test:e2e + test:a11y
 3. Add environment variables in Hostinger Web App settings:
    - `NEXT_PUBLIC_SITE_URL=https://dhiraj.app`
    - `NEXT_PUBLIC_CONTACT_EMAIL=<your-verified-email>`
-   - `NEXT_PUBLIC_ADSENSE_ENABLED=false`
+   - `MYSQL_*` and `SMTP_*` (optional accounts / password reset only)
 4. Trigger deployment and enable SSL/HTTPS on the domain.
 5. Verify:
    - `/` loads and search works
@@ -83,10 +86,11 @@ npm run validate     # verify + test:e2e + test:a11y
 
 ## Pre-Publication Checklist
 
-- [ ] Review and finalize legal drafts on `/privacy`, `/terms`, `/disclaimer`, and `/contact` with verified operator identity and jurisdiction.
+- [ ] Have `/privacy`, `/terms`, `/disclaimer`, and `/contact` reviewed by qualified counsel before commercial monetization.
 - [ ] Confirm `NEXT_PUBLIC_CONTACT_EMAIL` is set before launch.
+- [ ] Confirm Hostinger `SMTP_FROM` matches `SMTP_USER` (or is left empty) and test `/forgot-password`.
 - [ ] Run Playwright E2E suite against the staging/production URL.
-- [ ] Confirm SSL/HTTPS and domain canonical redirect (`www` ↔ apex) in Hostinger.
+- [ ] Confirm SSL/HTTPS and domain canonical `301` redirect (`www` → apex) in Hostinger.
 
 ## License
 

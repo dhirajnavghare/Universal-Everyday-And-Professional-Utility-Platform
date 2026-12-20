@@ -27,10 +27,10 @@ export default function TermsPage() {
       <section className="space-y-2">
         <h2 className="text-lg font-bold text-[var(--fg)]">2. No Professional Advice</h2>
         <p>
-          Calculators, converters, estimators, reference tables, and templates are general
-          informational starting points only — not financial, investment, tax, payroll, legal,
-          engineering, or medical advice. Always verify critical outputs and institutional or
-          statutory requirements with official authorities or qualified professionals.
+          Calculators, converters, estimators, and templates are general informational starting
+          points only — not financial, investment, tax, payroll, legal, engineering, or medical
+          advice. Always verify critical outputs and institutional or statutory requirements with
+          official authorities or qualified professionals.
         </p>
       </section>
       <section className="space-y-2">

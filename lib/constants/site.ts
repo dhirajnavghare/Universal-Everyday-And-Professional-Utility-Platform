@@ -67,7 +67,7 @@ export const CATEGORIES: CategoryMeta[] = [
     name: "IT & Developer Utilities",
     shortName: "Developer",
     description:
-      "JSON/XML/YAML/HTML/CSS/JS/SQL formatters, Base64, UUID, hashes, regex, cron builder, diff, QR, and developer references.",
+      "JSON/XML/YAML/HTML/CSS/JS/SQL formatters, Base64, UUID, hashes, regex, cron builder, diff, color picker, and QR tools.",
     icon: "Code2",
     accentClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
   },
@@ -76,7 +76,7 @@ export const CATEGORIES: CategoryMeta[] = [
     name: "Teachers & Education",
     shortName: "Education",
     description:
-      "Marks, grades, GPA/CGPA with configurable scales, timetables, lesson plans, worksheets, random selector, and scientific calculator.",
+      "Marks, grades, GPA/CGPA with configurable scales, study timetables, and a scientific calculator.",
     icon: "GraduationCap",
     accentClass: "bg-amber-50 text-amber-800 border-amber-200",
   },
@@ -85,7 +85,7 @@ export const CATEGORIES: CategoryMeta[] = [
     name: "Finance & Household",
     shortName: "Finance",
     description:
-      "Monthly budgets, expense splitting, profit margin, markup, break-even, electricity, fuel, and renovation estimators.",
+      "Monthly budgets, expense splitting, profit margin, markup, break-even, electricity, and fuel estimators.",
     icon: "Landmark",
     accentClass: "bg-teal-50 text-teal-800 border-teal-200",
   },

@@ -19,7 +19,7 @@ Every feature follows this cycle:
 
 | Layer | Tooling | Environment | Location |
 | --- | --- | --- | --- |
-| Static Checks | TypeScript strict (`tsc --noEmit`), ESLint | Node 24 / CI | Repository root |
+| Static Checks | TypeScript strict (`tsc --noEmit`), ESLint, Prettier, `scripts/check-config.mjs` | Node 24 / CI | Repository root |
 | Unit Tests | Vitest + `@vitest/coverage-v8` | Node | `tests/unit/**/*.test.ts` |
 | Integration Tests | Vitest (registry, renderer mapping, search, API handler, security helpers) | Node | `tests/integration/**/*.test.ts` |
 | Component Tests | Vitest + React Testing Library + `jsdom` + `user-event` | jsdom | `tests/components/**/*.test.tsx` |
@@ -49,11 +49,11 @@ Viewports automated in `tests/e2e/responsive.spec.ts`:
 
 Browser note: Automated CI runs Chromium desktop + mobile emulation. Cross-browser manual verification on Firefox, Safari (macOS/iOS), and Edge is tracked as a pre-release checklist item in `docs/RELEASE_TEST_REPORT.md` when those browser engines are not installed locally.
 
-## 6. Performance Budgets (Initial Targets)
+## 6. Performance Budgets (`scripts/check-bundle-budget.mjs`)
 
-- Homepage route JS: `< 10 kB` route bundle; First Load JS: `< 150 kB`
-- Individual tool route JS: `< 15 kB` route bundle; First Load JS: `< 140 kB` (heavy libraries dynamically imported)
-- No PDF, image, formatting, Markdown, diff, or QR libraries loaded on `/`
+- Total code-split client JS across all chunks: `≤ 3800 kB`
+- Largest single lazy chunk (e.g., `pdfjs-dist` / `pdf-lib`): `≤ 750 kB`
+- Heavy PDF, image, formatting, Markdown, diff, and QR libraries are dynamically imported only inside their respective tool workspaces, never loaded on `/`
 
 ## 7. Feature Completion Checklist
 
@@ -75,11 +75,16 @@ A feature is complete only when:
 
 ## 8. Commands
 
+- `npm run check:config` — Config, companion-package parity, lockfile, PDF worker, and CI sync validator
 - `npm run typecheck` — TypeScript strict validation
 - `npm run lint` — ESLint
+- `npm run format:check` — Prettier formatting check
 - `npm run test` — Unit, integration, and component tests
-- `npm run test:coverage` — Coverage report (`lib/**/*.ts`)
+- `npm run test:coverage` — Coverage report (`lib/**/*.ts`) with V8 thresholds
+- `npm run build` — Production Next.js webpack build (`next build --webpack`)
+- `npm run check:budget` — Client JS bundle budget check
+- `npm run verify` — Full CI quality-and-build gate
 - `npm run test:e2e` — Playwright functional, responsive, file-processing, and security E2E tests
 - `npm run test:a11y` — Playwright + axe-core WCAG 2.2 AA accessibility suite
 - `npm run test:matrix` — Regenerates `docs/TEST_COVERAGE_MATRIX.md` from `lib/tools/registry.ts`
-- `npm run validate` — Full local release gate
+- `npm run validate` — Full local release gate (`verify` + `test:e2e` + `test:a11y`)

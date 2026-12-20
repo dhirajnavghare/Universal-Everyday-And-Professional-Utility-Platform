@@ -21,8 +21,8 @@ export default function PrivacyPage() {
           {SITE_CONFIG.name} ({SITE_CONFIG.url}) is designed so visitors can use every tool without
           creating an account, signing in, or providing an email address or phone number. Creating
           an account is strictly optional and only used to remember your saved favourites, recent
-          tools, planners, checklists, habits, timetables, priority matrix, inventory, and expense
-          tracker across devices.
+          tools, saved notes, preferences, planners, checklists, timetables, and priority matrix
+          across devices.
         </p>
       </section>
 
@@ -40,9 +40,9 @@ export default function PrivacyPage() {
           3. Guest Local Storage vs. Optional Account Sync
         </h2>
         <p>
-          When you are <strong>not signed in</strong>, saved favourites, recently used tools,
-          planners, checklists, habit trackers, priority matrix items, and local inventory/expense
-          worksheets are stored solely in your browser&apos;s <code>localStorage</code>.
+          When you are <strong>not signed in</strong>, saved favourites, recently used tools, saved
+          notes, preferences, planners, checklists, timetables, and priority matrix items are stored
+          solely in your browser&apos;s <code>localStorage</code>.
         </p>
         <p>
           When you <strong>optionally create an account and sign in</strong>, we collect only an
@@ -50,12 +50,12 @@ export default function PrivacyPage() {
           <code>scrypt</code> password hash, a SHA-256 hash of your session token (sent in an{" "}
           <code>HttpOnly</code>, <code>SameSite=Lax</code> cookie for up to 30 days), and your
           synced tool items (favourites, recents, saved notes/snippets, workspace preferences,
-          planners, checklists, habits, timetables, priority matrix, inventory, and expense tracker)
-          stored in the website&apos;s database (MySQL on Hostinger in production). We never store
-          plaintext passwords or raw session/reset tokens. From <code>/account</code>, you can
-          export a JSON backup, remove individual synced items, sign out of all devices, or
-          permanently delete your account and all server-stored items at any time after confirming
-          your password.
+          planners, checklists, timetables, and priority matrix, plus any legacy synced items from
+          earlier versions) stored in the website&apos;s database (MySQL on Hostinger in
+          production). We never store plaintext passwords or raw session/reset tokens. From{" "}
+          <code>/account</code>, you can export a JSON backup, remove individual synced items, sign
+          out of all devices, or permanently delete your account and all server-stored items at any
+          time after confirming your password.
         </p>
       </section>
 
