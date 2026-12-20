@@ -44,6 +44,7 @@ export function SavedNotesSection({
   const [content, setContent] = useState("");
   const [toolSlug, setToolSlug] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const resetForm = () => {
@@ -85,6 +86,7 @@ export function SavedNotesSection({
 
   const onDelete = (id: string) => {
     deleteSavedNote(id);
+    setConfirmDeleteId(null);
     if (editingId === id) resetForm();
     onNotice("Removed note from your synced scratchpad.");
   };
@@ -122,7 +124,7 @@ export function SavedNotesSection({
               maxLength={MAX_NOTE_TITLE_LENGTH}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Monthly EMI estimate"
+              placeholder="e.g. Monthly budget notes"
               className="w-full"
             />
           </div>
@@ -228,14 +230,34 @@ export function SavedNotesSection({
                     >
                       Edit
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(note.id)}
-                      aria-label={`Delete note ${note.title}`}
-                      className="rounded-lg border border-red-200 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                    {confirmDeleteId === note.id ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onDelete(note.id)}
+                          aria-label={`Confirm delete note ${note.title}`}
+                          className="rounded-lg border border-red-600 bg-red-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-xs font-medium text-[var(--fg-muted)] hover:bg-[var(--surface-muted)] cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(note.id)}
+                        aria-label={`Delete note ${note.title}`}
+                        className="rounded-lg border border-red-200 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 </div>
                 {note.content && (
@@ -372,6 +394,7 @@ export function BackupAndDataSection({
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [confirmKey, setConfirmKey] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
 
   const snapshot = getAccountDataSnapshot();
@@ -384,8 +407,8 @@ export function BackupAndDataSection({
     };
     const dateStamp = new Date().toISOString().slice(0, 10);
     downloadTextFile(
-      JSON.stringify(payload, null, 2),
       `free-utility-tools-backup-${dateStamp}.json`,
+      JSON.stringify(payload, null, 2),
       "application/json"
     );
     onNotice(`Exported ${syncedKeys.length} synced item(s) to a JSON backup file.`);
@@ -444,6 +467,7 @@ export function BackupAndDataSection({
         return;
       }
       deleteAccountCachedKey(key);
+      setConfirmKey(null);
       onNotice(`Removed "${describeSyncKey(key).label}" from your account.`);
     } catch {
       onError("Network error while removing saved item.");
@@ -534,15 +558,38 @@ export function BackupAndDataSection({
                       Key: <code>{key}</code> · {formatBytes(sizeBytes)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={busyKey === key}
-                    onClick={() => void onDeleteItem(key)}
-                    aria-label={`Remove ${info.label}`}
-                    className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer disabled:opacity-50"
-                  >
-                    {busyKey === key ? "Removing…" : "Remove"}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {confirmKey === key ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busyKey === key}
+                          onClick={() => void onDeleteItem(key)}
+                          aria-label={`Confirm remove ${info.label}`}
+                          className="rounded-lg border border-red-600 bg-red-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer disabled:opacity-50"
+                        >
+                          {busyKey === key ? "Removing…" : "Confirm"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmKey(null)}
+                          className="rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-xs font-medium text-[var(--fg-muted)] hover:bg-[var(--surface-muted)] cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busyKey === key}
+                        onClick={() => setConfirmKey(key)}
+                        aria-label={`Remove ${info.label}`}
+                        className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer disabled:opacity-50"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
                 </li>
               );
             })}

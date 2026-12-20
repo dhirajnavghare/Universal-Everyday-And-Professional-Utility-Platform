@@ -141,7 +141,10 @@ export function BreakEvenTool() {
           />
         </div>
       ) : (
-        <p className="text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
           Selling price per unit must be greater than variable cost per unit.
         </p>
       )}

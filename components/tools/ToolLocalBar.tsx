@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Link2, NotebookPen, Star, X } from "lucide-react";
 import { MAX_NOTE_CONTENT_LENGTH, MAX_NOTE_TITLE_LENGTH } from "@/lib/auth/benefits";
@@ -9,6 +9,7 @@ import { copyToClipboard } from "@/lib/utils/format";
 import {
   STORAGE_SYNC_EVENT,
   getFavorites,
+  getSavedNotes,
   isUsingAccountStorage,
   recordRecent,
   saveSavedNote,
@@ -22,16 +23,41 @@ export function ToolLocalBar({ slug }: { slug: string }) {
   const [noteTitle, setNoteTitle] = useState("");
   const [noteContent, setNoteContent] = useState("");
   const [noteSaved, setNoteSaved] = useState(false);
+  const [toolNotesCount, setToolNotesCount] = useState(0);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   const toolName = getToolBySlug(slug)?.name ?? "Tool note";
 
   useEffect(() => {
     recordRecent(slug);
-    const syncFav = () => setFav(getFavorites().includes(slug));
-    syncFav();
-    window.addEventListener(STORAGE_SYNC_EVENT, syncFav);
-    return () => window.removeEventListener(STORAGE_SYNC_EVENT, syncFav);
+    const syncState = () => {
+      setFav(getFavorites().includes(slug));
+      setToolNotesCount(getSavedNotes().filter((n) => n.toolSlug === slug).length);
+    };
+    syncState();
+    window.addEventListener(STORAGE_SYNC_EVENT, syncState);
+    return () => window.removeEventListener(STORAGE_SYNC_EVENT, syncState);
   }, [slug]);
+
+  useEffect(() => {
+    if (!noteOpen) return;
+    titleInputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNoteOpen(false);
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setNoteOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [noteOpen]);
 
   const onToggle = () => {
     const next = toggleFavorite(slug);
@@ -68,12 +94,12 @@ export function ToolLocalBar({ slug }: { slug: string }) {
   const synced = isUsingAccountStorage();
 
   return (
-    <div className="no-print relative flex flex-wrap items-center gap-2">
+    <div ref={wrapRef} className="no-print relative flex flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={onToggle}
         aria-pressed={fav}
-        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition cursor-pointer ${
+        className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition cursor-pointer ${
           fav
             ? "border-amber-300 bg-amber-50 text-amber-900"
             : "border-[var(--border-strong)] bg-white text-[var(--fg-muted)] hover:border-[var(--accent)]"
@@ -95,7 +121,7 @@ export function ToolLocalBar({ slug }: { slug: string }) {
         type="button"
         onClick={() => void onCopyLink()}
         aria-live="polite"
-        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-3 text-xs font-semibold text-[var(--fg-muted)] transition hover:border-[var(--accent)] cursor-pointer"
+        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-3.5 text-xs font-semibold text-[var(--fg-muted)] transition hover:border-[var(--accent)] cursor-pointer"
         title="Copy direct link to this tool"
       >
         {copiedLink ? (
@@ -115,7 +141,7 @@ export function ToolLocalBar({ slug }: { slug: string }) {
         type="button"
         onClick={() => setNoteOpen((o) => !o)}
         aria-expanded={noteOpen}
-        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition cursor-pointer ${
+        className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition cursor-pointer ${
           noteOpen
             ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
             : "border-[var(--border-strong)] bg-white text-[var(--fg-muted)] hover:border-[var(--accent)]"
@@ -123,7 +149,7 @@ export function ToolLocalBar({ slug }: { slug: string }) {
         title={synced ? "Save a quick note synced to your account" : "Save a quick note locally"}
       >
         <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
-        Pin note
+        Pin note{toolNotesCount > 0 ? ` (${toolNotesCount})` : ""}
       </button>
 
       {noteOpen && (
@@ -144,6 +170,7 @@ export function ToolLocalBar({ slug }: { slug: string }) {
             </button>
           </div>
           <input
+            ref={titleInputRef}
             type="text"
             maxLength={MAX_NOTE_TITLE_LENGTH}
             value={noteTitle}
@@ -166,14 +193,19 @@ export function ToolLocalBar({ slug }: { slug: string }) {
               {noteSaved ? (
                 <span className="font-semibold text-emerald-700">Saved!</span>
               ) : synced ? (
-                "Syncs to account"
+                <Link
+                  href="/account#saved-notes-heading"
+                  className="text-[var(--accent)] hover:underline"
+                >
+                  View notes
+                </Link>
               ) : (
                 <Link href="/register" className="text-[var(--accent)] hover:underline">
                   Sync across devices
                 </Link>
               )}
             </span>
-            <button type="submit" className="gk-btn-primary min-h-[36px] px-3 py-1.5 text-xs">
+            <button type="submit" className="gk-btn-primary min-h-[38px] px-3 py-1.5 text-xs">
               Save note
             </button>
           </div>

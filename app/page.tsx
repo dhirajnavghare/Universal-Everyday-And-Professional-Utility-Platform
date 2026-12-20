@@ -116,8 +116,8 @@ export default function HomePage() {
       <section className="border-b border-[var(--border)] bg-gradient-to-b from-sky-50/90 via-white to-white">
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-12 text-center sm:px-6 sm:pb-18 sm:pt-16">
           <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            {ALL_TOOLS.length} practical tools · No login required · Browser-first privacy
+            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{ALL_TOOLS.length} free tools · No login · Browser-first</span>
           </p>
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[var(--fg)] sm:text-5xl">
             {SITE_CONFIG.tagline}
@@ -129,28 +129,29 @@ export default function HomePage() {
 
           <div className="mx-auto mt-8 max-w-2xl text-left">
             <SearchBar large />
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--fg-subtle)]">
-              <span>Quick jump:</span>
-              {[
-                "age-calculator",
-                "percentage-calculator",
-                "working-days-calculator",
-                "pdf-merge",
-                "json-formatter",
-              ].map((slug) => {
-                const t = getToolBySlug(slug);
-                if (!t) return null;
-                return (
-                  <Link
-                    key={slug}
-                    href={`/tools/${slug}`}
-                    className="rounded-full border border-[var(--border-strong)] bg-white px-2.5 py-1 font-medium text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    {t.name}
-                  </Link>
-                );
-              })}
-            </div>
+          </div>
+          <div className="mx-auto mt-3 flex max-w-3xl flex-wrap items-center justify-center gap-2 text-xs text-[var(--fg-subtle)]">
+            <span>Quick jump:</span>
+            {[
+              { slug: "age-calculator", label: "Age Calculator" },
+              { slug: "percentage-calculator", label: "Percentage" },
+              { slug: "bill-splitter", label: "Split a Bill" },
+              { slug: "working-days-calculator", label: "Working Days" },
+              { slug: "pdf-merge", label: "Merge PDF" },
+              { slug: "json-formatter", label: "Format JSON" },
+            ].map(({ slug, label }) => {
+              const t = getToolBySlug(slug);
+              if (!t) return null;
+              return (
+                <Link
+                  key={slug}
+                  href={`/tools/${slug}`}
+                  className="inline-flex min-h-[34px] items-center rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 font-medium text-[var(--fg-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  {label}
+                </Link>
+              );
+            })}
           </div>
 
           <div className="mx-auto mt-10 grid max-w-3xl gap-3 sm:grid-cols-3 text-left text-sm">
@@ -241,7 +242,7 @@ export default function HomePage() {
                 <Link
                   key={cat.slug}
                   href={`/categories/${cat.slug}`}
-                  className="gk-card group flex flex-col justify-between p-5 transition hover:border-[var(--accent)] hover:shadow-md"
+                  className="gk-card-interactive group flex flex-col justify-between p-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -250,8 +251,8 @@ export default function HomePage() {
                       >
                         <CategoryIcon name={cat.icon} className="h-5 w-5" />
                       </span>
-                      <span className="text-xs font-semibold text-[var(--fg-subtle)]">
-                        {count} tools
+                      <span className="gk-tabular rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 text-xs font-semibold text-[var(--fg-subtle)]">
+                        {count} {count === 1 ? "tool" : "tools"}
                       </span>
                     </div>
                     <h3 className="mt-4 text-lg font-bold text-[var(--fg)] group-hover:text-[var(--accent)]">
@@ -296,13 +297,26 @@ export default function HomePage() {
             <Link
               key={prof.slug}
               href={`/professions/${prof.slug}`}
-              className="gk-card group p-5 transition hover:border-[var(--accent)] hover:shadow-md"
+              className="gk-card-interactive group flex flex-col justify-between p-5"
             >
-              <h3 className="text-lg font-bold text-[var(--fg)] group-hover:text-[var(--accent)]">
-                {prof.name}
-              </h3>
-              <p className="mt-1.5 text-sm text-[var(--fg-muted)]">{prof.description}</p>
-              <p className="mt-3 text-xs font-semibold text-[var(--accent)]">Open toolkit →</p>
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-lg font-bold text-[var(--fg)] group-hover:text-[var(--accent)]">
+                    {prof.name}
+                  </h3>
+                  <span className="gk-tabular shrink-0 rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--fg-subtle)]">
+                    {prof.featuredSlugs.length} starter
+                  </span>
+                </div>
+                <p className="mt-1.5 text-sm text-[var(--fg-muted)]">{prof.description}</p>
+              </div>
+              <p className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)]">
+                Open toolkit{" "}
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </p>
             </Link>
           ))}
         </div>
@@ -353,11 +367,17 @@ export default function HomePage() {
         </h2>
         <div className="mt-5 space-y-3">
           {HOME_FAQS.map((faq) => (
-            <details key={faq.question} className="gk-card p-4">
-              <summary className="cursor-pointer font-semibold text-[var(--fg)]">
-                {faq.question}
+            <details key={faq.question} className="gk-card group p-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-[var(--fg)]">
+                <span>{faq.question}</span>
+                <span
+                  aria-hidden="true"
+                  className="shrink-0 text-lg leading-none text-[var(--fg-subtle)] transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
               </summary>
-              <p className="mt-2 text-sm text-[var(--fg-muted)]">{faq.answer}</p>
+              <p className="mt-2.5 text-sm leading-relaxed text-[var(--fg-muted)]">{faq.answer}</p>
             </details>
           ))}
         </div>

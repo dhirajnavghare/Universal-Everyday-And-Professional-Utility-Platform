@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f8fafc;
+  --bg: #f6f8fb;
   --surface: #ffffff;
   --surface-muted: #f1f5f9;
+  --surface-tint: #f8fbff;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
   --fg: #0f172a;
@@ -11,7 +12,7 @@
   --fg-subtle: #475569;
   --accent: #0f4c81;
   --accent-hover: #0a365d;
-  --accent-soft: #e0effa;
+  --accent-soft: #e6f2fc;
   --accent-fg: #ffffff;
   --success: #047857;
   --success-soft: #ecfdf5;
@@ -20,23 +21,8 @@
   --danger: #b91c1c;
   --danger-soft: #fef2f2;
   --ring: #2563eb;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] {
-    --bg: #0b1120;
-    --surface: #111827;
-    --surface-muted: #1e293b;
-    --border: #334155;
-    --border-strong: #475569;
-    --fg: #f8fafc;
-    --fg-muted: #cbd5e1;
-    --fg-subtle: #94a3b8;
-    --accent: #38bdf8;
-    --accent-hover: #7dd3fc;
-    --accent-soft: #082f49;
-    --accent-fg: #0b1120;
-  }
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 8px 24px -10px rgba(15, 76, 129, 0.16), 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
 html {
@@ -170,7 +156,35 @@ body {
 .gk-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.875rem;
+  border-radius: 0.9rem;
+  box-shadow: var(--shadow-card);
+}
+
+.gk-card-interactive {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.gk-card-interactive:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-card-interactive:hover {
+    transform: none;
+  }
+}
+
+.gk-tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .gk-btn-primary {
@@ -179,23 +193,27 @@ body {
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.55rem 1.1rem;
+  padding: 0.55rem 1.15rem;
   border-radius: 0.625rem;
   background-color: var(--accent);
   color: var(--accent-fg);
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 76, 129, 0.22);
   transition:
     background-color 150ms ease,
+    box-shadow 150ms ease,
     opacity 150ms ease;
 }
 .gk-btn-primary:hover:not(:disabled) {
   background-color: var(--accent-hover);
+  box-shadow: 0 4px 10px -2px rgba(15, 76, 129, 0.28);
 }
 .gk-btn-primary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .gk-btn-secondary {
@@ -214,7 +232,8 @@ body {
   cursor: pointer;
   transition:
     background-color 150ms ease,
-    border-color 150ms ease;
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .gk-btn-secondary:hover:not(:disabled) {
   background-color: var(--surface-muted);

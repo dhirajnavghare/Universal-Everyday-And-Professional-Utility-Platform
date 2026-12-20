@@ -3,6 +3,7 @@ import "./globals.css";
 import { SITE_CONFIG } from "@/lib/constants/site";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { BackToTopButton } from "@/components/layout/BackToTopButton";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 
 export const metadata: Metadata = {
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <SiteFooter />
+          <BackToTopButton />
         </AuthProvider>
       </body>
     </html>

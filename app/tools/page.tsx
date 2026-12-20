@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/constants/site";
-import { ALL_TOOLS, searchTools } from "@/lib/tools/registry";
+import { ChevronRight } from "lucide-react";
+import { ALL_TOOLS } from "@/lib/tools/registry";
 import {
   buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
   buildMetadata,
 } from "@/lib/seo/metadata";
-import { ToolCard } from "@/components/tools/ToolCard";
-import { SearchBar } from "@/components/search/SearchBar";
+import { ToolsDirectoryClient } from "@/components/tools/ToolsDirectoryClient";
 
 export const metadata = buildMetadata({
   title: "All Tools Directory",
@@ -22,7 +21,6 @@ export default async function ToolsIndexPage({
 }) {
   const { q = "" } = await searchParams;
   const trimmed = q.trim();
-  const displayTools = trimmed ? searchTools(trimmed, 100) : ALL_TOOLS;
   const breadcrumbLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "All Tools", path: "/tools" },
@@ -46,57 +44,37 @@ export default async function ToolsIndexPage({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 space-y-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-1.5 text-sm text-[var(--fg-muted)]"
+      >
+        <Link href="/" className="hover:text-[var(--accent)] hover:underline">
+          Home
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="font-medium text-[var(--fg)]" aria-current="page">
+          All Tools
+        </span>
+      </nav>
+
       <div className="max-w-3xl">
         <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">
           All Free Utility Tools
         </h1>
         <p className="mt-2 text-base text-[var(--fg-muted)]">
-          {trimmed
-            ? `Showing ${displayTools.length} matching tool(s) for "${trimmed}".`
-            : `${ALL_TOOLS.length} free, browser-first tools. No signup required.`}
+          {ALL_TOOLS.length} free, browser-first tools. Filter by category, favourites, or search
+          instantly — no signup required.
         </p>
       </div>
 
-      <div className="mt-6 max-w-2xl">
-        <SearchBar />
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-2">
-        {CATEGORIES.map((c) => (
-          <Link
-            key={c.slug}
-            href={`/categories/${c.slug}`}
-            className="rounded-full border border-[var(--border-strong)] bg-white px-3.5 py-1.5 text-sm font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            {c.shortName}
-          </Link>
-        ))}
-      </div>
-
-      {displayTools.length === 0 ? (
-        <div className="mt-10 gk-card p-8 text-center">
-          <p className="text-lg font-bold text-[var(--fg)]">No matching tools found</p>
-          <p className="mt-1 text-sm text-[var(--fg-muted)]">
-            Try broader keywords or browse by category above.
-          </p>
-          <Link href="/tools" className="gk-btn-primary mt-4 inline-flex">
-            Show all tools
-          </Link>
-        </div>
-      ) : (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {displayTools.map((tool) => (
-            <ToolCard key={tool.slug} tool={tool} showCategory />
-          ))}
-        </div>
-      )}
+      <ToolsDirectoryClient initialQuery={trimmed} />
     </div>
   );
 }
