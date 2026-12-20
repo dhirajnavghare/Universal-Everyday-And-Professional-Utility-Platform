@@ -21,10 +21,7 @@ const BENEFIT_ICONS: Record<string, typeof Cloud> = {
 
 export function MemberBenefitsCard({ compact = false }: { compact?: boolean }) {
   return (
-    <aside
-      aria-label="Free account benefits"
-      className="gk-card p-6 bg-gradient-to-b from-sky-50/70 to-white space-y-4"
-    >
+    <aside aria-label="Free account benefits" className="gk-card gk-benefits-card p-6 space-y-4">
       <div>
         <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
           100% Free &amp; Optional

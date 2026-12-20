@@ -17,10 +17,12 @@ export const metadata = buildMetadata({
 export default async function ToolsIndexPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; cat?: string; sort?: string }>;
 }) {
-  const { q = "" } = await searchParams;
+  const { q = "", cat = "", sort = "" } = await searchParams;
   const trimmed = q.trim();
+  const initialCategory = cat.trim();
+  const initialSort = sort.trim();
   const breadcrumbLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "All Tools", path: "/tools" },
@@ -74,7 +76,11 @@ export default async function ToolsIndexPage({
         </p>
       </div>
 
-      <ToolsDirectoryClient initialQuery={trimmed} />
+      <ToolsDirectoryClient
+        initialQuery={trimmed}
+        initialCategory={initialCategory}
+        initialSort={initialSort}
+      />
     </div>
   );
 }

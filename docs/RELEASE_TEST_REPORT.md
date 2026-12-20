@@ -25,12 +25,12 @@ Full `npm run validate`, `npm audit` (**`found 0 vulnerabilities`**), and cross-
 | TypeScript | `npm run typecheck` (strict + `noUncheckedIndexedAccess`, incl. `*.config.ts`) | **0 errors** |
 | ESLint | `npm run lint` (Next 16 flat config + React Hooks v7) | **0 errors, 0 warnings** |
 | Formatting | `npm run format:check` (Prettier) | **All matched files formatted** |
-| Unit, Integration & Component | `npm run test:coverage` (Vitest 5, 17 files) | **95 / 95 passed** |
+| Unit, Integration & Component | `npm run test:coverage` (Vitest 5, 17 files) | **97 / 97 passed** |
 | Code Coverage (V8) | Enforced thresholds across `lib/**/*.ts` | **`94.16%` stmts · `85.39%` branches · `96.72%` funcs · `96.4%` lines** |
-| Production Build | `npm run build` (`next build --webpack`) | **Compiled in `1697ms` · `127/127` static pages (`526ms`)** |
-| Bundle Budget | `npm run check:budget` | **86 JS chunks · `2809.4 kB` total (`3800 kB` budget) · largest `436.7 kB` (`750 kB` budget)** |
-| Playwright E2E | `npm run test:e2e` (Desktop Chrome + Mobile Pixel 7, auth/sync/delete, PDF merge, XSS, 8 viewports `320–1920px`, headers, SEO, 404s) | **32 / 32 passed (`5.3s`)** |
-| Accessibility | `npm run test:a11y` (`axe-core` WCAG 2.2 AA on 17 routes + keyboard skip-link) | **18 / 18 passed (`4.9s`)** |
+| Production Build | `npm run build` (`next build --webpack`) | **Compiled in `1924ms` · `127/127` static pages (`578ms`)** |
+| Bundle Budget | `npm run check:budget` | **87 JS chunks · `2832.0 kB` total (`3800 kB` budget) · largest `436.7 kB` (`750 kB` budget)** |
+| Playwright E2E | `npm run test:e2e` (Desktop Chrome + Mobile Pixel 7, auth/sync/delete, PDF merge, XSS, 8 viewports `320–1920px`, headers, SEO, 404s) | **32 / 32 passed (`5.7s`)** |
+| Accessibility | `npm run test:a11y` (`axe-core` WCAG 2.2 AA on 17 light routes + skip-link) + 6 dark-mode routes audited via `axe-core` | **18 / 18 passed (`5.5s`) · 0 critical/serious dark-mode violations** |
 | Cross-Repo Sync Audit | Registry (`85` tools), `ToolRenderer` (`0` missing / `0` unused), `49` redirects (`0` dup/shadow/broken/chain), `TEST_COVERAGE_MATRIX.md` (`85/85` + `0` missing test files), internal `href`s (`0` dead), `site.ts` slugs (`0` bad), `package-lock.json` vs `/licenses` versions | **All in sync** |
 
 ---

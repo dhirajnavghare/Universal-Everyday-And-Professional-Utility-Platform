@@ -483,7 +483,7 @@ export function PdfTool({ action = "merge" }: { action?: string }) {
           onChange={(e) => {
             void onFiles(e.target.files);
           }}
-          className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-white file:font-semibold file:cursor-pointer"
+          className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-[var(--accent-fg)] file:font-semibold file:cursor-pointer"
         />
       </div>
 
@@ -787,7 +787,7 @@ export function PdfToImageTool() {
           onChange={(e) => {
             void pickFile(e.target.files?.[0] ?? null);
           }}
-          className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-white file:font-semibold"
+          className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-[var(--accent-fg)] file:font-semibold"
         />
         {file && (
           <p className="mt-2 text-xs text-[var(--fg-muted)]">
@@ -1171,7 +1171,7 @@ export function ImageTool({ action = "compress" }: { action?: string }) {
           aria-label="Select a PNG, JPEG, or WebP image"
           accept="image/png,image/jpeg,image/webp"
           onChange={(e) => void onSelect(e.target.files?.[0] ?? null)}
-          className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-white file:font-semibold"
+          className="mt-4 block w-full max-w-sm mx-auto text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:text-[var(--accent-fg)] file:font-semibold"
         />
         {natural && file && (
           <p className="mt-2 text-xs text-[var(--fg-muted)]">

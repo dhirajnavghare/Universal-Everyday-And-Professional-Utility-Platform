@@ -13,7 +13,7 @@ export function SiteFooter() {
             <Link href="/" className="inline-flex items-center gap-2 text-[var(--fg)]">
               <span
                 aria-hidden="true"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)]"
               >
                 <Wrench className="h-4 w-4" />
               </span>

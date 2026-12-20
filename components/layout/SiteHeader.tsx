@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Menu, Search, ShieldCheck, User, Wrench, X } from "lucide-react";
 import { CATEGORIES, SITE_CONFIG } from "@/lib/constants/site";
 import { SearchDialog } from "@/components/search/SearchDialog";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useAuth } from "@/components/auth/AuthProvider";
 
 const NAV_ITEMS = [
@@ -57,7 +58,7 @@ export function SiteHeader() {
           >
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-white shadow-sm sm:h-9 sm:w-9"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm sm:h-9 sm:w-9"
             >
               <Wrench className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
             </span>
@@ -113,6 +114,8 @@ export function SiteHeader() {
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Privacy-first
             </span>
+
+            <ThemeToggle />
 
             {!loading && (
               <Link
