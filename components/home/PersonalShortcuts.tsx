@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock, Cloud, NotebookPen, Star } from "lucide-react";
+import { ArrowRight, Clock, Cloud, Download, NotebookPen, Star } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { downloadTextFile } from "@/lib/utils/format";
 import {
   STORAGE_SYNC_EVENT,
+  collectLocalSyncItems,
   getFavorites,
   getRecents,
   getSavedNotes,
@@ -18,6 +20,7 @@ export function PersonalShortcuts() {
   const [favorites, setFavorites] = useState<ToolDefinition[]>([]);
   const [recents, setRecents] = useState<ToolDefinition[]>([]);
   const [notesCount, setNotesCount] = useState(0);
+  const [localItemCount, setLocalItemCount] = useState(0);
   const [synced, setSynced] = useState(false);
 
   useEffect(() => {
@@ -35,12 +38,26 @@ export function PersonalShortcuts() {
           .slice(0, 6)
       );
       setNotesCount(getSavedNotes().length);
+      setLocalItemCount(Object.keys(collectLocalSyncItems()).length);
       setSynced(isUsingAccountStorage());
     };
     load();
     window.addEventListener(STORAGE_SYNC_EVENT, load);
     return () => window.removeEventListener(STORAGE_SYNC_EVENT, load);
   }, []);
+
+  const exportLocalBackup = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      schemaVersion: 1,
+      items: collectLocalSyncItems(),
+    };
+    downloadTextFile(
+      `free-utility-tools-local-backup-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify(payload, null, 2),
+      "application/json"
+    );
+  };
 
   if (!user && favorites.length === 0 && recents.length === 0) return null;
 
@@ -133,6 +150,28 @@ export function PersonalShortcuts() {
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {!user && localItemCount >= 2 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-xs text-sky-950">
+            <span>
+              You have <strong>{localItemCount} saved items</strong> stored only in this browser.
+              Clearing browser data removes them unless you export or sync.
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={exportLocalBackup}
+                className="inline-flex items-center gap-1 rounded-lg border border-sky-300 bg-white px-2.5 py-1 font-semibold text-sky-900 hover:border-[var(--accent)] cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Export JSON
+              </button>
+              <Link href="/register" className="font-semibold text-[var(--accent)] hover:underline">
+                Sync free →
+              </Link>
+            </div>
           </div>
         )}
       </div>

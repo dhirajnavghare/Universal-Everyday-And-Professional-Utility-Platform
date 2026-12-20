@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { downloadTextFile, formatCurrency, formatNumber, parseNum } from "@/lib/utils/format";
+import {
+  downloadTextFile,
+  formatCurrency,
+  formatNumber,
+  localTodayISO,
+  offsetLocalISO,
+  parseNum,
+} from "@/lib/utils/format";
 import { STORAGE_SYNC_EVENT, readLocalJSON, writeLocalJSON } from "@/lib/utils/storage";
 import {
   CopyButton,
@@ -11,14 +18,12 @@ import {
   ResultStat,
 } from "@/components/tools/ActionButtons";
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => localTodayISO();
 
 export function BusinessDocGeneratorTool({ docType = "Invoice" }: { docType?: string }) {
   const [docNo, setDocNo] = useState(`${docType.slice(0, 3).toUpperCase()}-2026-001`);
   const [issueDate, setIssueDate] = useState(todayISO);
-  const [dueDate, setDueDate] = useState(() =>
-    new Date(Date.now() + 15 * 86_400_000).toISOString().slice(0, 10)
-  );
+  const [dueDate, setDueDate] = useState(() => offsetLocalISO(15));
   const [currency, setCurrency] = useState<"INR" | "USD" | "EUR" | "GBP">("INR");
   const [from, setFrom] = useState("Your Business Name\nAddress Line\nEmail / Phone / Tax ID");
   const [to, setTo] = useState("Client / Vendor Name\nAddress Line\nEmail / Tax ID");
@@ -64,6 +69,7 @@ export function BusinessDocGeneratorTool({ docType = "Invoice" }: { docType?: st
           <input
             id="bdoc-tax"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.5"
             value={taxRate}
@@ -78,6 +84,7 @@ export function BusinessDocGeneratorTool({ docType = "Invoice" }: { docType?: st
           <input
             id="bdoc-disc"
             type="number"
+            inputMode="decimal"
             min="0"
             max="100"
             step="0.5"
@@ -185,6 +192,7 @@ export function BusinessDocGeneratorTool({ docType = "Invoice" }: { docType?: st
                   <td className="p-2">
                     <input
                       type="number"
+                      inputMode="decimal"
                       aria-label={`Item ${i + 1} quantity`}
                       min="0"
                       step="any"
@@ -200,6 +208,7 @@ export function BusinessDocGeneratorTool({ docType = "Invoice" }: { docType?: st
                   <td className="p-2">
                     <input
                       type="number"
+                      inputMode="decimal"
                       aria-label={`Item ${i + 1} rate`}
                       min="0"
                       step="any"
@@ -320,6 +329,7 @@ export function LineItemEstimatorTool({ preset = "freelance" }: { preset?: strin
             />
             <input
               type="number"
+              inputMode="decimal"
               aria-label={`Estimate item ${i + 1} quantity`}
               min="0"
               step="any"
@@ -331,6 +341,7 @@ export function LineItemEstimatorTool({ preset = "freelance" }: { preset?: strin
             />
             <input
               type="number"
+              inputMode="decimal"
               aria-label={`Estimate item ${i + 1} unit cost`}
               min="0"
               step="any"
@@ -370,6 +381,7 @@ export function LineItemEstimatorTool({ preset = "freelance" }: { preset?: strin
         <input
           id="lie-buf"
           type="number"
+          inputMode="decimal"
           min="0"
           value={buffer}
           onChange={(e) => setBuffer(e.target.value)}
@@ -455,6 +467,7 @@ export function InventoryWorksheetTool() {
                   <td className="p-1.5">
                     <input
                       type="number"
+                      inputMode="decimal"
                       aria-label={`Row ${i + 1} quantity`}
                       value={r.qty}
                       onChange={(e) =>
@@ -466,6 +479,7 @@ export function InventoryWorksheetTool() {
                   <td className="p-1.5">
                     <input
                       type="number"
+                      inputMode="decimal"
                       aria-label={`Row ${i + 1} reorder level`}
                       value={r.reorder}
                       onChange={(e) =>
@@ -479,6 +493,7 @@ export function InventoryWorksheetTool() {
                   <td className="p-1.5">
                     <input
                       type="number"
+                      inputMode="decimal"
                       aria-label={`Row ${i + 1} unit cost`}
                       value={r.unitCost}
                       onChange={(e) =>
@@ -612,6 +627,7 @@ export function ExpenseTrackerTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               aria-label={`Expense ${i + 1} amount`}
               min="0"
               value={r.amount}
@@ -687,6 +703,7 @@ export function CashFlowPlannerTool() {
         <input
           id="cf-open"
           type="number"
+          inputMode="decimal"
           value={opening}
           onChange={(e) => setOpening(e.target.value)}
           className="w-full"
@@ -722,6 +739,7 @@ export function CashFlowPlannerTool() {
                 <td className="p-2">
                   <input
                     type="number"
+                    inputMode="decimal"
                     aria-label={`Period ${i + 1} cash inflow`}
                     value={m.inflow}
                     onChange={(e) =>
@@ -735,6 +753,7 @@ export function CashFlowPlannerTool() {
                 <td className="p-2">
                   <input
                     type="number"
+                    inputMode="decimal"
                     aria-label={`Period ${i + 1} cash outflow`}
                     value={m.outflow}
                     onChange={(e) =>
@@ -820,6 +839,7 @@ export function PaymentDueDateTool() {
           <input
             id="pdd-terms"
             type="number"
+            inputMode="decimal"
             min="0"
             value={terms}
             onChange={(e) => setTerms(e.target.value)}

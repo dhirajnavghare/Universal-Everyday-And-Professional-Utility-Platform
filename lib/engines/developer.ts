@@ -837,3 +837,93 @@ export const PROGRAMMING_REFERENCE: Array<{ topic: string; snippet: string; note
     note: "Prevents line break between tokens.",
   },
 ];
+
+/**
+ * Translates V8/browser JSON.parse error positions into human-readable line/column
+ * coordinates with a short excerpt of the offending line.
+ */
+export function formatJsonParseError(input: string, err: unknown): string {
+  const raw = err instanceof Error ? err.message : "Invalid JSON syntax.";
+  const posMatch = /position\s+(\d+)/i.exec(raw);
+  const lineColMatch = /line\s+(\d+)\s+column\s+(\d+)/i.exec(raw);
+  if (lineColMatch?.[1] && lineColMatch[2]) {
+    const line = Number(lineColMatch[1]);
+    const excerpt = input.split("\n")[line - 1]?.trim().slice(0, 80);
+    return excerpt ? `${raw}\nLine ${line}: ${excerpt}` : raw;
+  }
+  if (!posMatch?.[1]) return raw;
+  const pos = Math.min(input.length, Math.max(0, Number(posMatch[1])));
+  let line = 1;
+  let col = 1;
+  for (let i = 0; i < pos; i++) {
+    if (input[i] === "\n") {
+      line += 1;
+      col = 1;
+    } else {
+      col += 1;
+    }
+  }
+  const excerpt = input.split("\n")[line - 1]?.trim().slice(0, 80);
+  return excerpt
+    ? `Line ${line}, Column ${col}: ${raw}\n→ ${excerpt}`
+    : `Line ${line}, Column ${col}: ${raw}`;
+}
+
+/**
+ * Linear O(n) CSS minifier that strips block comments (preserving string literals)
+ * and collapses unnecessary whitespace around punctuation.
+ */
+export function minifyCss(css: string): string {
+  let out = "";
+  let i = 0;
+  let inQuote: string | null = null;
+  let pendingSpace = false;
+
+  while (i < css.length) {
+    const ch = css[i]!;
+    if (inQuote) {
+      out += ch;
+      if (ch === "\\" && i + 1 < css.length) {
+        out += css[i + 1]!;
+        i += 2;
+        continue;
+      }
+      if (ch === inQuote) inQuote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      if (end === -1) break;
+      i = end + 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      if (pendingSpace && out.length > 0 && !/[\s{:;,>+~]$/.test(out)) out += " ";
+      pendingSpace = false;
+      inQuote = ch;
+      out += ch;
+      i += 1;
+      continue;
+    }
+    if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") {
+      pendingSpace = true;
+      i += 1;
+      continue;
+    }
+    if (ch === "{" || ch === "}" || ch === ":" || ch === ";" || ch === ",") {
+      pendingSpace = false;
+      out += ch;
+      i += 1;
+      continue;
+    }
+    if (pendingSpace && out.length > 0 && !/[\s{:;,>+~]$/.test(out)) {
+      out += " ";
+    }
+    pendingSpace = false;
+    out += ch;
+    i += 1;
+  }
+
+  return out.replace(/;}/g, "}").trim();
+}

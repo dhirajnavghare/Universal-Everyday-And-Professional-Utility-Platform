@@ -61,6 +61,7 @@ export function EmiCalculatorTool({ showSchedule = false }: { showSchedule?: boo
           <input
             id="emi-p"
             type="number"
+            inputMode="decimal"
             min="0"
             value={principal}
             onChange={(e) => setPrincipal(e.target.value)}
@@ -74,6 +75,7 @@ export function EmiCalculatorTool({ showSchedule = false }: { showSchedule?: boo
           <input
             id="emi-r"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.05"
             value={rate}
@@ -88,6 +90,7 @@ export function EmiCalculatorTool({ showSchedule = false }: { showSchedule?: boo
           <input
             id="emi-y"
             type="number"
+            inputMode="decimal"
             min="0.5"
             max="50"
             step="0.5"
@@ -224,6 +227,7 @@ export function LoanComparisonTool() {
                   <input
                     id={`lc-p-${title}`}
                     type="number"
+                    inputMode="decimal"
                     value={s.p}
                     onChange={(e) => set({ ...s, p: e.target.value })}
                     className="w-full"
@@ -236,6 +240,7 @@ export function LoanComparisonTool() {
                   <input
                     id={`lc-r-${title}`}
                     type="number"
+                    inputMode="decimal"
                     step="0.05"
                     value={s.r}
                     onChange={(e) => set({ ...s, r: e.target.value })}
@@ -249,6 +254,7 @@ export function LoanComparisonTool() {
                   <input
                     id={`lc-y-${title}`}
                     type="number"
+                    inputMode="decimal"
                     value={s.y}
                     onChange={(e) => set({ ...s, y: e.target.value })}
                     className="w-full"
@@ -303,6 +309,7 @@ export function SipCalculatorTool() {
           <input
             id="sip-m"
             type="number"
+            inputMode="decimal"
             min="0"
             value={monthly}
             onChange={(e) => setMonthly(e.target.value)}
@@ -316,6 +323,7 @@ export function SipCalculatorTool() {
           <input
             id="sip-r"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.1"
             value={rate}
@@ -330,6 +338,7 @@ export function SipCalculatorTool() {
           <input
             id="sip-y"
             type="number"
+            inputMode="decimal"
             min="1"
             value={years}
             onChange={(e) => setYears(e.target.value)}
@@ -406,6 +415,7 @@ export function InflationCalculatorTool() {
           <input
             id="inf-a"
             type="number"
+            inputMode="decimal"
             min="0"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
@@ -419,6 +429,7 @@ export function InflationCalculatorTool() {
           <input
             id="inf-r"
             type="number"
+            inputMode="decimal"
             step="0.1"
             value={rate}
             onChange={(e) => setRate(e.target.value)}
@@ -432,6 +443,7 @@ export function InflationCalculatorTool() {
           <input
             id="inf-y"
             type="number"
+            inputMode="decimal"
             min="0"
             value={years}
             onChange={(e) => setYears(e.target.value)}
@@ -478,6 +490,7 @@ export function SavingsGoalTool() {
           <input
             id="sg-target"
             type="number"
+            inputMode="decimal"
             min="0"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
@@ -491,6 +504,7 @@ export function SavingsGoalTool() {
           <input
             id="sg-cur"
             type="number"
+            inputMode="decimal"
             min="0"
             value={current}
             onChange={(e) => setCurrent(e.target.value)}
@@ -504,6 +518,7 @@ export function SavingsGoalTool() {
           <input
             id="sg-rate"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.1"
             value={rate}
@@ -518,6 +533,7 @@ export function SavingsGoalTool() {
           <input
             id="sg-yrs"
             type="number"
+            inputMode="decimal"
             min="0.5"
             step="0.5"
             value={years}
@@ -568,6 +584,7 @@ export function SalaryCalculatorTool() {
           <input
             id="sal-gross"
             type="number"
+            inputMode="decimal"
             value={annualGross}
             onChange={(e) => setAnnualGross(e.target.value)}
             className="w-full"
@@ -580,6 +597,7 @@ export function SalaryCalculatorTool() {
           <input
             id="sal-bonus"
             type="number"
+            inputMode="decimal"
             value={annualBonus}
             onChange={(e) => setAnnualBonus(e.target.value)}
             className="w-full"
@@ -592,6 +610,7 @@ export function SalaryCalculatorTool() {
           <input
             id="sal-pf"
             type="number"
+            inputMode="decimal"
             value={monthlyPf}
             onChange={(e) => setMonthlyPf(e.target.value)}
             className="w-full"
@@ -604,6 +623,7 @@ export function SalaryCalculatorTool() {
           <input
             id="sal-pt"
             type="number"
+            inputMode="decimal"
             value={monthlyPt}
             onChange={(e) => setMonthlyPt(e.target.value)}
             className="w-full"
@@ -616,6 +636,7 @@ export function SalaryCalculatorTool() {
           <input
             id="sal-tax"
             type="number"
+            inputMode="decimal"
             value={monthlyTax}
             onChange={(e) => setMonthlyTax(e.target.value)}
             className="w-full"
@@ -628,6 +649,7 @@ export function SalaryCalculatorTool() {
           <input
             id="sal-oth"
             type="number"
+            inputMode="decimal"
             value={otherMonthly}
             onChange={(e) => setOtherMonthly(e.target.value)}
             className="w-full"
@@ -698,6 +720,7 @@ export function TaxEstimatorTool() {
           <input
             id="tax-gross"
             type="number"
+            inputMode="decimal"
             min="0"
             value={grossIncome}
             onChange={(e) => setGrossIncome(e.target.value)}
@@ -711,6 +734,7 @@ export function TaxEstimatorTool() {
           <input
             id="tax-ded"
             type="number"
+            inputMode="decimal"
             min="0"
             value={deductions}
             onChange={(e) => setDeductions(e.target.value)}
@@ -724,6 +748,7 @@ export function TaxEstimatorTool() {
           <input
             id="tax-cess"
             type="number"
+            inputMode="decimal"
             min="0"
             value={cess}
             onChange={(e) => setCess(e.target.value)}
@@ -758,6 +783,7 @@ export function TaxEstimatorTool() {
               </span>
               <input
                 type="number"
+                inputMode="decimal"
                 placeholder="No limit"
                 value={slab.upTo ?? ""}
                 onChange={(e) =>
@@ -774,6 +800,7 @@ export function TaxEstimatorTool() {
               />
               <input
                 type="number"
+                inputMode="decimal"
                 step="0.5"
                 value={slab.ratePercent}
                 onChange={(e) =>
@@ -859,6 +886,7 @@ export function MarginMarkupTool({ mode = "margin" }: { mode?: string }) {
           <input
             id="mm-cost"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={cost}
@@ -873,6 +901,7 @@ export function MarginMarkupTool({ mode = "margin" }: { mode?: string }) {
           <input
             id="mm-rev"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={revenue}
@@ -918,6 +947,7 @@ export function BreakEvenTool() {
           <input
             id="be-fixed"
             type="number"
+            inputMode="decimal"
             min="0"
             value={fixed}
             onChange={(e) => setFixed(e.target.value)}
@@ -931,6 +961,7 @@ export function BreakEvenTool() {
           <input
             id="be-price"
             type="number"
+            inputMode="decimal"
             min="0"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
@@ -944,6 +975,7 @@ export function BreakEvenTool() {
           <input
             id="be-var"
             type="number"
+            inputMode="decimal"
             min="0"
             value={variable}
             onChange={(e) => setVariable(e.target.value)}
@@ -998,6 +1030,7 @@ export function ElectricityEstimatorTool() {
         <input
           id="elec-rate"
           type="number"
+          inputMode="decimal"
           step="0.1"
           value={ratePerKwh}
           onChange={(e) => setRatePerKwh(e.target.value)}
@@ -1031,6 +1064,7 @@ export function ElectricityEstimatorTool() {
               <input
                 id={`elec-watts-${i}`}
                 type="number"
+                inputMode="decimal"
                 value={it.watts}
                 onChange={(e) =>
                   setItems(items.map((x, idx) => (idx === i ? { ...x, watts: e.target.value } : x)))
@@ -1045,6 +1079,7 @@ export function ElectricityEstimatorTool() {
               <input
                 id={`elec-hrs-${i}`}
                 type="number"
+                inputMode="decimal"
                 step="0.5"
                 value={it.hoursPerDay}
                 onChange={(e) =>
@@ -1062,6 +1097,7 @@ export function ElectricityEstimatorTool() {
               <input
                 id={`elec-qty-${i}`}
                 type="number"
+                inputMode="decimal"
                 value={it.count}
                 onChange={(e) =>
                   setItems(items.map((x, idx) => (idx === i ? { ...x, count: e.target.value } : x)))
@@ -1116,6 +1152,7 @@ export function FuelCostTool() {
           <input
             id="fuel-dist"
             type="number"
+            inputMode="decimal"
             min="0"
             value={distance}
             onChange={(e) => setDistance(e.target.value)}
@@ -1129,6 +1166,7 @@ export function FuelCostTool() {
           <input
             id="fuel-mil"
             type="number"
+            inputMode="decimal"
             min="0.1"
             step="0.1"
             value={mileage}
@@ -1143,6 +1181,7 @@ export function FuelCostTool() {
           <input
             id="fuel-price"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.1"
             value={price}
@@ -1190,6 +1229,7 @@ export function HourlyRateTool() {
           <input
             id="hr-inc"
             type="number"
+            inputMode="decimal"
             value={income}
             onChange={(e) => setIncome(e.target.value)}
             className="w-full"
@@ -1202,6 +1242,7 @@ export function HourlyRateTool() {
           <input
             id="hr-exp"
             type="number"
+            inputMode="decimal"
             value={expenses}
             onChange={(e) => setExpenses(e.target.value)}
             className="w-full"
@@ -1214,6 +1255,7 @@ export function HourlyRateTool() {
           <input
             id="hr-hrs"
             type="number"
+            inputMode="decimal"
             value={hoursPerWeek}
             onChange={(e) => setHoursPerWeek(e.target.value)}
             className="w-full"
@@ -1226,6 +1268,7 @@ export function HourlyRateTool() {
           <input
             id="hr-wks"
             type="number"
+            inputMode="decimal"
             value={weeksPerYear}
             onChange={(e) => setWeeksPerYear(e.target.value)}
             className="w-full"
@@ -1238,6 +1281,7 @@ export function HourlyRateTool() {
           <input
             id="hr-tax"
             type="number"
+            inputMode="decimal"
             min="0"
             max="60"
             value={taxBuffer}
@@ -1293,6 +1337,7 @@ export function BudgetPlannerTool({ mode = "budget" }: { mode?: string }) {
         <input
           id="bud-inc"
           type="number"
+          inputMode="decimal"
           value={income}
           onChange={(e) => setIncome(e.target.value)}
           className="w-full"
@@ -1315,6 +1360,7 @@ export function BudgetPlannerTool({ mode = "budget" }: { mode?: string }) {
             />
             <input
               type="number"
+              inputMode="decimal"
               value={it.amount}
               onChange={(e) =>
                 setItems(items.map((x, idx) => (idx === i ? { ...x, amount: e.target.value } : x)))
@@ -1421,6 +1467,7 @@ export function ExpenseSplitterTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               value={e.paid}
               onChange={(ev) =>

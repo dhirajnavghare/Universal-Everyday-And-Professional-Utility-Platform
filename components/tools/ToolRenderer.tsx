@@ -34,10 +34,6 @@ const EverydayA = {
     () => import("@/features/calculators/EverydayToolsA").then((m) => m.DiscountCalculatorTool),
     { loading: Loading }
   ),
-  GstCalculatorTool: dynamic(
-    () => import("@/features/calculators/EverydayToolsA").then((m) => m.GstCalculatorTool),
-    { loading: Loading }
-  ),
   SimpleInterestTool: dynamic(
     () => import("@/features/calculators/EverydayToolsA").then((m) => m.SimpleInterestTool),
     { loading: Loading }
@@ -184,10 +180,6 @@ const Developer = {
     () => import("@/features/developer/FormattersAndCode").then((m) => m.TextDiffTool),
     { loading: Loading }
   ),
-  PasswordGeneratorTool: dynamic(
-    () => import("@/features/developer/SecurityAndRef").then((m) => m.PasswordGeneratorTool),
-    { loading: Loading }
-  ),
   UuidGeneratorTool: dynamic(
     () => import("@/features/developer/SecurityAndRef").then((m) => m.UuidGeneratorTool),
     { loading: Loading }
@@ -198,10 +190,6 @@ const Developer = {
   ),
   RegexTesterTool: dynamic(
     () => import("@/features/developer/SecurityAndRef").then((m) => m.RegexTesterTool),
-    { loading: Loading }
-  ),
-  JwtDecoderTool: dynamic(
-    () => import("@/features/developer/SecurityAndRef").then((m) => m.JwtDecoderTool),
     { loading: Loading }
   ),
   CronBuilderTool: dynamic(
@@ -265,34 +253,6 @@ const Education = {
 };
 
 const Finance = {
-  EmiCalculatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.EmiCalculatorTool),
-    { loading: Loading }
-  ),
-  LoanComparisonTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.LoanComparisonTool),
-    { loading: Loading }
-  ),
-  SipCalculatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.SipCalculatorTool),
-    { loading: Loading }
-  ),
-  InflationCalculatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.InflationCalculatorTool),
-    { loading: Loading }
-  ),
-  SavingsGoalTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.SavingsGoalTool),
-    { loading: Loading }
-  ),
-  SalaryCalculatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.SalaryCalculatorTool),
-    { loading: Loading }
-  ),
-  TaxEstimatorTool: dynamic(
-    () => import("@/features/finance/FinanceTools").then((m) => m.TaxEstimatorTool),
-    { loading: Loading }
-  ),
   MarginMarkupTool: dynamic(
     () => import("@/features/finance/FinanceTools").then((m) => m.MarginMarkupTool),
     { loading: Loading }
@@ -361,18 +321,6 @@ const Lifestyle = {
     () => import("@/features/lifestyle/LifestyleTools").then((m) => m.BirthdayCalculatorTool),
     { loading: Loading }
   ),
-  BmiCalculatorTool: dynamic(
-    () => import("@/features/lifestyle/LifestyleTools").then((m) => m.BmiCalculatorTool),
-    { loading: Loading }
-  ),
-  CalorieCalculatorTool: dynamic(
-    () => import("@/features/lifestyle/LifestyleTools").then((m) => m.CalorieCalculatorTool),
-    { loading: Loading }
-  ),
-  WaterIntakeTool: dynamic(
-    () => import("@/features/lifestyle/LifestyleTools").then((m) => m.WaterIntakeTool),
-    { loading: Loading }
-  ),
   ChecklistPlannerTool: dynamic(
     () => import("@/features/lifestyle/LifestyleTools").then((m) => m.ChecklistPlannerTool),
     { loading: Loading }
@@ -384,10 +332,6 @@ const Lifestyle = {
 };
 
 const Business = {
-  BusinessDocGeneratorTool: dynamic(
-    () => import("@/features/business/BusinessTools").then((m) => m.BusinessDocGeneratorTool),
-    { loading: Loading }
-  ),
   LineItemEstimatorTool: dynamic(
     () => import("@/features/business/BusinessTools").then((m) => m.LineItemEstimatorTool),
     { loading: Loading }

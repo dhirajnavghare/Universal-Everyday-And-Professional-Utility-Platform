@@ -145,6 +145,7 @@ export function UuidGeneratorTool() {
           <input
             id="uuid-cnt"
             type="number"
+            inputMode="decimal"
             min={1}
             max={100}
             value={count}
@@ -625,6 +626,7 @@ export function LoremGeneratorTool() {
         <input
           id="lor-n"
           type="number"
+          inputMode="decimal"
           min={1}
           max={20}
           value={paragraphs}
@@ -692,6 +694,7 @@ export function QrGeneratorTool() {
           <input
             id="qr-size"
             type="number"
+            inputMode="decimal"
             min={128}
             max={1024}
             step={32}

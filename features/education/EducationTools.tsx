@@ -57,6 +57,7 @@ export function MarksCalculatorTool({ showStats = false }: { showStats?: boolean
             />
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               value={s.obtained}
               onChange={(e) =>
@@ -68,6 +69,7 @@ export function MarksCalculatorTool({ showStats = false }: { showStats?: boolean
             />
             <input
               type="number"
+              inputMode="decimal"
               min="1"
               value={s.total}
               onChange={(e) =>
@@ -146,6 +148,7 @@ export function GradeCalculatorTool() {
         <input
           id="grd-score"
           type="number"
+          inputMode="decimal"
           min="0"
           max="100"
           step="any"
@@ -173,6 +176,7 @@ export function GradeCalculatorTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               value={b.minPercent}
               onChange={(e) =>
                 setBands(
@@ -187,6 +191,7 @@ export function GradeCalculatorTool() {
             <span className="text-xs text-[var(--fg-subtle)]">% min</span>
             <input
               type="number"
+              inputMode="decimal"
               step="0.1"
               value={b.points}
               onChange={(e) =>
@@ -267,6 +272,7 @@ export function GpaCalculatorTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.5"
               value={c.credits}
@@ -279,6 +285,7 @@ export function GpaCalculatorTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.1"
               value={c.points}
@@ -336,6 +343,7 @@ export function CgpaCalculatorTool() {
           <input
             id="cgpa-val"
             type="number"
+            inputMode="decimal"
             min="0"
             max="10"
             step="0.01"
@@ -351,6 +359,7 @@ export function CgpaCalculatorTool() {
           <input
             id="cgpa-mul"
             type="number"
+            inputMode="decimal"
             step="0.1"
             value={multiplier}
             onChange={(e) => setMultiplier(e.target.value)}
@@ -364,6 +373,7 @@ export function CgpaCalculatorTool() {
           <input
             id="cgpa-off"
             type="number"
+            inputMode="decimal"
             step="0.1"
             value={offset}
             onChange={(e) => setOffset(e.target.value)}
@@ -550,6 +560,7 @@ export function MultiplicationTablesTool() {
           <input
             id="mt-num"
             type="number"
+            inputMode="decimal"
             value={num}
             onChange={(e) => setNum(Number(e.target.value))}
             className="w-full"
@@ -562,6 +573,7 @@ export function MultiplicationTablesTool() {
           <input
             id="mt-lim"
             type="number"
+            inputMode="decimal"
             min={1}
             max={100}
             value={limit}

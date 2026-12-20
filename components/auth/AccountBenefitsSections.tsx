@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import {
   CURRENCY_OPTIONS,
-  GST_RATE_OPTIONS,
   MAX_NOTE_CONTENT_LENGTH,
   MAX_NOTE_TITLE_LENGTH,
   describeSyncKey,
@@ -280,7 +279,7 @@ export function PreferencesSection({
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="gk-label" htmlFor="pref-currency">
             Preferred currency
@@ -294,26 +293,6 @@ export function PreferencesSection({
             {CURRENCY_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="gk-label" htmlFor="pref-gst">
-            Default GST rate
-          </label>
-          <select
-            id="pref-gst"
-            value={preferences.gstRate}
-            onChange={(e) =>
-              updatePref("gstRate", Number(e.target.value) as UserPreferences["gstRate"])
-            }
-            className="w-full"
-          >
-            {GST_RATE_OPTIONS.map((rate) => (
-              <option key={rate} value={rate}>
-                {rate}%
               </option>
             ))}
           </select>

@@ -14,18 +14,20 @@ import {
   calculateTimeDuration,
   calculateTipAndSplit,
 } from "@/lib/engines/everyday";
-import { formatCurrency, formatNumber, parseNum } from "@/lib/utils/format";
+import { formatCurrency, formatNumber, localTodayISO, parseNum } from "@/lib/utils/format";
+import { formatIsoDateByPreference, useUserPreferences } from "@/lib/utils/usePreferences";
 import { CopyButton, ResetButton, ResultStat } from "@/components/tools/ActionButtons";
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => localTodayISO();
 
 export function AgeCalculatorTool() {
+  const prefs = useUserPreferences();
   const [dob, setDob] = useState("1995-08-15");
   const [asOf, setAsOf] = useState(todayISO);
 
   const result = useMemo(() => calculateAge(dob, asOf), [dob, asOf]);
   const copyText = result
-    ? `Age: ${result.years} years, ${result.months} months, ${result.days} days (Total: ${result.totalDays} days). Born on ${result.weekdayBorn}. Next birthday in ${result.nextBirthdayDays} days (${result.nextBirthdayDate}).`
+    ? `Age: ${result.years} years, ${result.months} months, ${result.days} days (Total: ${result.totalDays} days). Born on ${result.weekdayBorn}. Next birthday in ${result.nextBirthdayDays} days (${formatIsoDateByPreference(result.nextBirthdayDate, prefs.dateFormat)}).`
     : "";
 
   return (
@@ -81,7 +83,7 @@ export function AgeCalculatorTool() {
           <ResultStat
             label="Next Birthday"
             value={`${result.nextBirthdayDays} days`}
-            sub={`${result.nextBirthdayDate} · Born on ${result.weekdayBorn}`}
+            sub={`${formatIsoDateByPreference(result.nextBirthdayDate, prefs.dateFormat)} · Born on ${result.weekdayBorn}`}
           />
         </div>
       )}
@@ -224,6 +226,7 @@ export function DateAddSubtractTool() {
           <input
             id="das-y"
             type="number"
+            inputMode="decimal"
             min="0"
             value={years}
             onChange={(e) => setYears(e.target.value)}
@@ -237,6 +240,7 @@ export function DateAddSubtractTool() {
           <input
             id="das-m"
             type="number"
+            inputMode="decimal"
             min="0"
             value={months}
             onChange={(e) => setMonths(e.target.value)}
@@ -250,6 +254,7 @@ export function DateAddSubtractTool() {
           <input
             id="das-w"
             type="number"
+            inputMode="decimal"
             min="0"
             value={weeks}
             onChange={(e) => setWeeks(e.target.value)}
@@ -263,6 +268,7 @@ export function DateAddSubtractTool() {
           <input
             id="das-d"
             type="number"
+            inputMode="decimal"
             min="0"
             value={days}
             onChange={(e) => setDays(e.target.value)}
@@ -307,6 +313,7 @@ export function PercentageCalculatorTool() {
           <input
             id="pct-x"
             type="number"
+            inputMode="decimal"
             step="any"
             value={x}
             onChange={(e) => setX(e.target.value)}
@@ -320,6 +327,7 @@ export function PercentageCalculatorTool() {
           <input
             id="pct-y"
             type="number"
+            inputMode="decimal"
             step="any"
             value={y}
             onChange={(e) => setY(e.target.value)}
@@ -385,6 +393,7 @@ export function RatioCalculatorTool() {
           <input
             id="rat-a"
             type="number"
+            inputMode="decimal"
             step="any"
             value={a}
             onChange={(e) => setA(e.target.value)}
@@ -398,6 +407,7 @@ export function RatioCalculatorTool() {
           <input
             id="rat-b"
             type="number"
+            inputMode="decimal"
             step="any"
             value={b}
             onChange={(e) => setB(e.target.value)}
@@ -411,6 +421,7 @@ export function RatioCalculatorTool() {
           <input
             id="rat-c"
             type="number"
+            inputMode="decimal"
             step="any"
             value={c}
             onChange={(e) => setC(e.target.value)}
@@ -470,6 +481,7 @@ export function DiscountCalculatorTool() {
           <input
             id="disc-price"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={price}
@@ -484,6 +496,7 @@ export function DiscountCalculatorTool() {
           <input
             id="disc-pct"
             type="number"
+            inputMode="decimal"
             min="0"
             max="100"
             step="any"
@@ -499,6 +512,7 @@ export function DiscountCalculatorTool() {
           <input
             id="disc-tax"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={tax}
@@ -577,6 +591,7 @@ export function GstCalculatorTool() {
           <input
             id="gst-amt"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={amount}
@@ -591,6 +606,7 @@ export function GstCalculatorTool() {
           <input
             id="gst-rate"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={rate}
@@ -666,6 +682,7 @@ export function GstCalculatorTool() {
 }
 
 export function SimpleInterestTool() {
+  const prefs = useUserPreferences();
   const [principal, setPrincipal] = useState("100000");
   const [rate, setRate] = useState("7.5");
   const [years, setYears] = useState("5");
@@ -684,6 +701,7 @@ export function SimpleInterestTool() {
           <input
             id="si-p"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={principal}
@@ -698,6 +716,7 @@ export function SimpleInterestTool() {
           <input
             id="si-r"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={rate}
@@ -712,6 +731,7 @@ export function SimpleInterestTool() {
           <input
             id="si-t"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={years}
@@ -721,14 +741,23 @@ export function SimpleInterestTool() {
         </div>
       </div>
       {res && (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <ResultStat label="Principal" value={formatNumber(res.principal, 2)} />
-          <ResultStat label="Interest Earned" value={formatNumber(res.interest, 2)} />
-          <ResultStat
-            label="Total Maturity Value"
-            value={formatNumber(res.totalAmount, 2)}
-            highlight
-          />
+        <div className="space-y-3">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <ResultStat label="Principal" value={formatCurrency(res.principal, prefs.currency)} />
+            <ResultStat
+              label="Interest Earned"
+              value={formatCurrency(res.interest, prefs.currency)}
+            />
+            <ResultStat
+              label="Total Maturity Value"
+              value={formatCurrency(res.totalAmount, prefs.currency)}
+              highlight
+            />
+          </div>
+          <p className="text-xs text-[var(--fg-subtle)]">
+            Formula: SI = (P × R × T) / 100 · Display currency follows your workspace preference (
+            {prefs.currency}).
+          </p>
         </div>
       )}
       <div className="flex flex-wrap gap-2">
@@ -777,6 +806,7 @@ export function CompoundInterestTool() {
           <input
             id="ci-p"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={principal}
@@ -791,6 +821,7 @@ export function CompoundInterestTool() {
           <input
             id="ci-r"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={rate}
@@ -805,6 +836,7 @@ export function CompoundInterestTool() {
           <input
             id="ci-t"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={years}
@@ -883,6 +915,7 @@ export function TipBillSplitterTool({ mode = "bill" }: { mode?: string }) {
           <input
             id="tb-bill"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={bill}
@@ -897,6 +930,7 @@ export function TipBillSplitterTool({ mode = "bill" }: { mode?: string }) {
           <input
             id="tb-tip"
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={tip}
@@ -911,6 +945,7 @@ export function TipBillSplitterTool({ mode = "bill" }: { mode?: string }) {
           <input
             id="tb-ppl"
             type="number"
+            inputMode="decimal"
             min="1"
             step="1"
             value={people}

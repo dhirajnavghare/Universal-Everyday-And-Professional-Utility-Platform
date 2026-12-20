@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Pause, Play, Plus, Trash2 } from "lucide-react";
 import { addWorkingDays } from "@/lib/engines/productivity";
 import { STORAGE_SYNC_EVENT, readLocalJSON, writeLocalJSON } from "@/lib/utils/storage";
-import { downloadTextFile, parseNum } from "@/lib/utils/format";
+import { downloadTextFile, localTodayISO, parseNum } from "@/lib/utils/format";
 import {
   CopyButton,
   DownloadButton,
@@ -84,7 +84,7 @@ export function MeetingTimezoneTool() {
 }
 
 export function ProjectDurationTool() {
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate] = useState(localTodayISO);
   const [bufferPct, setBufferPct] = useState("15");
   const [tasks, setTasks] = useState([
     { name: "Discovery & Requirements", days: "4" },
@@ -119,6 +119,7 @@ export function ProjectDurationTool() {
           <input
             id="pd-buf"
             type="number"
+            inputMode="decimal"
             min="0"
             value={bufferPct}
             onChange={(e) => setBufferPct(e.target.value)}
@@ -139,6 +140,7 @@ export function ProjectDurationTool() {
             />
             <input
               type="number"
+              inputMode="decimal"
               aria-label={`Phase ${i + 1} working days`}
               min="0"
               value={t.days}
@@ -326,6 +328,7 @@ export function PomodoroTimerTool() {
           <input
             id="pom-focus"
             type="number"
+            inputMode="decimal"
             min={1}
             max={120}
             value={focusMin}
@@ -344,6 +347,7 @@ export function PomodoroTimerTool() {
           <input
             id="pom-break"
             type="number"
+            inputMode="decimal"
             min={1}
             max={60}
             value={breakMin}

@@ -62,6 +62,7 @@ export function BmiCalculatorTool() {
           <input
             id="bmi-weight"
             type="number"
+            inputMode="decimal"
             min="1"
             step="0.1"
             value={weight}
@@ -76,6 +77,7 @@ export function BmiCalculatorTool() {
           <input
             id="bmi-height"
             type="number"
+            inputMode="decimal"
             min="30"
             step="0.1"
             value={height}
@@ -122,6 +124,7 @@ export function CalorieCalculatorTool() {
           <input
             id="cal-age"
             type="number"
+            inputMode="decimal"
             min="15"
             max="100"
             value={age}
@@ -150,6 +153,7 @@ export function CalorieCalculatorTool() {
           <input
             id="cal-wt"
             type="number"
+            inputMode="decimal"
             min="20"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
@@ -163,6 +167,7 @@ export function CalorieCalculatorTool() {
           <input
             id="cal-ht"
             type="number"
+            inputMode="decimal"
             min="100"
             value={height}
             onChange={(e) => setHeight(e.target.value)}
@@ -222,6 +227,7 @@ export function WaterIntakeTool() {
           <input
             id="wat-wt"
             type="number"
+            inputMode="decimal"
             min="10"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
@@ -235,6 +241,7 @@ export function WaterIntakeTool() {
           <input
             id="wat-ex"
             type="number"
+            inputMode="decimal"
             min="0"
             value={exercise}
             onChange={(e) => setExercise(e.target.value)}

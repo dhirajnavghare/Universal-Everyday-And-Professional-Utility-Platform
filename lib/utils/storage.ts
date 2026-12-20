@@ -14,6 +14,16 @@ export const SAVED_NOTES_KEY = "gk_saved_notes_v1";
 export const PREFERENCES_KEY = "gk_preferences_v1";
 
 export const STORAGE_SYNC_EVENT = "fut-storage-change";
+export const SYNC_STATUS_EVENT = "fut-sync-status";
+
+export type SyncState = "idle" | "saving" | "synced" | "error";
+
+export interface SyncStatusSnapshot {
+  state: SyncState;
+  pendingCount: number;
+  lastError: string | null;
+  lastSyncedAt: string | null;
+}
 
 const EXACT_SYNC_KEYS = new Set([
   FAVORITES_KEY,
@@ -40,6 +50,14 @@ export function isSyncAllowedKey(key: string): boolean {
 let accountMode = false;
 let accountCache: Record<string, unknown> = {};
 const pendingTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const pendingPayloads = new Map<string, unknown>();
+const inflightKeys = new Set<string>();
+let syncStatus: SyncStatusSnapshot = {
+  state: "idle",
+  pendingCount: 0,
+  lastError: null,
+  lastSyncedAt: null,
+};
 
 function isBrowser(): boolean {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -51,15 +69,48 @@ function notifySyncChange(): void {
   }
 }
 
+function emitSyncStatus(partial?: Partial<SyncStatusSnapshot>): void {
+  const pendingCount = new Set([
+    ...pendingTimers.keys(),
+    ...pendingPayloads.keys(),
+    ...inflightKeys,
+  ]).size;
+  syncStatus = {
+    ...syncStatus,
+    ...partial,
+    pendingCount,
+  };
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SYNC_STATUS_EVENT));
+  }
+}
+
+export function getSyncStatusSnapshot(): SyncStatusSnapshot {
+  return syncStatus;
+}
+
+export function hasPendingRemoteSaves(): boolean {
+  return pendingTimers.size > 0 || pendingPayloads.size > 0 || inflightKeys.size > 0;
+}
+
 export function setAccountStorageState(
   signedIn: boolean,
   initialItems?: Record<string, unknown>
 ): void {
   for (const timer of pendingTimers.values()) clearTimeout(timer);
   pendingTimers.clear();
+  pendingPayloads.clear();
+  inflightKeys.clear();
   accountMode = signedIn;
   accountCache = signedIn && initialItems ? { ...initialItems } : {};
+  syncStatus = {
+    state: signedIn ? "synced" : "idle",
+    pendingCount: 0,
+    lastError: null,
+    lastSyncedAt: null,
+  };
   notifySyncChange();
+  emitSyncStatus();
 }
 
 export function getAccountCachedKeys(): string[] {
@@ -77,27 +128,91 @@ export function deleteAccountCachedKey(key: string): void {
     clearTimeout(existing);
     pendingTimers.delete(key);
   }
+  pendingPayloads.delete(key);
+  inflightKeys.delete(key);
   delete accountCache[key];
   notifySyncChange();
+  emitSyncStatus();
 }
 
 export function isUsingAccountStorage(): boolean {
   return accountMode;
 }
 
+async function sendRemoteSave(key: string, value: unknown): Promise<boolean> {
+  if (!isBrowser() || !accountMode || !isSyncAllowedKey(key)) return true;
+  inflightKeys.add(key);
+  emitSyncStatus({ state: "saving", lastError: null });
+  try {
+    const res = await fetch("/api/user/data", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, value }),
+    });
+    if (!res.ok) {
+      if (!pendingPayloads.has(key)) pendingPayloads.set(key, value);
+      inflightKeys.delete(key);
+      emitSyncStatus({
+        state: "error",
+        lastError:
+          res.status === 401
+            ? "Session expired — please sign in again."
+            : "Sync failed — will retry.",
+      });
+      return false;
+    }
+    if (pendingPayloads.get(key) === value) {
+      pendingPayloads.delete(key);
+    }
+    inflightKeys.delete(key);
+    const stillPending =
+      pendingTimers.size > 0 || pendingPayloads.size > 0 || inflightKeys.size > 0;
+    emitSyncStatus({
+      state: stillPending ? (pendingPayloads.size > 0 ? "error" : "saving") : "synced",
+      lastSyncedAt: new Date().toISOString(),
+      ...(stillPending ? {} : { lastError: null }),
+    });
+    return true;
+  } catch {
+    if (!pendingPayloads.has(key)) pendingPayloads.set(key, value);
+    inflightKeys.delete(key);
+    emitSyncStatus({
+      state: "error",
+      lastError: "Offline — changes kept in this tab until reconnected.",
+    });
+    return false;
+  } finally {
+    if (inflightKeys.has(key)) {
+      inflightKeys.delete(key);
+      emitSyncStatus();
+    }
+  }
+}
+
+export async function flushPendingRemoteSaves(): Promise<void> {
+  if (!isBrowser() || !accountMode) return;
+  for (const [key, timer] of Array.from(pendingTimers.entries())) {
+    clearTimeout(timer);
+    pendingTimers.delete(key);
+    if (Object.prototype.hasOwnProperty.call(accountCache, key)) {
+      pendingPayloads.set(key, accountCache[key]);
+    }
+  }
+  const entries = Array.from(pendingPayloads.entries());
+  for (const [key, value] of entries) {
+    await sendRemoteSave(key, value);
+  }
+}
+
 function scheduleRemoteSave(key: string, value: unknown): void {
   if (!isBrowser() || !accountMode || !isSyncAllowedKey(key)) return;
   const existing = pendingTimers.get(key);
   if (existing) clearTimeout(existing);
+  pendingPayloads.set(key, value);
+  emitSyncStatus({ state: "saving", lastError: null });
   const timer = setTimeout(() => {
     pendingTimers.delete(key);
-    void fetch("/api/user/data", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key, value }),
-    }).catch(() => {
-      // keep optimistic in-memory value; user remains uninterrupted if offline
-    });
+    void sendRemoteSave(key, value);
   }, 250);
   pendingTimers.set(key, timer);
 }

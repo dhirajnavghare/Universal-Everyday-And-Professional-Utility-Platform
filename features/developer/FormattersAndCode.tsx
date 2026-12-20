@@ -1,15 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ShieldCheck } from "lucide-react";
 import {
   csvToJson,
   decodeBase64Utf8,
   encodeBase64Utf8,
+  formatJsonParseError,
   formatXml,
   jsonToCsv,
+  minifyCss,
 } from "@/lib/engines/developer";
-import { downloadTextFile } from "@/lib/utils/format";
+import { downloadTextFile, formatBytes } from "@/lib/utils/format";
 import { CopyButton, DownloadButton, ResetButton } from "@/components/tools/ActionButtons";
+
+const LARGE_INPUT_BYTES = 1024 * 1024; // 1 MB warning threshold
 
 const SAMPLES: Record<string, string> = {
   json: '{"platform":"Free Utility Tools","free":true,"categories":["everyday","developer","productivity"],"count":144}',
@@ -27,48 +32,63 @@ export function CodeFormatterTool({ mode = "json" }: { mode?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [indent, setIndent] = useState(2);
   const [sqlDialect, setSqlDialect] = useState("sql");
+  const [autoFormatOnPaste, setAutoFormatOnPaste] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const runFormat = async (minify = false) => {
+  const inputBytes = new Blob([input]).size;
+  const isLargeInput = inputBytes > LARGE_INPUT_BYTES;
+
+  const runFormat = async (minify = false, overrideInput?: string) => {
+    const source = overrideInput ?? input;
     setError(null);
     setBusy(true);
     try {
-      if (!input.trim()) {
+      if (!source.trim()) {
         setOutput("");
         return;
       }
       if (mode === "json") {
-        const parsed: unknown = JSON.parse(input);
+        const parsed: unknown = JSON.parse(source);
         setOutput(minify ? JSON.stringify(parsed) : JSON.stringify(parsed, null, indent));
       } else if (mode === "xml") {
-        const res = formatXml(input, " ".repeat(indent));
+        const res = formatXml(source, " ".repeat(indent));
         if (res.error) setError(res.error);
         else setOutput(minify ? res.output.replace(/>\s+</g, "><") : res.output);
       } else if (mode === "yaml") {
         const yaml = await import("js-yaml");
-        const parsed: unknown = yaml.load(input);
+        const parsed: unknown = yaml.load(source);
         setOutput(yaml.dump(parsed, { indent }));
       } else if (mode === "html" || mode === "css" || mode === "js") {
+        if (mode === "css" && minify) {
+          setOutput(minifyCss(source));
+          return;
+        }
         const mod = await import("js-beautify");
         const beautify = (mod.default ?? mod) as {
           html: (s: string, opts?: { indent_size?: number }) => string;
           css: (s: string, opts?: { indent_size?: number }) => string;
           js: (s: string, opts?: { indent_size?: number }) => string;
         };
-        if (mode === "html") setOutput(beautify.html(input, { indent_size: indent }));
-        else if (mode === "css") setOutput(beautify.css(input, { indent_size: indent }));
-        else setOutput(beautify.js(input, { indent_size: indent }));
+        if (mode === "html") setOutput(beautify.html(source, { indent_size: indent }));
+        else if (mode === "css") setOutput(beautify.css(source, { indent_size: indent }));
+        else setOutput(beautify.js(source, { indent_size: indent }));
       } else if (mode === "sql") {
         const { format } = await import("sql-formatter");
         setOutput(
-          format(input, {
+          format(source, {
             language: sqlDialect as "sql" | "postgresql" | "mysql" | "sqlite",
             tabWidth: indent,
           })
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to parse or format input.");
+      setError(
+        mode === "json"
+          ? formatJsonParseError(source, err)
+          : err instanceof Error
+            ? err.message
+            : "Failed to parse or format input."
+      );
       setOutput("");
     } finally {
       setBusy(false);
@@ -86,8 +106,26 @@ export function CodeFormatterTool({ mode = "json" }: { mode?: string }) {
     }
   };
 
+  const convertJsonToYaml = async () => {
+    setError(null);
+    try {
+      const parsed: unknown = JSON.parse(input);
+      const yaml = await import("js-yaml");
+      setOutput(yaml.dump(parsed, { indent }));
+    } catch (err) {
+      setError(formatJsonParseError(input, err));
+    }
+  };
+
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-950">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+        <span>
+          100% in-browser · 0 bytes uploaded · No public share links or server history stored.
+        </span>
+      </div>
+
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <label className="text-sm font-semibold text-[var(--fg)]" htmlFor="cf-indent">
@@ -123,16 +161,16 @@ export function CodeFormatterTool({ mode = "json" }: { mode?: string }) {
         )}
         <button
           type="button"
-          onClick={() => runFormat(false)}
+          onClick={() => void runFormat(false)}
           disabled={busy}
           className="gk-btn-primary"
         >
           {busy ? "Formatting…" : `Format & Validate ${mode.toUpperCase()}`}
         </button>
-        {(mode === "json" || mode === "xml") && (
+        {(mode === "json" || mode === "xml" || mode === "css") && (
           <button
             type="button"
-            onClick={() => runFormat(true)}
+            onClick={() => void runFormat(true)}
             disabled={busy}
             className="gk-btn-secondary"
           >
@@ -140,10 +178,31 @@ export function CodeFormatterTool({ mode = "json" }: { mode?: string }) {
           </button>
         )}
         {mode === "yaml" && (
-          <button type="button" onClick={convertYamlToJson} className="gk-btn-secondary">
+          <button
+            type="button"
+            onClick={() => void convertYamlToJson()}
+            className="gk-btn-secondary"
+          >
             YAML → JSON
           </button>
         )}
+        {mode === "json" && (
+          <button
+            type="button"
+            onClick={() => void convertJsonToYaml()}
+            className="gk-btn-secondary"
+          >
+            JSON → YAML
+          </button>
+        )}
+        <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--fg-muted)] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={autoFormatOnPaste}
+            onChange={(e) => setAutoFormatOnPaste(e.target.checked)}
+          />
+          Auto-format on paste
+        </label>
         <ResetButton
           onClick={() => {
             setInput("");
@@ -153,10 +212,20 @@ export function CodeFormatterTool({ mode = "json" }: { mode?: string }) {
         />
       </div>
 
+      {isLargeInput && (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+        >
+          Large input detected ({formatBytes(inputBytes)}). Formatting runs synchronously in this
+          tab and may pause briefly.
+        </p>
+      )}
+
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-900 font-mono"
+          className="whitespace-pre-wrap rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-900 font-mono"
         >
           {error}
         </div>
@@ -171,6 +240,15 @@ export function CodeFormatterTool({ mode = "json" }: { mode?: string }) {
             id="cf-in"
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onPaste={(e) => {
+              if (!autoFormatOnPaste) return;
+              const pasted = e.clipboardData.getData("text");
+              if (pasted && new Blob([pasted]).size <= LARGE_INPUT_BYTES) {
+                e.preventDefault();
+                setInput(pasted);
+                void runFormat(false, pasted);
+              }
+            }}
             rows={12}
             className="w-full font-mono text-sm"
             placeholder={`Paste ${mode.toUpperCase()} here…`}

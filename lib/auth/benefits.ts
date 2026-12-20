@@ -8,7 +8,6 @@ export interface SavedNote {
 
 export interface UserPreferences {
   currency: "INR" | "USD" | "EUR" | "GBP" | "AED" | "SGD" | "AUD" | "CAD";
-  gstRate: 0 | 5 | 12 | 18 | 28;
   temperatureUnit: "C" | "F";
   measurementSystem: "metric" | "imperial";
   dateFormat: "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD";
@@ -16,7 +15,6 @@ export interface UserPreferences {
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   currency: "INR",
-  gstRate: 18,
   temperatureUnit: "C",
   measurementSystem: "metric",
   dateFormat: "DD/MM/YYYY",
@@ -32,8 +30,6 @@ export const CURRENCY_OPTIONS: { value: UserPreferences["currency"]; label: stri
   { value: "AUD", label: "AUD (A$)" },
   { value: "CAD", label: "CAD (C$)" },
 ];
-
-export const GST_RATE_OPTIONS: UserPreferences["gstRate"][] = [0, 5, 12, 18, 28];
 
 export const MAX_SAVED_NOTES = 100;
 export const MAX_NOTE_TITLE_LENGTH = 80;
@@ -68,7 +64,7 @@ export const MEMBER_BENEFITS: MemberBenefit[] = [
     id: "preferences",
     title: "Saved workspace preferences",
     description:
-      "Store your preferred currency, default GST rate, temperature unit, measurement system, and date format.",
+      "Store your preferred currency, temperature unit, measurement system, and date format.",
   },
   {
     id: "json-backup",
@@ -123,7 +119,6 @@ export function normalizeSavedNotes(raw: unknown): SavedNote[] {
 }
 
 const VALID_CURRENCIES = new Set<string>(CURRENCY_OPTIONS.map((c) => c.value));
-const VALID_GST = new Set<number>(GST_RATE_OPTIONS);
 const VALID_DATE_FORMATS = new Set<string>(["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"]);
 
 export function normalizeUserPreferences(raw: unknown): UserPreferences {
@@ -133,10 +128,6 @@ export function normalizeUserPreferences(raw: unknown): UserPreferences {
     typeof obj.currency === "string" && VALID_CURRENCIES.has(obj.currency)
       ? (obj.currency as UserPreferences["currency"])
       : DEFAULT_USER_PREFERENCES.currency;
-  const gstNum = typeof obj.gstRate === "number" ? obj.gstRate : DEFAULT_USER_PREFERENCES.gstRate;
-  const gstRate = VALID_GST.has(gstNum)
-    ? (gstNum as UserPreferences["gstRate"])
-    : DEFAULT_USER_PREFERENCES.gstRate;
   const temperatureUnit: UserPreferences["temperatureUnit"] =
     obj.temperatureUnit === "F" ? "F" : "C";
   const measurementSystem: UserPreferences["measurementSystem"] =
@@ -145,7 +136,7 @@ export function normalizeUserPreferences(raw: unknown): UserPreferences {
     typeof obj.dateFormat === "string" && VALID_DATE_FORMATS.has(obj.dateFormat)
       ? (obj.dateFormat as UserPreferences["dateFormat"])
       : DEFAULT_USER_PREFERENCES.dateFormat;
-  return { currency, gstRate, temperatureUnit, measurementSystem, dateFormat };
+  return { currency, temperatureUnit, measurementSystem, dateFormat };
 }
 
 export interface SyncKeyDescription {
