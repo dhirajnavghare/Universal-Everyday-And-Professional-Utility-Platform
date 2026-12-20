@@ -15,7 +15,7 @@ if (!fs.existsSync(chunksDir)) {
   process.exit(1);
 }
 
-// Realistic budgets for a 144-tool app with lazy-loaded PDF/image/formatter libs
+// Realistic budgets for an 85-tool app with lazy-loaded PDF/image/formatter libs
 const MAX_SINGLE_CHUNK_KB = 750; // largest lazy chunk (e.g., pdfjs/pdf-lib)
 const MAX_TOTAL_JS_KB = 3800; // sum of all code-split client chunks combined
 

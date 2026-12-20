@@ -46,7 +46,7 @@ export const MEMBER_BENEFITS: MemberBenefit[] = [
     id: "cloud-sync",
     title: "Cross-device cloud sync",
     description:
-      "Access your favourites, planners, checklists, timetables, habits, expenses, and inventory on any device.",
+      "Access your favourites, planners, checklists, timetables, and priority matrix on any device.",
   },
   {
     id: "recent-resume",
@@ -151,16 +151,14 @@ const EXACT_KEY_DESCRIPTIONS: Record<string, SyncKeyDescription> = {
   gk_saved_notes_v1: { label: "Saved notes & snippets", category: "Account" },
   gk_preferences_v1: { label: "Workspace preferences", category: "Account" },
   gk_inventory_v1: {
-    label: "Inventory worksheet",
+    label: "Inventory worksheet (legacy)",
     category: "Business",
-    href: "/tools/inventory-worksheet",
   },
   gk_biz_expenses_v1: {
-    label: "Business expense tracker",
+    label: "Business expense tracker (legacy)",
     category: "Business",
-    href: "/tools/expense-tracker",
   },
-  gk_habits_v1: { label: "Habit tracker", category: "Lifestyle", href: "/tools/habit-tracker" },
+  gk_habits_v1: { label: "Habit tracker (legacy)", category: "Lifestyle" },
   gk_eisenhower_v1: {
     label: "Task priority matrix",
     category: "Productivity",
