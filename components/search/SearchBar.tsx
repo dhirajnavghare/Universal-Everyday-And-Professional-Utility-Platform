@@ -84,6 +84,10 @@ export function SearchBar({
   }, [open, clampedIndex]);
 
   const navigate = (slug: string) => {
+    inputRef.current?.blur();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     setOpen(false);
     onNavigate?.();
     router.push(`/tools/${slug}`);
@@ -164,7 +168,7 @@ export function SearchBar({
           aria-autocomplete={showResultsDropdown ? "list" : undefined}
           aria-activedescendant={showResultsDropdown ? activeOptionId : undefined}
           className={`w-full rounded-2xl border border-[var(--border-strong)] bg-white pl-12 pr-12 shadow-sm transition focus:border-[var(--ring)] focus:ring-4 focus:ring-blue-500/15 ${
-            large ? "min-h-[56px] text-base sm:text-lg" : "min-h-[48px] text-sm sm:text-base"
+            large ? "min-h-[56px] text-base sm:text-lg" : "min-h-[48px] text-base"
           }`}
         />
         {query && (

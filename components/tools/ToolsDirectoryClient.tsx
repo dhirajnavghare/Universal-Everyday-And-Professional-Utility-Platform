@@ -168,7 +168,7 @@ export function ToolsDirectoryClient({
             id="tools-sort"
             value={sort}
             onChange={(e) => handleSortChange(e.target.value as SortValue)}
-            className="min-h-[44px] pr-8 text-sm"
+            className="min-h-[44px] pr-8 text-base sm:text-sm"
           >
             <option value="default">Relevance / Default</option>
             <option value="az">Name (A–Z)</option>

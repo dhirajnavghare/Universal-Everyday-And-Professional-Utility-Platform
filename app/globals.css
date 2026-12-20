@@ -212,6 +212,17 @@ body {
   }
 }
 
+/* Prevent iOS Safari auto-zoom on tap even when a control carries text-sm/text-xs utility classes */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(
+      [type="color"]
+    ),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* Semantic hero & benefits gradients (light + dark aware) */
 .gk-hero {
   background: linear-gradient(180deg, rgba(224, 242, 254, 0.72) 0%, #ffffff 62%, #ffffff 100%);

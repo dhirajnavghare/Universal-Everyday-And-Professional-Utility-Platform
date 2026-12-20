@@ -177,7 +177,7 @@ export function ToolLocalBar({ slug }: { slug: string }) {
             onChange={(e) => setNoteTitle(e.target.value)}
             placeholder={toolName}
             aria-label="Quick note title"
-            className="w-full text-sm"
+            className="w-full text-base sm:text-sm"
           />
           <textarea
             rows={3}
@@ -186,7 +186,7 @@ export function ToolLocalBar({ slug }: { slug: string }) {
             onChange={(e) => setNoteContent(e.target.value)}
             placeholder="Paste a result or reminder to keep handy…"
             aria-label="Quick note content"
-            className="w-full text-sm"
+            className="w-full text-base sm:text-sm"
           />
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-[var(--fg-subtle)]">
