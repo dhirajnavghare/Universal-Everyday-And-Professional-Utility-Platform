@@ -36,6 +36,10 @@ export function getToolsByCategory(category: CategorySlug): ToolDefinition[] {
   );
 }
 
+export function getPrimaryToolsByCategory(category: CategorySlug): ToolDefinition[] {
+  return ALL_TOOLS.filter((t) => t.category === category);
+}
+
 export function getRelatedTools(tool: ToolDefinition, limit = 6): ToolDefinition[] {
   const seen = new Set<string>([tool.slug]);
   const out: ToolDefinition[] = [];

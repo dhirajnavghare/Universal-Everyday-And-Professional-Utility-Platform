@@ -27,8 +27,16 @@ export default function ContactPage() {
           </p>
         ) : (
           <p>
-            Contact email is not configured in this deployment environment yet. Once set via{" "}
-            <code>NEXT_PUBLIC_CONTACT_EMAIL</code>, it will appear here automatically.
+            You can report bugs, accessibility issues, or questions via{" "}
+            <a
+              href="https://github.com/dhirajnavghare/Universal-Everyday-And-Professional-Utility-Platform/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[var(--accent)] underline"
+            >
+              GitHub Issues
+            </a>{" "}
+            or visit the creator&apos;s site below.
           </p>
         )}
         <p>Website: {SITE_CONFIG.url}</p>

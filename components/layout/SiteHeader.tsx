@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Menu, Search, ShieldCheck, User, Wrench, X } from "lucide-react";
 import { CATEGORIES, SITE_CONFIG } from "@/lib/constants/site";
 import { SearchDialog } from "@/components/search/SearchDialog";
@@ -16,12 +16,32 @@ const NAV_ITEMS = [
   { href: "/about", label: "About" },
 ] as const;
 
+function getShortcutLabel(): string {
+  if (typeof window === "undefined") return "";
+  const isTouch =
+    typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  if (isTouch) return "";
+  const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+  const platform = (
+    nav.userAgentData?.platform ||
+    navigator.platform ||
+    navigator.userAgent ||
+    ""
+  ).toLowerCase();
+  return platform.includes("mac") ? "⌘K" : "Ctrl K";
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuOpen = menuPath === pathname;
   const [searchOpen, setSearchOpen] = useState(false);
   const { user, loading } = useAuth();
+  const shortcutLabel = useSyncExternalStore(
+    () => () => {},
+    getShortcutLabel,
+    () => ""
+  );
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -102,12 +122,14 @@ export function SiteHeader() {
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Search tools…</span>
               <span className="sr-only sm:hidden">Search tools</span>
-              <kbd
-                aria-hidden="true"
-                className="hidden rounded border border-[var(--border-strong)] bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[var(--fg-subtle)] md:inline"
-              >
-                ⌘K
-              </kbd>
+              {shortcutLabel && (
+                <kbd
+                  aria-hidden="true"
+                  className="hidden rounded border border-[var(--border-strong)] bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[var(--fg-subtle)] md:inline"
+                >
+                  {shortcutLabel}
+                </kbd>
+              )}
             </button>
 
             <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200 xl:inline-flex">

@@ -15,15 +15,17 @@ import {
   buildMetadata,
   buildWebApplicationJsonLd,
 } from "@/lib/seo/metadata";
-import { getCategoryBySlug, getProfessionBySlug } from "@/lib/constants/site";
+import { CATEGORIES, getCategoryBySlug, getProfessionBySlug } from "@/lib/constants/site";
 import {
   ALL_TOOLS,
   getAllToolSlugs,
+  getPrimaryToolsByCategory,
   getRelatedTools,
   getToolBySlug,
   getToolsByCategory,
   searchTools,
 } from "@/lib/tools/registry";
+import { TOOL_SEO_CONTENT } from "@/lib/tools/seo-content";
 
 describe("shared utilities (cn, format)", () => {
   it("merges conflicting Tailwind classes via cn", () => {
@@ -160,5 +162,29 @@ describe("site constants and registry helpers", () => {
     expect(searchTools("json formatter")[0]?.slug).toBe("json-formatter");
     expect(searchTools("everyday").length).toBeGreaterThan(0);
     expect(searchTools("combine pdf").some((t) => t.slug === "pdf-merge")).toBe(true);
+  });
+
+  it("aligns primary category counts exactly to ALL_TOOLS and enforces unique SEO content for all 85 tools", () => {
+    const primarySum = CATEGORIES.reduce(
+      (sum, cat) => sum + getPrimaryToolsByCategory(cat.slug).length,
+      0
+    );
+    expect(primarySum).toBe(ALL_TOOLS.length);
+
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const tool of ALL_TOOLS) {
+      const seo = TOOL_SEO_CONTENT[tool.slug];
+      expect(seo, `Missing SEO content for ${tool.slug}`).toBeDefined();
+      expect(seo!.seoTitle.length).toBeGreaterThan(10);
+      expect(seo!.seoDescription.length).toBeGreaterThan(40);
+      expect(seo!.instructions.length).toBeGreaterThanOrEqual(2);
+      expect(seo!.examples.length).toBeGreaterThanOrEqual(1);
+      expect(seo!.faqs.length).toBeGreaterThanOrEqual(2);
+      titles.add(seo!.seoTitle);
+      descriptions.add(seo!.seoDescription);
+    }
+    expect(titles.size).toBe(ALL_TOOLS.length);
+    expect(descriptions.size).toBe(ALL_TOOLS.length);
   });
 });

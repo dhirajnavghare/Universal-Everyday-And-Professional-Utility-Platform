@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { buildMcpServerCard } from "@/lib/agent/content";
 import { CATEGORIES, SITE_CONFIG } from "@/lib/constants/site";
-import { getToolBySlug, getToolsByCategory, searchTools } from "@/lib/tools/registry";
+import { getPrimaryToolsByCategory, getToolBySlug, searchTools } from "@/lib/tools/registry";
 
 export const dynamic = "force-dynamic";
 
@@ -155,7 +155,7 @@ export async function POST(req: Request) {
         slug: c.slug,
         name: c.name,
         description: c.description,
-        toolCount: getToolsByCategory(c.slug).length,
+        toolCount: getPrimaryToolsByCategory(c.slug).length,
         url: `${SITE_CONFIG.url}/categories/${c.slug}`,
       }));
       return rpcOk(id, {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { CATEGORIES } from "@/lib/constants/site";
-import { getToolsByCategory } from "@/lib/tools/registry";
+import { getPrimaryToolsByCategory, getToolsByCategory } from "@/lib/tools/registry";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { CategoryIcon } from "@/components/shared/CategoryIcon";
 
@@ -32,11 +32,14 @@ export default function CategoriesPage() {
         Browse by Category
       </h1>
       <p className="mt-2 max-w-2xl text-base text-[var(--fg-muted)]">
-        Choose a category below to see every related calculator, converter, planner, and template.
+        85 unique tools across 9 categories. Primary counts add up to 85; related tools from other
+        categories are listed inside each page.
       </p>
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORIES.map((cat) => {
-          const catTools = getToolsByCategory(cat.slug);
+          const primaryTools = getPrimaryToolsByCategory(cat.slug);
+          const totalInCat = getToolsByCategory(cat.slug).length;
+          const extra = Math.max(0, totalInCat - primaryTools.length);
           return (
             <div key={cat.slug} className="gk-card-interactive flex flex-col justify-between p-6">
               <div>
@@ -47,7 +50,8 @@ export default function CategoriesPage() {
                     <CategoryIcon name={cat.icon} className="h-5 w-5" />
                   </span>
                   <span className="gk-tabular rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 text-xs font-semibold text-[var(--fg-subtle)]">
-                    {catTools.length} {catTools.length === 1 ? "tool" : "tools"}
+                    {primaryTools.length} {primaryTools.length === 1 ? "tool" : "tools"}
+                    {extra > 0 ? ` (+${extra} related)` : ""}
                   </span>
                 </div>
                 <Link
@@ -57,9 +61,9 @@ export default function CategoriesPage() {
                   {cat.name}
                 </Link>
                 <p className="mt-2 text-sm text-[var(--fg-muted)]">{cat.description}</p>
-                {catTools.length > 0 && (
+                {primaryTools.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-1.5">
-                    {catTools.slice(0, 3).map((tool) => (
+                    {primaryTools.slice(0, 3).map((tool) => (
                       <Link
                         key={tool.slug}
                         href={`/tools/${tool.slug}`}

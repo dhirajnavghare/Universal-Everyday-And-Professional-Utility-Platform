@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Star, X } from "lucide-react";
 import { CATEGORIES, type CategorySlug } from "@/lib/constants/site";
-import { ALL_TOOLS, getToolsByCategory, searchTools } from "@/lib/tools/registry";
+import { ALL_TOOLS, getPrimaryToolsByCategory, searchTools } from "@/lib/tools/registry";
 import { STORAGE_SYNC_EVENT, getFavorites, getRecents } from "@/lib/utils/storage";
 import { SearchBar } from "@/components/search/SearchBar";
 import { ToolCard } from "@/components/tools/ToolCard";
@@ -216,7 +216,7 @@ export function ToolsDirectoryClient({
         )}
 
         {CATEGORIES.map((c) => {
-          const count = getToolsByCategory(c.slug).length;
+          const count = getPrimaryToolsByCategory(c.slug).length;
           const active = filter === c.slug;
           return (
             <button

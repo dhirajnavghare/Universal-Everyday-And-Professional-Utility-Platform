@@ -7,12 +7,14 @@ import {
   buildWebApplicationJsonLd,
 } from "@/lib/seo/metadata";
 import { getRelatedTools, type ToolDefinition } from "@/lib/tools/registry";
+import { getToolSeoContent } from "@/lib/tools/seo-content";
 import { ToolCard } from "./ToolCard";
 import { ToolLocalBar } from "./ToolLocalBar";
 
 export function ToolShell({ tool, children }: { tool: ToolDefinition; children: React.ReactNode }) {
   const category = getCategoryBySlug(tool.category);
   const related = getRelatedTools(tool, 6);
+  const seo = getToolSeoContent(tool);
 
   const breadcrumbs = [
     { name: "Home", path: "/" },
@@ -20,31 +22,40 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
     { name: tool.name, path: `/tools/${tool.slug}` },
   ];
 
-  const defaultInstructions = tool.instructions ?? [
-    "Enter or select your values in the inputs below.",
-    "Review the calculated or processed result immediately.",
-    "Use Copy, Download, Print, or Reset as needed — no account required.",
-  ];
+  const defaultInstructions = tool.instructions ??
+    seo?.instructions ?? [
+      "Enter or select your values in the inputs below.",
+      "Review the calculated or processed result immediately.",
+      "Use Copy, Download, Print, or Reset as needed — no account required.",
+    ];
+
+  const defaultExamples =
+    tool.examples && tool.examples.length > 0 ? tool.examples : (seo?.examples ?? []);
 
   const defaultPrivacy =
     tool.privacyNote ??
     "All tool calculations run locally in your browser; your inputs are not transmitted by our tool code (standard hosting access logs apply when loading web pages).";
 
-  const defaultFaqs = tool.faqs ?? [
-    {
-      question: `Do I need to sign up to use the ${tool.name}?`,
-      answer:
-        "No. Every core tool on this site works immediately without registration, email, or payment.",
-    },
-    {
-      question: `Is my data private when using the ${tool.name}?`,
-      answer: defaultPrivacy,
-    },
-  ];
+  const defaultFaqs = tool.faqs ??
+    seo?.faqs ?? [
+      {
+        question: `Do I need to sign up to use the ${tool.name}?`,
+        answer:
+          "No. Every core tool on this site works immediately without registration, email, or payment.",
+      },
+      {
+        question: `Is my data private when using the ${tool.name}?`,
+        answer: defaultPrivacy,
+      },
+    ];
 
   const breadcrumbLd = buildBreadcrumbJsonLd(breadcrumbs);
   const faqLd = buildFaqJsonLd(defaultFaqs);
-  const appLd = buildWebApplicationJsonLd(tool);
+  const appLd = buildWebApplicationJsonLd({
+    ...tool,
+    shortDescription: seo?.seoDescription ?? tool.shortDescription,
+    instructions: defaultInstructions,
+  });
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -131,7 +142,16 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
         </div>
       </div>
 
-      <div className="no-print mt-10 grid gap-6 md:grid-cols-2">
+      {seo?.formula && (
+        <section className="no-print mt-6 gk-card p-5 bg-[var(--surface-tint)]">
+          <h2 className="text-base font-bold text-[var(--fg)]">How it works</h2>
+          <p className="mt-1.5 font-mono text-xs sm:text-sm text-[var(--fg-muted)] break-words">
+            {seo.formula}
+          </p>
+        </section>
+      )}
+
+      <div className="no-print mt-8 grid gap-6 md:grid-cols-2">
         <section className="gk-card p-5">
           <h2 className="text-lg font-bold text-[var(--fg)]">How to use</h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-[var(--fg-muted)]">
@@ -143,11 +163,11 @@ export function ToolShell({ tool, children }: { tool: ToolDefinition; children: 
 
         <section className="gk-card p-5">
           <h2 className="text-lg font-bold text-[var(--fg)]">
-            {tool.examples && tool.examples.length > 0 ? "Practical examples" : "Helpful tips"}
+            {defaultExamples.length > 0 ? "Practical examples" : "Helpful tips"}
           </h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[var(--fg-muted)]">
-            {(tool.examples && tool.examples.length > 0
-              ? tool.examples
+            {(defaultExamples.length > 0
+              ? defaultExamples
               : [
                   "Double-check units, currency, or time zones before sharing outputs.",
                   "Use the Reset button to clear all fields and start fresh.",

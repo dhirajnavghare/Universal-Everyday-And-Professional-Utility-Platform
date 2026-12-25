@@ -96,6 +96,16 @@ export function SiteFooter() {
                   llms.txt (AI Directory)
                 </a>
               </li>
+              <li>
+                <a
+                  href="https://github.com/dhirajnavghare/Universal-Everyday-And-Professional-Utility-Platform"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[var(--accent)] hover:underline"
+                >
+                  Source on GitHub (AGPL-3.0)
+                </a>
+              </li>
               {SITE_CONFIG.contactEmail && (
                 <li>
                   <a

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SITE_CONFIG } from "@/lib/constants/site";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -95,15 +96,28 @@ export default function PrivacyPage() {
         <p>
           India&apos;s Digital Personal Data Protection Rules, 2025 (notified November 13–14, 2025)
           phase in substantive Data Fiduciary obligations with a full compliance deadline of May 13,
-          2027. Because optional accounts collect an email address and user-saved tool items, this
-          site minimizes data to only what is needed for sign-in, sync, and password reset, provides
-          self-service JSON export, individual item removal, multi-device sign-out, and permanent
-          account deletion on <code>/account</code>, and processes core calculations/files locally
-          in the browser. Optional accounts are intended for adults (18+) or minors with verifiable
-          parental/guardian permission where required by law; guests do not need an account to use
-          any tool. Once operator contact details are configured, privacy inquiries and applicable
-          data-principal requests can be sent via the contact address below.
+          2027. Because optional accounts collect an email address and user-saved tool items:
         </p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>
+            <strong>Explicit, optional consent:</strong> Creating an account is voluntary — every
+            tool works for guests without sharing any personal data.
+          </li>
+          <li>
+            <strong>Data minimization:</strong> Only email, optional display name, salted password
+            hash, hashed session/reset tokens, and items you choose to sync are stored.
+          </li>
+          <li>
+            <strong>Self-service access, export &amp; erasure:</strong> On <code>/account</code>,
+            you can download a JSON backup, remove individual synced items, sign out all devices, or
+            permanently delete your account and cascaded server data.
+          </li>
+          <li>
+            <strong>Age &amp; parental permission:</strong> Optional accounts are intended for
+            adults (18+) or minors with verifiable parental/guardian permission where required by
+            law.
+          </li>
+        </ul>
       </section>
 
       <section className="space-y-2">
@@ -117,11 +131,32 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[var(--fg)]">8. Contact</h2>
+        <h2 className="text-lg font-bold text-[var(--fg)]">8. Privacy &amp; Grievance Contact</h2>
         <p>
-          {SITE_CONFIG.contactEmail
-            ? `For privacy questions, contact ${SITE_CONFIG.contactEmail}.`
-            : "Update NEXT_PUBLIC_CONTACT_EMAIL to publish the verified privacy contact address here."}
+          {SITE_CONFIG.contactEmail ? (
+            <>
+              For privacy, data-access, correction, deletion, or grievance requests, email{" "}
+              <a
+                href={`mailto:${SITE_CONFIG.contactEmail}`}
+                className="font-semibold text-[var(--accent)] underline"
+              >
+                {SITE_CONFIG.contactEmail}
+              </a>
+              . You can also reach the operator via the{" "}
+              <Link href="/contact" className="font-semibold text-[var(--accent)] underline">
+                Contact page
+              </Link>
+              .
+            </>
+          ) : (
+            <>
+              For privacy, data-access, correction, deletion, or grievance requests, please use the{" "}
+              <Link href="/contact" className="font-semibold text-[var(--accent)] underline">
+                Contact page
+              </Link>
+              .
+            </>
+          )}
         </p>
       </section>
     </article>

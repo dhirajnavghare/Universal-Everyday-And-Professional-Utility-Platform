@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getAllToolSlugs, getToolBySlug } from "@/lib/tools/registry";
+import { getToolSeoContent } from "@/lib/tools/seo-content";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { ToolShell } from "@/components/tools/ToolShell";
 import { ToolRenderer } from "@/components/tools/ToolRenderer";
@@ -23,9 +24,12 @@ export async function generateMetadata({
       path: `/tools/${slug}`,
       noIndex: true,
     });
+  const seo = getToolSeoContent(tool);
   return buildMetadata({
-    title: `${tool.name} — Free Online Tool`,
-    description: `${tool.shortDescription} Free, accessible, privacy-first, and no login required.`,
+    title: seo?.seoTitle ?? `${tool.name} — Free Online Tool`,
+    description:
+      seo?.seoDescription ??
+      `${tool.shortDescription} Free, accessible, privacy-first, and no login required.`,
     path: `/tools/${tool.slug}`,
     keywords: tool.keywords,
   });

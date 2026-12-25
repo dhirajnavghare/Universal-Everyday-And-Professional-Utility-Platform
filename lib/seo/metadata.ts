@@ -14,7 +14,7 @@ export function buildMetadata(options: {
       ? options.path
       : `/${options.path}`
     : "/";
-  const url = `${SITE_CONFIG.url}${canonicalPath}`;
+  const url = canonicalPath === "/" ? SITE_CONFIG.url : `${SITE_CONFIG.url}${canonicalPath}`;
 
   return {
     title: options.absoluteTitle ? { absolute: options.title } : options.title,
@@ -41,7 +41,7 @@ export function buildMetadata(options: {
       url,
       siteName: SITE_CONFIG.name,
       type: "website",
-      locale: "en_US",
+      locale: "en_IN",
       images: [
         {
           url: `${SITE_CONFIG.url}/opengraph-image`,
@@ -135,7 +135,7 @@ export function buildWebApplicationJsonLd(tool: {
     offers: {
       "@type": "Offer",
       price: "0",
-      priceCurrency: "USD",
+      priceCurrency: "INR",
     },
     publisher: {
       "@type": "Organization",
