@@ -39,11 +39,10 @@
   },
   "overrides": {
     "js-beautify": {
-      "glob": "^14.0.6",
-      "minimatch": "^11.0.8"
+      "glob": "^15.0.5"
     },
     "editorconfig": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.23"
     }
   },
   "dependencies": {
