@@ -121,11 +121,20 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return CONSOLIDATED_TOOL_REDIRECTS.map(([from, to]) => ({
-      source: `/tools/${from}`,
-      destination: `/tools/${to}`,
+    const canonicalHostRedirect = {
+      source: "/:path*",
+      has: [{ type: "host" as const, value: "www\\.dhiraj\\.app" }],
+      destination: "https://dhiraj.app/:path*",
       permanent: true,
-    }));
+    };
+    return [
+      canonicalHostRedirect,
+      ...CONSOLIDATED_TOOL_REDIRECTS.map(([from, to]) => ({
+        source: `/tools/${from}`,
+        destination: `/tools/${to}`,
+        permanent: true,
+      })),
+    ];
   },
   async rewrites() {
     return {

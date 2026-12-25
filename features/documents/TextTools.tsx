@@ -1,18 +1,33 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import {
   analyzeText,
   convertTextCase,
   removeDuplicateLines,
   stripHtmlTags,
 } from "@/lib/engines/text-lifestyle";
+import { consumeHandoffText, setHandoffText } from "@/lib/utils/handoff";
 import { CopyButton, ResetButton, ResultStat } from "@/components/tools/ActionButtons";
 
 export function TextCounterTool() {
   const [text, setText] = useState(
     "Paste or type your text here to count words, characters, sentences, and reading time instantly."
   );
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const incoming = consumeHandoffText();
+      if (incoming !== null) setText(incoming);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const stats = useMemo(() => analyzeText(text), [text]);
 
   return (
@@ -47,6 +62,23 @@ export function TextCounterTool() {
         <CopyButton text={text} label="Copy text" />
         <ResetButton onClick={() => setText("")} label="Clear" />
       </div>
+      <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--fg-subtle)]">
+        <span className="font-semibold">Continue with this text:</span>
+        <Link
+          href="/tools/text-cleanup"
+          onClick={() => setHandoffText(text)}
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          Clean up text <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+        <Link
+          href="/tools/text-case-converter"
+          onClick={() => setHandoffText(text)}
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          Convert case <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   );
 }
@@ -60,6 +92,18 @@ export function TextTransformTool({ mode = "case" }: { mode?: string }) {
   const [output, setOutput] = useState("");
   const [note, setNote] = useState("");
   const [caseSensitive, setCaseSensitive] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const incoming = consumeHandoffText();
+      if (incoming !== null) setInput(incoming);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const applyCase = (c: string) => {
     setOutput(convertTextCase(input, c));
@@ -267,6 +311,25 @@ export function TextTransformTool({ mode = "case" }: { mode?: string }) {
             setNote("");
           }}
         />
+      </div>
+      <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--fg-subtle)]">
+        <span className="font-semibold">Continue with this text:</span>
+        <Link
+          href="/tools/word-counter"
+          onClick={() => setHandoffText(output || input)}
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          Word Counter <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+        {mode !== "cleanup" && (
+          <Link
+            href="/tools/text-cleanup"
+            onClick={() => setHandoffText(output || input)}
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            Text Cleanup <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </div>
   );

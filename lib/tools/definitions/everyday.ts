@@ -135,7 +135,7 @@ export const EVERYDAY_TOOLS: ToolDefinition[] = [
     slug: "bill-splitter",
     name: "Bill Splitter & Tip Calculator",
     shortDescription:
-      "Split a restaurant or group bill evenly with optional tip and clear per-person amounts.",
+      "Divide a single restaurant or takeaway bill evenly with optional tip % and per-person total.",
     category: "everyday",
     keywords: ["split bill", "share cost", "per person bill", "group expense"],
     componentKey: "tip-bill-splitter",

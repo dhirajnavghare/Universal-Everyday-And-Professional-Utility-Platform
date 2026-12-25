@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { downloadTextFile, localTodayISO } from "@/lib/utils/format";
+import { setHandoffText } from "@/lib/utils/handoff";
 import {
   CopyButton,
   DownloadButton,
@@ -275,6 +278,24 @@ export function TemplateGeneratorTool() {
             });
           }}
         />
+      </div>
+
+      <div className="no-print flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--fg-subtle)]">
+        <span className="font-semibold">Continue with this text:</span>
+        <Link
+          href="/tools/word-counter"
+          onClick={() => setHandoffText(output)}
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          Word Counter <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+        <Link
+          href="/tools/text-cleanup"
+          onClick={() => setHandoffText(output)}
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          Text Cleanup <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

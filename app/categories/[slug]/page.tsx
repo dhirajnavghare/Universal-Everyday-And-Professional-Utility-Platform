@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ChevronRight } from "lucide-react";
 import { CATEGORIES, getCategoryBySlug, type CategorySlug } from "@/lib/constants/site";
-import { getToolsByCategory } from "@/lib/tools/registry";
+import { getPrimaryToolsByCategory, getToolsByCategory } from "@/lib/tools/registry";
 import {
   buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
@@ -41,7 +41,9 @@ export default async function CategoryDetailPage({
   const cat = getCategoryBySlug(slug);
   if (!cat) notFound();
 
-  const tools = getToolsByCategory(cat.slug as CategorySlug);
+  const primaryTools = getPrimaryToolsByCategory(cat.slug as CategorySlug);
+  const allTools = getToolsByCategory(cat.slug as CategorySlug);
+  const secondaryTools = allTools.filter((t) => t.category !== cat.slug);
   const breadcrumbLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "Categories", path: "/categories" },
@@ -51,7 +53,7 @@ export default async function CategoryDetailPage({
     name: cat.name,
     description: cat.description,
     path: `/categories/${cat.slug}`,
-    items: tools.map((t) => ({
+    items: allTools.map((t) => ({
       name: t.name,
       description: t.shortDescription,
       path: `/tools/${t.slug}`,
@@ -98,16 +100,33 @@ export default async function CategoryDetailPage({
           <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)]">{cat.name}</h1>
           <p className="mt-2 max-w-3xl text-base text-[var(--fg-muted)]">{cat.description}</p>
           <p className="mt-1 text-sm font-semibold text-[var(--accent)]">
-            {tools.length} free tools available — no signup required
+            {primaryTools.length} primary {primaryTools.length === 1 ? "tool" : "tools"}
+            {secondaryTools.length > 0
+              ? ` · ${secondaryTools.length} related from other categories`
+              : ""}{" "}
+            — no signup required
           </p>
         </div>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {tools.map((tool) => (
+        {primaryTools.map((tool) => (
           <ToolCard key={tool.slug} tool={tool} />
         ))}
       </div>
+
+      {secondaryTools.length > 0 && (
+        <section className="mt-12">
+          <h2 className="mb-4 text-xl font-bold text-[var(--fg)]">
+            Also helpful from other categories
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {secondaryTools.map((tool) => (
+              <ToolCard key={tool.slug} tool={tool} showCategory />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

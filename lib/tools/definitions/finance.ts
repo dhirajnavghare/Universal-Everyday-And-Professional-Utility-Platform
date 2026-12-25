@@ -17,9 +17,9 @@ export const FINANCE_TOOLS: ToolDefinition[] = [
   },
   {
     slug: "expense-splitter",
-    name: "Expense Splitter",
+    name: "Group Expense Settlement Splitter",
     shortDescription:
-      "Track who paid what on a group trip or shared flat and compute exact minimum settlements.",
+      "Track multiple payers across a trip or shared flat and compute the fewest who-pays-whom settlements.",
     category: "finance",
     keywords: ["split group expenses", "trip settle up", "roommate bills", "who owes whom"],
     componentKey: "expense-splitter",

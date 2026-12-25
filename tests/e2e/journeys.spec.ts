@@ -73,7 +73,7 @@ test.describe("Complete User Journeys (zero login, zero console errors)", () => 
     request,
   }) => {
     await page.goto("/tools/age-calculator");
-    await expect(page).toHaveTitle(/Age & Birthday Calculator/i);
+    await expect(page).toHaveTitle(/Age Calculator Online/i);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     expect(canonical).toContain("/tools/age-calculator");
     const desc = await page.locator('meta[name="description"]').getAttribute("content");

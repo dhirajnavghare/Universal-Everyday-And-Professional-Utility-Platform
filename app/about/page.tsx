@@ -49,6 +49,29 @@ export default function AboutPage() {
           </li>
         </ul>
       </section>
+      <section className="gk-card p-6 space-y-3">
+        <h2 className="text-xl font-bold text-[var(--fg)]">Why I built this</h2>
+        <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
+          Most free online utility sites bury simple calculators under pop-ups, mandatory signups,
+          and file-upload queues. I wanted one calm, fast, trustworthy place where anyone —
+          students, developers, office teams, small business owners, and families — can calculate a
+          date, format JSON, merge a PDF, or plan a budget right in the browser and get on with
+          their day.
+        </p>
+        <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
+          The platform is{" "}
+          <a
+            href="https://github.com/dhirajnavghare/Universal-Everyday-And-Professional-Utility-Platform"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
+            open-source on GitHub (AGPL-3.0)
+          </a>{" "}
+          so anyone can inspect how calculations and local file processing work — zero hidden
+          uploads, zero ad trackers.
+        </p>
+      </section>
       <p className="text-sm text-[var(--fg-muted)]">
         Built and maintained by{" "}
         <a

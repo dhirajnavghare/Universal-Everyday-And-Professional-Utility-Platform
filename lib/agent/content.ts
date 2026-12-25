@@ -1,5 +1,5 @@
 import { CATEGORIES, PROFESSIONS, SITE_CONFIG } from "@/lib/constants/site";
-import { ALL_TOOLS, getToolsByCategory } from "@/lib/tools/registry";
+import { ALL_TOOLS, getPrimaryToolsByCategory } from "@/lib/tools/registry";
 
 export const HOME_FAQS: Array<{ question: string; answer: string }> = [
   {
@@ -53,7 +53,7 @@ export function buildLlmsTxt(): string {
   ];
 
   for (const cat of CATEGORIES) {
-    const tools = getToolsByCategory(cat.slug);
+    const tools = getPrimaryToolsByCategory(cat.slug);
     lines.push("", `### ${cat.name} (${SITE_CONFIG.url}/categories/${cat.slug})`, "");
     for (const t of tools) {
       lines.push(`- [${t.name}](${SITE_CONFIG.url}/tools/${t.slug}): ${t.shortDescription}`);
@@ -84,7 +84,7 @@ export function buildHomepageMarkdown(): string {
     "",
     ...CATEGORIES.map(
       (cat) =>
-        `- [${cat.name}](${SITE_CONFIG.url}/categories/${cat.slug}) (${getToolsByCategory(cat.slug).length} tools) — ${cat.description}`
+        `- [${cat.name}](${SITE_CONFIG.url}/categories/${cat.slug}) (${getPrimaryToolsByCategory(cat.slug).length} tools) — ${cat.description}`
     ),
     "",
     "## Browse by Role",
